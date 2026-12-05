@@ -1,0 +1,133 @@
+// 由逐通道 ntuple 重建簇能量与位置，输出每事例的精简 ntuple。
+//
+// 用法（服务器上）:
+//   root -l -b -q 'reco.C("data/pilot/gamma_10GeV.root")'
+//
+// 规则（见 docs/spec.md）:
+//   e_i = ps_i + ecal_i         （PS 必须计入，SPD 不计入能量）
+//   seed = 能量最大的 cell
+//   以 seed 为中心取 3×3（半径 50 mm 的圆），E = Σe_i
+//   位置 = 能量加权质心
+
+#include "TFile.h"
+#include "TTree.h"
+#include "TString.h"
+#include <vector>
+#include <cmath>
+#include <cstdio>
+#include <algorithm>
+
+namespace {
+constexpr int    kNX    = 10;
+constexpr double kCell  = 40.4;            // mm
+constexpr double kHalf  = 0.5 * (kNX - 1); // 4.5
+}
+
+void reco(const char* fn, const char* outDir = "")
+{
+  TFile fin(fn);
+  if (fin.IsZombie()) { printf("[reco] 打不开 %s\n", fn); return; }
+  TTree* tin = (TTree*)fin.Get("calo");
+  if (!tin) { printf("[reco] 找不到树 calo\n"); return; }
+
+  std::vector<double> *spd = nullptr, *ps = nullptr, *ecal = nullptr;
+  int    pdg   = 0;
+  double etrue = 0.0, vx = 0.0, vy = 0.0;
+  tin->SetBranchAddress("spd",   &spd);
+  tin->SetBranchAddress("ps",    &ps);
+  tin->SetBranchAddress("ecal",  &ecal);
+  tin->SetBranchAddress("pdg",   &pdg);
+  tin->SetBranchAddress("Etrue", &etrue);
+  tin->SetBranchAddress("vx",    &vx);
+  tin->SetBranchAddress("vy",    &vy);
+
+  // 输出：每事例一个条目
+  TString base(fn);
+  base = base(base.Last('/') + 1, base.Length());
+  base.ReplaceAll(".root", "");
+  TString outName = base + "_reco.root";
+  if (TString(outDir) != "") outName = TString(outDir) + "/" + outName;
+
+  TFile fout(outName, "recreate");
+  TTree tout("reco", "reconstructed clusters");
+  double rE = 0, rX = 0, rY = 0, rPS = 0, rEcal = 0, rSpdMax = 0;
+  int    rNhit = 0, rSeed = -1;
+  tout.Branch("E"     , &rE);
+  tout.Branch("X"     , &rX);
+  tout.Branch("Y"     , &rY);
+  tout.Branch("Etrue" , &etrue);
+  tout.Branch("pdg"   , &pdg);
+  tout.Branch("psE"   , &rPS);
+  tout.Branch("ecalE" , &rEcal);
+  tout.Branch("spdMax", &rSpdMax);
+  tout.Branch("nhit"  , &rNhit);
+  tout.Branch("seed"  , &rSeed);
+
+  const Long64_t n = tin->GetEntries();
+  double sumE = 0, sumE2 = 0, sumX = 0, sumY = 0;
+  int    nEmpty = 0;
+
+  for (Long64_t i = 0; i < n; ++i) {
+    tin->GetEntry(i);
+
+    // 合并 PS 与 ECAL
+    std::vector<double> e(kNX * kNX, 0.0);
+    for (int c = 0; c < kNX * kNX; ++c) {
+      e[c] = (*ps)[c] + (*ecal)[c];
+    }
+
+    // seed
+    int seed = 0;
+    for (int c = 1; c < kNX * kNX; ++c) {
+      if (e[c] > e[seed]) seed = c;
+    }
+
+    rSeed = seed;
+    rE = 0; rX = 0; rY = 0; rPS = 0; rEcal = 0; rNhit = 0;
+    rSpdMax = 0;
+
+    if (e[seed] > 0.0) {
+      const int ix0 = seed % kNX, iy0 = seed / kNX;
+      for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+          const int ix = ix0 + dx, iy = iy0 + dy;
+          if (ix < 0 || ix >= kNX || iy < 0 || iy >= kNX) continue;
+          const int c = iy * kNX + ix;
+          const double x = (ix - kHalf) * kCell;
+          const double y = (iy - kHalf) * kCell;
+          rE    += e[c];
+          rX    += e[c] * x;
+          rY    += e[c] * y;
+          rPS   += (*ps)[c];
+          rEcal += (*ecal)[c];
+          if (e[c] > 0.0) ++rNhit;
+        }
+      }
+      if (rE > 0.0) { rX /= rE; rY /= rE; }
+      // SPD 只看 seed 所在的 3×3（1 bit 判据用的就是单 cell）
+      for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+          const int ix = ix0 + dx, iy = iy0 + dy;
+          if (ix < 0 || ix >= kNX || iy < 0 || iy >= kNX) continue;
+          rSpdMax = std::max(rSpdMax, (*spd)[iy * kNX + ix]);
+        }
+      }
+    } else {
+      ++nEmpty;
+    }
+
+    sumE += rE; sumE2 += rE * rE; sumX += rX; sumY += rY;
+    tout.Fill();
+  }
+
+  fout.Write();
+
+  const double meanE = (n > 0) ? sumE / n : 0.0;
+  const double rmsE  = (n > 0) ? std::sqrt(std::max(0.0, sumE2 / n - meanE * meanE)) : 0.0;
+  printf("\n[reco] %-40s 事例=%lld  空事例=%d\n", base.Data(), n, nEmpty);
+  printf("       <E_reco> = %.1f MeV   RMS = %.1f MeV   <E>/E_true = %.4f\n",
+         meanE, rmsE, (etrue > 0) ? meanE / etrue : 0.0);
+  printf("       <X> = %.3f mm   <Y> = %.3f mm\n",
+         (n > 0) ? sumX / n : 0.0, (n > 0) ? sumY / n : 0.0);
+  printf("       输出: %s\n", outName.Data());
+}

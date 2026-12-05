@@ -46,10 +46,15 @@ source ~/g4setup/env.sh
 ## 构建与运行
 
 ```bash
-cd calo && mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j8
-./calo run.mac
+./scripts/build.sh                              # 同步到服务器并编译
+./scripts/run.sh calo/macros/run_gamma.mac g10  # 跑单个宏
+NEVT=2000 ./scripts/scan.sh                     # 能量扫描（后台，可断线）
+```
+
+重建（服务器上）：
+
+```bash
+root -l -b -q 'analysis/reco.C("~/g4work/data/<tag>/gamma_10GeV.root", "~/g4work/data/<tag>")'
 ```
 
 ## 目录
@@ -65,9 +70,10 @@ make -j8
 
 - [x] 服务器环境（Geant4 11.4.2 自编译 + CVMFS 数据）
 - [x] 探测器几何
-- [x] 粒子源（能量扫描待做）
+- [x] 粒子源与能量扫描
 - [x] 能量记录 → ROOT
-- [ ] 重建与刻度
-- [ ] 分辨率拟合
-- [ ] 粒子鉴别
+- [x] 3×3 簇重建（能量 + 位置加权质心）
+- [ ] 能量刻度
+- [ ] 分辨率拟合（α/β/γ）
+- [ ] 粒子鉴别与 SPD 阈值优化
 - [ ] π⁰ 质量重建

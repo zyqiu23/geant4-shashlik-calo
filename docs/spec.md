@@ -149,13 +149,16 @@ m = sqrt( 2 E₁E₂ (1 − cosθ) )
 ## 7. 目录与协作约定
 
 ```
-~/g4work/calo/            # 服务器上的工程目录
+~/g4work/calo/            # 源码镜像（由 scripts/build.sh 同步，不要手改）
 ├── CMakeLists.txt
-├── src/  include/
+├── include/  src/
+├── analysis/             # 分析宏（reco.C 等）
 └── build/
+
+~/g4work/data/<tag>/      # 模拟输出与重建结果，故意放在源码树外
 ```
 
-- 代码、宏、ROOT 输出都放服务器；**图片和少量 ntuple 才回传 Mac**
+- 输出目录不要放在源码树里，否则会被 `rsync --delete` 清掉；**图片和少量 ntuple 才回传 Mac**
 - ntuple 要精简（只存聚合后的 cell 能量 + 真值），别存 step
 - 每个新 shell 先 `source ~/g4setup/env.sh`
 - 改完代码必须能 `make -j8` 通过；跑新逻辑先用 10–100 事例验证再上 2000
@@ -174,6 +177,8 @@ m = sqrt( 2 E₁E₂ (1 − cosθ) )
 6. 用纯电磁物理列表跑 π⁺ → 得到「完美穿透」的假象，PID 结论全错；必须用 `FTFP_BERT` / `QGSP_BERT`
 7. 分辨率定义不统一（σ/E vs RMS/E vs 68% 区间）→ 三个数不一样，答辩会被问
 8. 拟合区间选太宽（簇射低能尾巴非高斯）→ μ 被污染
+9. SPD 的 1 bit 是按**单个 cell** 过阈值判定的，不是把 100 个通道加起来；两者差 3 倍
+10. 铅层反散射会让部分光子事例的 SPD 单通道能量超过 1 MIP（50 GeV 约 14%），这正是阈值优化要压的
 
 ---
 

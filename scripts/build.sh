@@ -16,7 +16,9 @@ if [ -n "$(git -C "$ROOT_DIR" status --porcelain)" ]; then
 fi
 
 echo "== 同步到 $HOST =="
-rsync -az --delete --exclude build/ "$SRC/" "$HOST:$REMOTE_DIR/"
+rsync -az --delete --exclude build/ --exclude "*.root" --exclude output/ --exclude data/ \
+      "$SRC/" "$HOST:$REMOTE_DIR/"
+rsync -az --exclude "*.root" "$ROOT_DIR/analysis/" "$HOST:$REMOTE_DIR/analysis/"
 
 echo "== 编译 =="
 ssh "$HOST" "source ~/g4setup/env.sh && cd \$HOME/$REMOTE_DIR && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release >/dev/null && make -j8"
