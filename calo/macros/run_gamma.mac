@@ -1,0 +1,8 @@
+# 10 GeV 光子，垂直入射附近的 0.01 rad 圆锥
+/run/initialize
+
+/gun/particle gamma
+/gun/energy 10 GeV
+
+/random/setSeeds 12345 67890
+/run/beamOn 100

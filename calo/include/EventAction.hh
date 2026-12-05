@@ -1,0 +1,66 @@
+#ifndef EventAction_hh
+#define EventAction_hh 1
+
+#include "G4UserEventAction.hh"
+#include "globals.hh"
+
+#include <array>
+#include <vector>
+
+/// 单个事例的探测器数据：三层各自的 10×10 通道沉积能量
+struct CaloEventData {
+  static constexpr G4int kNChannel = 100;
+  std::array<G4double, kNChannel> spd{};
+  std::array<G4double, kNChannel> ps{};
+  std::array<G4double, kNChannel> ecal{};
+
+  void Reset()
+  {
+    spd.fill(0.0);
+    ps.fill(0.0);
+    ecal.fill(0.0);
+  }
+};
+
+/// ntuple 各列的编号，由 RunAction 在开始运行时填入
+struct NtupleIds {
+  G4int pdg  = -1;
+  G4int etrue = -1;
+  G4int vx   = -1;
+  G4int vy   = -1;
+  G4int spd  = -1;
+  G4int ps   = -1;
+  G4int ecal = -1;
+};
+
+class EventAction : public G4UserEventAction
+{
+  public:
+    EventAction() = default;
+    ~EventAction() override = default;
+
+    void BeginOfEventAction(const G4Event* event) override;
+    void EndOfEventAction(const G4Event* event) override;
+
+    /// SteppingAction 每走一步调用一次
+    void AddEnergy(G4int layer, G4int cellId, G4double edep);
+
+    void SetNtupleIds(const NtupleIds& ids) { fIds = ids; }
+
+    CaloEventData& Data() { return fData; }
+    const CaloEventData& Data() const { return fData; }
+
+    // 供 ntuple 的 vector 列直接引用（固定 100 个通道）
+    std::vector<G4double>& SpdVec()  { return fSpdVec; }
+    std::vector<G4double>& PsVec()   { return fPsVec; }
+    std::vector<G4double>& EcalVec() { return fEcalVec; }
+
+  private:
+    CaloEventData fData;
+    NtupleIds fIds;
+    std::vector<G4double> fSpdVec  = std::vector<G4double>(CaloEventData::kNChannel, 0.0);
+    std::vector<G4double> fPsVec   = std::vector<G4double>(CaloEventData::kNChannel, 0.0);
+    std::vector<G4double> fEcalVec = std::vector<G4double>(CaloEventData::kNChannel, 0.0);
+};
+
+#endif
