@@ -1,20 +1,13 @@
-# macOS
-.DS_Store
-
-# 本地 IDE 配置（机器相关）
-.vscode/
-
-# ── 课程原始资料：本地保留，不入库 ────────────────────
-# （讲义/习题/PDF 体积大，且公开到 GitHub 不合适）
-Cowan/
-Exercise4/
-MC/
-T11/
-TTree/
-二维散射+湮灭/
-ParticleProject/
-SDA_exercises2020-mark.pdf
-final-paper/
+# ── 默认忽略一切，只放行项目文件 ─────────────────────────
+# 这样新增任何课程资料/临时目录都不会出现在 git status 里
+/*
+!/.gitignore
+!/README.md
+!/calo/
+!/analysis/
+!/scripts/
+!/docs/
+!/geant4-setup/
 
 # ── 构建产物 ─────────────────────────────────────────
 build/
@@ -27,12 +20,13 @@ CMakeFiles/
 cmake_install.cmake
 Makefile
 
-# ── 模拟输出（可重新生成，体积大）─────────────────────
+# ── 模拟输出（可重新生成）──────────────────────────────
 *.root
 output/
 *.log
 
-# ── Python ──────────────────────────────────────────
+# ── 本地环境 ─────────────────────────────────────────
+.DS_Store
+.vscode/
 __pycache__/
 *.pyc
-.venv/
