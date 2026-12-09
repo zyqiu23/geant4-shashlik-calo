@@ -60,9 +60,11 @@ root -l -b -q 'analysis/reco.C("~/g4work/data/<tag>/gamma_10GeV.root", "~/g4work
 ## 目录
 
 ```
+├── calo/                  # Geant4 工程：几何、粒子源、能量记录
+├── analysis/              # 分析宏（3×3 簇重建等）
+├── scripts/               # 同步、编译、扫描、运行的驱动脚本
 ├── docs/spec.md           # 几何、重建、刻度与鉴别的约定
-├── calo/                  # Geant4 工程（待建）
-├── geant4-setup/          # 服务器环境搭建与验证脚本
+├── geant4-setup/          # 服务器环境搭建与验证
 └── README.md
 ```
 
