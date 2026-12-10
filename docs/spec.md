@@ -7,10 +7,10 @@
 
 ## 0. 环境（先做这一步，否则什么都跑不了）
 
-**所有 Geant4 相关工作都在远程服务器 `lushan` 上做，Mac 本地不装 Geant4。**
+**所有 Geant4 相关工作都在远程服务器 `hepfarm40` 上做，Mac 本地不装 Geant4。**
 
 ```bash
-ssh lushan
+ssh hepfarm40
 source ~/g4setup/env.sh     # 每个新 shell 都要执行一次
 ```
 
@@ -20,7 +20,7 @@ source ~/g4setup/env.sh     # 每个新 shell 都要执行一次
 | 数据 | `/cvmfs/geant4.cern.ch/share/data`（**只读挂载，不要复制**） |
 | 编译器 | `gcc 14.2.1`（`/opt/rh/gcc-toolset-14`，由 env.sh 激活） |
 | CMake | 3.30.5 |
-| ROOT | 系统自带 `/usr/bin/root`，**6.38.04** |
+| ROOT | 系统自带 `/usr/bin/root`，**6.40.04** |
 | 源码示例 | `$G4BASE/share/Geant4/examples/`（B1、B4a 等） |
 
 构建方式：

@@ -27,21 +27,21 @@ Geant4 模拟 + ROOT 分析。课程「数据分析」期末大作业。
 
 ## 环境
 
-所有 Geant4 计算在远程服务器 `lushan` 上进行：
+所有 Geant4 计算在远程服务器 `hepfarm40` 上进行（`lushan` 保留作备用）：
 
 ```bash
-ssh lushan
+ssh hepfarm40
 source ~/g4setup/env.sh
 ```
 
 | 组件 | 版本 |
 |---|---|
-| Geant4 | 11.4.2（`~/g4setup/geant4-11.4.2`） |
-| ROOT | 6.38.04（系统） |
+| Geant4 | 11.4.2（`~/g4setup/geant4-11.4.2`，自编译 370 MB） |
+| ROOT | 6.40.04（系统） |
 | 编译器 | GCC 14.2.1（`gcc-toolset-14`） |
 | 数据 | `/cvmfs/geant4.cern.ch/share/data` |
 
-搭建过程与踩坑记录见 [geant4-setup/server/README.md](geant4-setup/server/README.md)。
+两台机器的环境搭建与配置见 [geant4-setup/README.md](geant4-setup/README.md)。
 
 ## 构建与运行
 

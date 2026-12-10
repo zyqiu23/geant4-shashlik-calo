@@ -28,7 +28,7 @@ const int kEnergies[] = {1, 2, 5, 10, 50, 100, 200, 300};
 const int kNEnergy = sizeof(kEnergies) / sizeof(kEnergies[0]);
 
 struct Point {
-  double Etrue, mu, sigma, sigmaMu, n;
+  double Etrue, mu, sigma, sigmaMu, sigmaSigma, n;
   bool ok;
 };
 }
@@ -62,24 +62,25 @@ void calib(const char* dir = ".", const char* outDir = "plots")
     auto* hh = (TH1D*)gDirectory->Get(TString::Format("hE%d", E));
 
     double lo = 0.7 * mean, hi = 1.3 * mean;
-    TF1* g = nullptr;
     for (int it = 0; it < 3; ++it) {
-      g = hh->Fit("gaus", "QN0", "", lo, hi);
-      if (!g) break;
-      const double mu = g->GetParameter(1);
-      const double sg = std::fabs(g->GetParameter(2));
+      hh->Fit("gaus", "QN0", "", lo, hi);
+      TF1* g0 = hh->GetFunction("gaus");
+      if (!g0) break;
+      const double mu = g0->GetParameter(1);
+      const double sg = std::fabs(g0->GetParameter(2));
+      if (sg <= 0) break;
       lo = mu - 3.0 * sg;
       hi = mu + 3.0 * sg;
     }
+    hh->Fit("gaus", "Q0", "", lo, hi);
+    TF1* g = hh->GetFunction("gaus");
     if (!g) { printf("[calib] %d GeV 拟合失败\n", E); continue; }
-
-    // 用最终区间重拟合一次，得到误差
-    g = hh->Fit("gaus", "Q0", "", lo, hi);
 
     Point p;
     p.Etrue   = E * 1000.0;                 // MeV
     p.mu      = g->GetParameter(1);
     p.sigma   = std::fabs(g->GetParameter(2));
+    p.sigmaSigma = g->GetParError(2);
     p.sigmaMu = g->GetParError(1);
     p.n       = hh->GetEntries();
     p.ok      = true;
@@ -126,8 +127,12 @@ void calib(const char* dir = ".", const char* outDir = "plots")
     const double Ecal = a * pts[i].mu + b;          // 刻度后能量
     const double scal = a * pts[i].sigma;
     if (Ecal <= 0) continue;
-    gRes.SetPoint(k, Ecal, scal / Ecal);
-    gRes.SetPointError(k, 0.0, 0.0);                // 误差先略，后面可加
+    const double R = scal / Ecal;
+    const double dR = R * std::sqrt(
+        std::pow(pts[i].sigmaMu / pts[i].mu, 2) +
+        std::pow(pts[i].sigmaSigma / pts[i].sigma, 2));
+    gRes.SetPoint(k, Ecal, R);
+    gRes.SetPointError(k, 0.0, dR);
     ++k;
   }
   gRes.SetTitle("energy resolution;E [MeV];#sigma(E)/E");
@@ -137,9 +142,11 @@ void calib(const char* dir = ".", const char* outDir = "plots")
   fRes->SetParNames("alpha", "beta", "gamma");
   gRes.Fit(fRes, "Q");
 
-  printf("\n[calib] 分辨率拟合: alpha = %.4f  beta = %.4f  gamma = %.4f\n",
+  printf("\n[calib] 分辨率拟合（E 用 MeV）: alpha = %.4f  beta = %.4f  gamma = %.4f\n",
          fRes->GetParameter(0), fRes->GetParameter(1), fRes->GetParameter(2));
-  printf("[calib]   chi2/ndf = %.2f\n", fRes->GetChisquare() / std::max(1.0, fRes->GetNDF()));
+  printf("[calib] 换算成 GeV: alpha = %.4f * sqrt(GeV), beta = %.4f\n",
+         fRes->GetParameter(0) / std::sqrt(1000.0), fRes->GetParameter(1));
+  printf("[calib]   chi2/ndf = %.2f\n", fRes->GetChisquare() / std::max(1.0, (double)fRes->GetNDF()));
 
   TCanvas cR("cR", "resolution", 800, 600);
   gRes.SetMarkerStyle(20);
