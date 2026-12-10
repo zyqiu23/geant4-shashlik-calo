@@ -21,6 +21,8 @@ class PrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
   private:
     G4ParticleGun* fGun = nullptr;
     G4double fHalfAngle = 0.0;   // 圆锥半角 [rad]，0 表示垂直入射
+    G4double fX0 = 0.0;          // 入射点偏移 [mm]，默认打在 (0,0)
+    G4double fY0 = 0.0;
 };
 
 #endif

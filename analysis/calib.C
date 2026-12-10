@@ -24,6 +24,8 @@
 #include <cstdio>
 
 namespace {
+// 能量分辨率的相对系统误差（拟合区间敏感度，见 resolution_check.C）
+constexpr double kSysRel = 0.05;
 const int kEnergies[] = {1, 2, 5, 10, 50, 100, 200, 300};
 const int kNEnergy = sizeof(kEnergies) / sizeof(kEnergies[0]);
 
@@ -128,9 +130,14 @@ void calib(const char* dir = ".", const char* outDir = "plots")
     const double scal = a * pts[i].sigma;
     if (Ecal <= 0) continue;
     const double R = scal / Ecal;
-    const double dR = R * std::sqrt(
+    // 统计误差
+    const double dStat = R * std::sqrt(
         std::pow(pts[i].sigmaMu / pts[i].mu, 2) +
         std::pow(pts[i].sigmaSigma / pts[i].sigma, 2));
+    // 系统误差：高斯拟合区间（±2σ 还是 ±3σ）带来的差别，
+    // 实测在 1 GeV 处约 5%，这里统一按 5% 计入，否则 chi2 会被统计误差撑爆
+    const double dSys = kSysRel * R;
+    const double dR = std::sqrt(dStat * dStat + dSys * dSys);
     gRes.SetPoint(k, Ecal, R);
     gRes.SetPointError(k, 0.0, dR);
     ++k;

@@ -27,6 +27,10 @@ PrimaryGeneratorAction::PrimaryGeneratorAction()
   if (const char* env = std::getenv("CALO_HALFANGLE")) {
     fHalfAngle = std::atof(env);
   }
+
+  // 可选：把入射点从 (0,0) 移到别处，用于检查 cell 角落简并的影响
+  if (const char* ex = std::getenv("CALO_X0")) fX0 = std::atof(ex) * mm;
+  if (const char* ey = std::getenv("CALO_Y0")) fY0 = std::atof(ey) * mm;
 }
 
 PrimaryGeneratorAction::~PrimaryGeneratorAction()
@@ -36,7 +40,7 @@ PrimaryGeneratorAction::~PrimaryGeneratorAction()
 
 void PrimaryGeneratorAction::GeneratePrimaries(G4Event* event)
 {
-  fGun->SetParticlePosition(G4ThreeVector(0.0, 0.0, kSourceZ));
+  fGun->SetParticlePosition(G4ThreeVector(fX0, fY0, kSourceZ));
 
   G4ThreeVector dir(0.0, 0.0, 1.0);
   if (fHalfAngle > 0.0) {
