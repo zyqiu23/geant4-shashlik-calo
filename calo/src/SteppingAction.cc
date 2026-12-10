@@ -31,5 +31,10 @@ void SteppingAction::UserSteppingAction(const G4Step* step)
   else return;
 
   const G4int cellId = touchable->GetCopyNumber(0);
-  fEventAction->AddEnergy(layer, cellId, edep);
+  // ECAL 的母体积是 ECALLayer，其 copy number 就是层号 0–65
+  G4int ecLayer = -1;
+  if (layer == kECAL && touchable->GetHistoryDepth() >= 1) {
+    ecLayer = touchable->GetCopyNumber(1);
+  }
+  fEventAction->AddEnergy(layer, cellId, edep, ecLayer);
 }

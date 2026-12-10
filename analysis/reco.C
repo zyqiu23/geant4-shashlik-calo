@@ -21,6 +21,9 @@ namespace {
 constexpr int    kNX    = 10;
 constexpr double kCell  = 40.4;            // mm
 constexpr double kHalf  = 0.5 * (kNX - 1); // 4.5
+constexpr int    kNLayer = 66;
+constexpr double kECALz  = 45.0;           // ECAL 前表面 z [mm]
+constexpr double kLayerT = 6.0;            // 每层厚度 [mm]
 }
 
 void reco(const char* fn, const char* outDir = "")
@@ -31,8 +34,9 @@ void reco(const char* fn, const char* outDir = "")
   if (!tin) { printf("[reco] 找不到树 calo\n"); return; }
 
   std::vector<double> *spd = nullptr, *ps = nullptr, *ecal = nullptr;
+  std::vector<double> *ecalLayer = nullptr;
   int    pdg   = 0;
-  double etrue = 0.0, vx = 0.0, vy = 0.0;
+  double etrue = 0.0, vx = 0.0, vy = 0.0, ximp = 0.0, yimp = 0.0;
   tin->SetBranchAddress("spd",   &spd);
   tin->SetBranchAddress("ps",    &ps);
   tin->SetBranchAddress("ecal",  &ecal);
@@ -40,6 +44,9 @@ void reco(const char* fn, const char* outDir = "")
   tin->SetBranchAddress("Etrue", &etrue);
   tin->SetBranchAddress("vx",    &vx);
   tin->SetBranchAddress("vy",    &vy);
+  if (tin->GetBranch("ecalLayer"))  tin->SetBranchAddress("ecalLayer",  &ecalLayer);
+  if (tin->GetBranch("ximp"))       tin->SetBranchAddress("ximp", &ximp);
+  if (tin->GetBranch("yimp"))       tin->SetBranchAddress("yimp", &yimp);
 
   // 输出：每事例一个条目
   TString base(fn);
@@ -51,6 +58,7 @@ void reco(const char* fn, const char* outDir = "")
   TFile fout(outName, "recreate");
   TTree tout("reco", "reconstructed clusters");
   double rE = 0, rX = 0, rY = 0, rPS = 0, rEcal = 0, rSpdMax = 0;
+  double rZbar = 0, rEtot = 0;
   int    rNhit = 0, rSeed = -1;
   tout.Branch("E"     , &rE);
   tout.Branch("X"     , &rX);
@@ -62,6 +70,12 @@ void reco(const char* fn, const char* outDir = "")
   tout.Branch("spdMax", &rSpdMax);
   tout.Branch("nhit"  , &rNhit);
   tout.Branch("seed"  , &rSeed);
+  tout.Branch("vx"    , &vx);
+  tout.Branch("vy"    , &vy);
+  tout.Branch("ximp"  , &ximp);
+  tout.Branch("yimp"  , &yimp);
+  tout.Branch("zbar"  , &rZbar);   // ECAL 能量加权平均深度 [mm]
+  tout.Branch("Etot"  , &rEtot);   // 全部 100 通道的总沉积 [MeV]
 
   const Long64_t n = tin->GetEntries();
   double sumE = 0, sumE2 = 0, sumX = 0, sumY = 0;
@@ -76,10 +90,19 @@ void reco(const char* fn, const char* outDir = "")
       e[c] = (*ps)[c] + (*ecal)[c];
     }
 
-    // seed
+    // seed：能量最大；完全相等时（束流打在 4 格公共角会出现）
+    // 取离阵列中心最近的一个，保证结果可复现
     int seed = 0;
     for (int c = 1; c < kNX * kNX; ++c) {
-      if (e[c] > e[seed]) seed = c;
+      if (e[c] > e[seed] + 1e-12) {
+        seed = c;
+      } else if (std::fabs(e[c] - e[seed]) <= 1e-12 && e[c] > 0) {
+        const int ix = c % kNX, iy = c / kNX;
+        const int sx = seed % kNX, sy = seed / kNX;
+        const double dNew = std::hypot(ix - kHalf, iy - kHalf);
+        const double dOld = std::hypot(sx - kHalf, sy - kHalf);
+        if (dNew < dOld) seed = c;
+      }
     }
 
     rSeed = seed;
@@ -114,6 +137,20 @@ void reco(const char* fn, const char* outDir = "")
       }
     } else {
       ++nEmpty;
+    }
+
+    // 簇射纵深：ECAL 逐层能量加权
+    rZbar = 0.0; rEtot = 0.0;
+    if (ecalLayer) {
+      double sw = 0.0, swz = 0.0;
+      for (int l = 0; l < kNLayer; ++l) {
+        const double w = (*ecalLayer)[l];
+        sw += w;
+        swz += w * (kECALz + (l + 0.5) * kLayerT);
+      }
+      rZbar = (sw > 0) ? swz / sw : 0.0;
+      rEtot = 0.0;
+      for (int c = 0; c < kNX * kNX; ++c) rEtot += (*ps)[c] + (*ecal)[c];
     }
 
     sumE += rE; sumE2 += rE * rE; sumX += rX; sumY += rY;

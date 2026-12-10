@@ -24,6 +24,9 @@ RunAction::RunAction(EventAction* eventAction)
   ids.spd   = man->CreateNtupleDColumn("spd",  fEventAction->SpdVec());   // 100 通道 [MeV]
   ids.ps    = man->CreateNtupleDColumn("ps",   fEventAction->PsVec());
   ids.ecal  = man->CreateNtupleDColumn("ecal", fEventAction->EcalVec());
+  ids.ximp  = man->CreateNtupleDColumn("ximp");   // 探测器前表面入射点 [mm]
+  ids.yimp  = man->CreateNtupleDColumn("yimp");
+  ids.ecalLayer = man->CreateNtupleDColumn("ecalLayer", fEventAction->EcalLayerVec());  // 66 层
   man->FinishNtuple();
 
   fEventAction->SetNtupleIds(ids);

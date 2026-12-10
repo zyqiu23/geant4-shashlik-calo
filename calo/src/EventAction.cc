@@ -12,13 +12,18 @@ void EventAction::BeginOfEventAction(const G4Event* /*event*/)
   fData.Reset();
 }
 
-void EventAction::AddEnergy(G4int layer, G4int cellId, G4double edep)
+void EventAction::AddEnergy(G4int layer, G4int cellId, G4double edep, G4int ecLayer)
 {
   if (cellId < 0 || cellId >= CaloEventData::kNChannel) return;
   switch (layer) {
     case kSPD:  fData.spd[cellId]  += edep; break;
     case kPS:   fData.ps[cellId]   += edep; break;
-    case kECAL: fData.ecal[cellId] += edep; break;
+    case kECAL:
+      fData.ecal[cellId] += edep;
+      if (ecLayer >= 0 && ecLayer < CaloEventData::kNLayer) {
+        fData.ecalLayer[ecLayer] += edep;
+      }
+      break;
     default: break;
   }
 }
@@ -31,13 +36,22 @@ void EventAction::EndOfEventAction(const G4Event* event)
   G4int    pdg   = 0;
   G4double etrue = 0.0;
   G4double vx = 0.0, vy = 0.0;
+  G4double ximp = 0.0, yimp = 0.0;
 
   if (auto* vtx = event->GetPrimaryVertex()) {
+    const double z0 = vtx->GetZ0() / mm;
     vx = vtx->GetX0() / mm;
     vy = vtx->GetY0() / mm;
     if (auto* prim = vtx->GetPrimary()) {
       pdg   = prim->GetPDGcode();
       etrue = prim->GetKineticEnergy() / MeV;   // 以 MeV 存储
+      // 探测器前表面 z=0 处的真实入射点
+      const auto& d = prim->GetMomentumDirection();
+      if (d.z() != 0.0) {
+        const double t = (0.0 - z0) / d.z();
+        ximp = vx + d.x() * t;
+        yimp = vy + d.y() * t;
+      }
     }
   }
 
@@ -49,13 +63,19 @@ void EventAction::EndOfEventAction(const G4Event* event)
     fPsVec[i]   = fData.ps[i]   / MeV;
     fEcalVec[i] = fData.ecal[i] / MeV;
   }
+  for (G4int l = 0; l < CaloEventData::kNLayer; ++l) {
+    fEcalLayerVec[l] = fData.ecalLayer[l] / MeV;
+  }
 
   man->FillNtupleIColumn(fIds.pdg,   pdg);
   man->FillNtupleDColumn(fIds.etrue, etrue);
   man->FillNtupleDColumn(fIds.vx,    vx);
   man->FillNtupleDColumn(fIds.vy,    vy);
+  man->FillNtupleDColumn(fIds.ximp,  ximp);
+  man->FillNtupleDColumn(fIds.yimp,  yimp);
   (void)fIds.spd;
   (void)fIds.ps;
   (void)fIds.ecal;
+  (void)fIds.ecalLayer;
   man->AddNtupleRow();
 }
