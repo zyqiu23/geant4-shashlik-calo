@@ -16,9 +16,11 @@ if [ -n "$(git -C "$ROOT_DIR" status --porcelain)" ]; then
 fi
 
 echo "== 同步到 $HOST =="
-rsync -az --delete --exclude build/ --exclude "*.root" --exclude output/ --exclude data/ \
-      "$SRC/" "$HOST:$REMOTE_DIR/"
-rsync -az --exclude "*.root" "$ROOT_DIR/analysis/" "$HOST:$REMOTE_DIR/analysis/"
+# 用 tar 传输：macOS 自带的 openrsync 与服务器 rsync 3.x 偶发不兼容
+COPYFILE_DISABLE=1 tar -C "$SRC" -czf - --exclude build --exclude '*.root' --exclude '*._*' --exclude '.DS_Store' . \
+  | ssh "$HOST" "mkdir -p \$HOME/$REMOTE_DIR && tar -C \$HOME/$REMOTE_DIR -xzf -"
+COPYFILE_DISABLE=1 tar -C "$ROOT_DIR/analysis" -czf - --exclude '*.root' --exclude '*._*' . \
+  | ssh "$HOST" "mkdir -p \$HOME/$REMOTE_DIR/analysis && tar -C \$HOME/$REMOTE_DIR/analysis -xzf -"
 
 echo "== 编译 =="
 ssh "$HOST" "source ~/g4setup/env.sh && cd \$HOME/$REMOTE_DIR && mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release >/dev/null && make -j8"

@@ -76,6 +76,8 @@ void reco(const char* fn, const char* outDir = "")
   tout.Branch("yimp"  , &yimp);
   tout.Branch("zbar"  , &rZbar);   // ECAL 能量加权平均深度 [mm]
   tout.Branch("Etot"  , &rEtot);   // 全部 100 通道的总沉积 [MeV]
+  std::vector<double> layerOut(kNLayer, 0.0);
+  tout.Branch("ecalLayer", &layerOut);   // 66 层能量，用于纵向剖面
 
   const Long64_t n = tin->GetEntries();
   double sumE = 0, sumE2 = 0, sumX = 0, sumY = 0;
@@ -149,6 +151,7 @@ void reco(const char* fn, const char* outDir = "")
         swz += w * (kECALz + (l + 0.5) * kLayerT);
       }
       rZbar = (sw > 0) ? swz / sw : 0.0;
+      for (int l = 0; l < kNLayer; ++l) layerOut[l] = (*ecalLayer)[l];
       rEtot = 0.0;
       for (int c = 0; c < kNX * kNX; ++c) rEtot += (*ps)[c] + (*ecal)[c];
     }
