@@ -137,16 +137,30 @@ void calib(const char* dir = ".", const char* outDir = "plots")
   }
   gRes.SetTitle("energy resolution;E [MeV];#sigma(E)/E");
 
-  auto* fRes = new TF1("fRes", "sqrt([0]*[0]/x + [1]*[1] + [2]*[2]/(x*x))", 500, 400000);
-  fRes->SetParameters(0.10, 0.01, 0.10);
-  fRes->SetParNames("alpha", "beta", "gamma");
-  gRes.Fit(fRes, "Q");
+  // 三项公式。注意：本模拟没有电子学噪声，gamma 项物理上应为 0，
+  // 但先做一次自由拟合作为对照，再固定 gamma=0 给出正式结果。
+  auto* fFree = new TF1("fFree", "sqrt([0]*[0]/x + [1]*[1] + [2]*[2]/(x*x))", 500, 400000);
+  fFree->SetParameters(3.0, 0.001, 0.0);
+  fFree->SetParNames("alpha", "beta", "gamma");
+  gRes.Fit(fFree, "Q0");
+  printf("\n[calib] 自由拟合（三项全放）: alpha=%.3f+-%.3f  beta=%.4f+-%.4f  gamma=%.2f+-%.2f  chi2/ndf=%.2f\n",
+         fFree->GetParameter(0), fFree->GetParError(0),
+         fFree->GetParameter(1), fFree->GetParError(1),
+         fFree->GetParameter(2), fFree->GetParError(2),
+         fFree->GetChisquare() / std::max(1.0, (double)fFree->GetNDF()));
 
-  printf("\n[calib] 分辨率拟合（E 用 MeV）: alpha = %.4f  beta = %.4f  gamma = %.4f\n",
-         fRes->GetParameter(0), fRes->GetParameter(1), fRes->GetParameter(2));
-  printf("[calib] 换算成 GeV: alpha = %.4f * sqrt(GeV), beta = %.4f\n",
+  // 正式结果：固定 gamma=0
+  auto* fRes = new TF1("fRes", "sqrt([0]*[0]/x + [1]*[1])", 500, 400000);
+  fRes->SetParameters(3.0, 0.001);
+  fRes->SetParNames("alpha", "beta");
+  gRes.Fit(fRes, "Q0");
+
+  printf("[calib] 固定 gamma=0（无电子学噪声）: alpha=%.3f+-%.3f  beta=%.4f+-%.4f  chi2/ndf=%.2f\n",
+         fRes->GetParameter(0), fRes->GetParError(0),
+         fRes->GetParameter(1), fRes->GetParError(1),
+         fRes->GetChisquare() / std::max(1.0, (double)fRes->GetNDF()));
+  printf("[calib] 换算成 E 以 GeV 计: alpha = %.4f * sqrt(GeV), beta = %.4f\n",
          fRes->GetParameter(0) / std::sqrt(1000.0), fRes->GetParameter(1));
-  printf("[calib]   chi2/ndf = %.2f\n", fRes->GetChisquare() / std::max(1.0, (double)fRes->GetNDF()));
 
   TCanvas cR("cR", "resolution", 800, 600);
   gRes.SetMarkerStyle(20);
