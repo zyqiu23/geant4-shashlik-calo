@@ -37,6 +37,7 @@ struct NtupleIds {
   G4int ximp = -1;
   G4int yimp = -1;
   G4int ecalLayer = -1;
+  G4int convZ = -1;
 };
 
 class EventAction : public G4UserEventAction
@@ -53,6 +54,9 @@ class EventAction : public G4UserEventAction
 
     void SetNtupleIds(const NtupleIds& ids) { fIds = ids; }
 
+    /// 记录初级粒子最后一步的位置（光子在此转换）
+    void SetPrimaryZ(G4double z) { fPrimaryZ = z; }
+
     CaloEventData& Data() { return fData; }
     const CaloEventData& Data() const { return fData; }
 
@@ -65,6 +69,7 @@ class EventAction : public G4UserEventAction
   private:
     CaloEventData fData;
     NtupleIds fIds;
+    G4double fPrimaryZ = -999.0;   // 初级光子终点 z [mm]，-999 表示未记录
     std::vector<G4double> fSpdVec  = std::vector<G4double>(CaloEventData::kNChannel, 0.0);
     std::vector<G4double> fPsVec   = std::vector<G4double>(CaloEventData::kNChannel, 0.0);
     std::vector<G4double> fEcalVec = std::vector<G4double>(CaloEventData::kNChannel, 0.0);

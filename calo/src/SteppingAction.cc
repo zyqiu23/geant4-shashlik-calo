@@ -14,6 +14,11 @@ SteppingAction::SteppingAction(EventAction* eventAction)
 
 void SteppingAction::UserSteppingAction(const G4Step* step)
 {
+  // 初级粒子的终点 = 光子转换位置（用于测真实转换概率）
+  if (step->GetTrack()->GetTrackID() == 1) {
+    fEventAction->SetPrimaryZ(step->GetPostStepPoint()->GetPosition().z() / mm);
+  }
+
   const G4double edep = step->GetTotalEnergyDeposit();
   if (edep <= 0.0) return;
 

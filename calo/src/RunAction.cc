@@ -27,6 +27,7 @@ RunAction::RunAction(EventAction* eventAction)
   ids.ximp  = man->CreateNtupleDColumn("ximp");   // 探测器前表面入射点 [mm]
   ids.yimp  = man->CreateNtupleDColumn("yimp");
   ids.ecalLayer = man->CreateNtupleDColumn("ecalLayer", fEventAction->EcalLayerVec());  // 66 层
+  ids.convZ = man->CreateNtupleDColumn("convZ");   // 初级光子终点 z [mm]
   man->FinishNtuple();
 
   fEventAction->SetNtupleIds(ids);

@@ -10,6 +10,7 @@
 void EventAction::BeginOfEventAction(const G4Event* /*event*/)
 {
   fData.Reset();
+  fPrimaryZ = -999.0;
 }
 
 void EventAction::AddEnergy(G4int layer, G4int cellId, G4double edep, G4int ecLayer)
@@ -73,6 +74,7 @@ void EventAction::EndOfEventAction(const G4Event* event)
   man->FillNtupleDColumn(fIds.vy,    vy);
   man->FillNtupleDColumn(fIds.ximp,  ximp);
   man->FillNtupleDColumn(fIds.yimp,  yimp);
+  man->FillNtupleDColumn(fIds.convZ, fPrimaryZ);
   (void)fIds.spd;
   (void)fIds.ps;
   (void)fIds.ecal;
