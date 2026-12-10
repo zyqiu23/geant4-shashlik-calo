@@ -3,7 +3,7 @@
 # 用法: scripts/build.sh
 set -euo pipefail
 
-HOST="${CALO_HOST:-lushan}"
+HOST="${CALO_HOST:-hepfarm40}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT_DIR/calo"
 REMOTE_DIR="g4work/calo"

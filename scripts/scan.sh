@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# 按 scripts/samples.txt 在服务器上启动生产（脱离 ssh 会话，可断线）。
+# 在 hepfarm40 上按 scripts/samples.txt 跑生产。
+#
+# 该节点的 SLURM 没有给本账号分配 association，无法 sbatch，
+# 因此直接在节点上并行跑（该机 192 核、负载通常很低），进程带 nice 10。
 #
 # 用法:
-#   ./scripts/scan.sh                     # 标签默认取当前 commit
-#   TAG=pilot1500 ./scripts/scan.sh       # 指定标签
-#   MAXPAR=8 ./scripts/scan.sh            # 并行数
+#   ./scripts/scan.sh                    # 标签取当前 commit
+#   TAG=test ./scripts/scan.sh
+#   MAXPAR=4 ./scripts/scan.sh           # 并行数
 #
-# 输出: 服务器 ~/g4work/data/<tag>/
+# 输出: hepfarm40 ~/g4work/data/<tag>/
 set -euo pipefail
 
-HOST="${CALO_HOST:-lushan}"
+HOST="${CALO_HOST:-hepfarm40}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 REMOTE_DIR="g4work/calo"
 DATA_ROOT="g4work/data"

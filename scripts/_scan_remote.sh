@@ -28,7 +28,7 @@ run_one() {
   local mac="/tmp/calo_${name}_${E}GeV_${TAG}.mac"
   printf '/run/initialize\n/gun/particle %s\n/gun/energy %s GeV\n/random/setSeeds %s %s\n/run/beamOn %s\n' \
     "$part" "$E" "$seed" "$((seed + 1))" "$nevt" > "$mac"
-  CALO_HALFANGLE="$half" CALO_OUT="$out" ./build/calo "$mac" > "${out%.root}.log" 2>&1
+  CALO_HALFANGLE="$half" CALO_OUT="$out" nice -n 10 ./build/calo "$mac" > "${out%.root}.log" 2>&1
   echo "  完成 ${name} ${E} GeV  $(date +%H:%M:%S)"
 }
 export -f run_one

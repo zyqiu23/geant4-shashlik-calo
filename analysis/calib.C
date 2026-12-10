@@ -1,0 +1,150 @@
+// 能量刻度与分辨率拟合。
+//
+// 输入：reco.C 输出的 <name>_<E>GeV_reco.root（含 rec 树）
+// 步骤：
+//   1. 每个能量点对重建能量做高斯拟合，取 μ、σ
+//   2. 线性刻度 E_true = a·μ + b
+//   3. 用刻度后的能量算分辨率，拟合 σ(E)/E = sqrt(α²/E + β² + γ²/E²)
+//
+// 用法（服务器上）:
+//   root -l -b -q 'calib.C("~/g4work/data/<tag>", "~/g4work/data/<tag>/plots")'
+
+#include "TFile.h"
+#include "TTree.h"
+#include "TH1D.h"
+#include "TGraphErrors.h"
+#include "TF1.h"
+#include "TCanvas.h"
+#include "TStyle.h"
+#include "TSystem.h"
+#include "TString.h"
+
+#include <vector>
+#include <cmath>
+#include <cstdio>
+
+namespace {
+const int kEnergies[] = {1, 2, 5, 10, 50, 100, 200, 300};
+const int kNEnergy = sizeof(kEnergies) / sizeof(kEnergies[0]);
+
+struct Point {
+  double Etrue, mu, sigma, sigmaMu, n;
+  bool ok;
+};
+}
+
+void calib(const char* dir = ".", const char* outDir = "plots")
+{
+  gStyle->SetOptFit(1);
+  gSystem->mkdir(outDir, kTRUE);
+
+  std::vector<Point> pts;
+  TCanvas cE("cE", "energy distributions", 900, 700);
+
+  for (int i = 0; i < kNEnergy; ++i) {
+    const int E = kEnergies[i];
+    TString fn = TString::Format("%s/gamma_%dGeV_reco.root", dir, E);
+    if (gSystem->AccessPathName(fn)) continue;
+
+    TFile f(fn);
+    TTree* t = (TTree*)f.Get("reco");
+    if (!t) continue;
+
+    // 先粗估中心，再迭代收窄拟合区间
+    double mean = 0;
+    t->Draw("E>>htmp(200,0,0)", "", "goff");
+    auto* htmp = (TH1D*)gDirectory->Get("htmp");
+    mean = htmp->GetMean();
+
+    TH1D h(TString::Format("hE%d", E), TString::Format("%d GeV;E_{reco} [MeV];events", E),
+           200, 0.5 * mean, 1.5 * mean);
+    t->Draw(TString::Format("E>>hE%d", E), "", "goff");
+    auto* hh = (TH1D*)gDirectory->Get(TString::Format("hE%d", E));
+
+    double lo = 0.7 * mean, hi = 1.3 * mean;
+    TF1* g = nullptr;
+    for (int it = 0; it < 3; ++it) {
+      g = hh->Fit("gaus", "QN0", "", lo, hi);
+      if (!g) break;
+      const double mu = g->GetParameter(1);
+      const double sg = std::fabs(g->GetParameter(2));
+      lo = mu - 3.0 * sg;
+      hi = mu + 3.0 * sg;
+    }
+    if (!g) { printf("[calib] %d GeV 拟合失败\n", E); continue; }
+
+    // 用最终区间重拟合一次，得到误差
+    g = hh->Fit("gaus", "Q0", "", lo, hi);
+
+    Point p;
+    p.Etrue   = E * 1000.0;                 // MeV
+    p.mu      = g->GetParameter(1);
+    p.sigma   = std::fabs(g->GetParameter(2));
+    p.sigmaMu = g->GetParError(1);
+    p.n       = hh->GetEntries();
+    p.ok      = true;
+    pts.push_back(p);
+
+    printf("[calib] %4d GeV: mu=%8.1f MeV  sigma=%6.1f MeV  sigma/mu=%5.2f%%  N=%d\n",
+           E, p.mu, p.sigma, 100.0 * p.sigma / p.mu, (int)p.n);
+
+    cE.cd();
+    hh->SetTitle(TString::Format("%d GeV", E));
+    hh->Draw("hist");
+    g->Draw("same");
+    cE.Print(TString::Format("%s/energy_%dGeV.png", outDir, E));
+  }
+
+  if (pts.size() < 2) { printf("[calib] 有效能量点不足，无法刻度\n"); return; }
+
+  // ── 线性刻度：E_true = a·mu + b ──────────────────────
+  const int n = pts.size();
+  TGraphErrors gLin(n);
+  for (int i = 0; i < n; ++i) {
+    gLin.SetPoint(i, pts[i].mu, pts[i].Etrue);
+    gLin.SetPointError(i, pts[i].sigmaMu, 0.0);
+  }
+  gLin.SetTitle("energy calibration;E_{reco} [MeV];E_{true} [MeV]");
+  auto* fLin = new TF1("fLin", "[0]*x+[1]", 0, 400000);
+  fLin->SetParameters(6.0, 0.0);
+  gLin.Fit(fLin, "Q");
+  const double a = fLin->GetParameter(0);
+  const double b = fLin->GetParameter(1);
+  printf("\n[calib] E_true = %.5f * mu + %.2f\n", a, b);
+  printf("[calib] 采样比 1/a = %.4f\n", 1.0 / a);
+
+  TCanvas cL("cL", "linearity", 800, 600);
+  gLin.SetMarkerStyle(20);
+  gLin.Draw("AP");
+  fLin->Draw("same");
+  cL.Print(TString::Format("%s/linearity.png", outDir));
+
+  // ── 分辨率：sigma/E 对 E_true ─────────────────────────
+  TGraphErrors gRes;
+  int k = 0;
+  for (int i = 0; i < n; ++i) {
+    const double Ecal = a * pts[i].mu + b;          // 刻度后能量
+    const double scal = a * pts[i].sigma;
+    if (Ecal <= 0) continue;
+    gRes.SetPoint(k, Ecal, scal / Ecal);
+    gRes.SetPointError(k, 0.0, 0.0);                // 误差先略，后面可加
+    ++k;
+  }
+  gRes.SetTitle("energy resolution;E [MeV];#sigma(E)/E");
+
+  auto* fRes = new TF1("fRes", "sqrt([0]*[0]/x + [1]*[1] + [2]*[2]/(x*x))", 500, 400000);
+  fRes->SetParameters(0.10, 0.01, 0.10);
+  fRes->SetParNames("alpha", "beta", "gamma");
+  gRes.Fit(fRes, "Q");
+
+  printf("\n[calib] 分辨率拟合: alpha = %.4f  beta = %.4f  gamma = %.4f\n",
+         fRes->GetParameter(0), fRes->GetParameter(1), fRes->GetParameter(2));
+  printf("[calib]   chi2/ndf = %.2f\n", fRes->GetChisquare() / std::max(1.0, fRes->GetNDF()));
+
+  TCanvas cR("cR", "resolution", 800, 600);
+  gRes.SetMarkerStyle(20);
+  gRes.Draw("AP");
+  fRes->Draw("same");
+  cR.SetLogx();
+  cR.Print(TString::Format("%s/resolution.png", outDir));
+}
