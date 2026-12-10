@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 在服务器上跑能量扫描（脱离 ssh 会话运行）。
-# 由 scripts/scan.sh 调用，结束后写 DONE 标记。
+# 在服务器上按 samples.txt 跑生产（脱离 ssh 会话运行）。
+# 用法: bash _scan_remote.sh <标签> <最大并行数>
 set -euo pipefail
 
-NEVT="${1:?需要事例数}"
-TAG="${2:?需要标签}"
+TAG="${1:?需要标签}"
+MAXPAR="${2:-8}"
 
 source ~/g4setup/env.sh
 cd "$HOME/g4work/calo"
@@ -12,33 +12,30 @@ cd "$HOME/g4work/calo"
 OUTDIR="$HOME/g4work/data/$TAG"
 mkdir -p "$OUTDIR"
 
-ENERGIES="${CALO_ENERGIES:-1 2 5 10 50 100 200 300}"
-
 {
   echo "tag=$TAG"
-  echo "nevt=$NEVT"
-  echo "energies=$ENERGIES"
   echo "commit=${CALO_COMMIT:-unknown}"
   echo "dirty=${CALO_DIRTY:-no}"
   echo "host=$(hostname)"
   echo "date=$(date -Is)"
+  echo "--- samples ---"
+  cat samples.txt | grep -v '^#'
 } > "$OUTDIR/info.txt"
 
 run_one() {
-  local E="$1" SEED="$2"
-  local mac="/tmp/calo_${E}GeV_${TAG}.mac"
-  printf '/run/initialize\n/gun/particle gamma\n/gun/energy %s GeV\n/random/setSeeds %s %s\n/run/beamOn %s\n' \
-    "$E" "$SEED" "$((SEED + 1))" "$NEVT" > "$mac"
-  CALO_OUT="$OUTDIR/gamma_${E}GeV.root" ./build/calo "$mac" > "$OUTDIR/gamma_${E}GeV.log" 2>&1
-  echo "  完成 ${E} GeV  $(date +%H:%M:%S)"
+  local name="$1" part="$2" E="$3" nevt="$4" half="$5" seed="$6"
+  local out="$OUTDIR/${name}_${E}GeV.root"
+  local mac="/tmp/calo_${name}_${E}GeV_${TAG}.mac"
+  printf '/run/initialize\n/gun/particle %s\n/gun/energy %s GeV\n/random/setSeeds %s %s\n/run/beamOn %s\n' \
+    "$part" "$E" "$seed" "$((seed + 1))" "$nevt" > "$mac"
+  CALO_HALFANGLE="$half" CALO_OUT="$out" ./build/calo "$mac" > "${out%.root}.log" 2>&1
+  echo "  完成 ${name} ${E} GeV  $(date +%H:%M:%S)"
 }
+export -f run_one
+export OUTDIR TAG
 
-pids=()
-for E in $ENERGIES; do
-  run_one "$E" "$((1000 + E))" &
-  pids+=($!)
-done
-for p in "${pids[@]}"; do wait "$p"; done
+grep -v '^#' samples.txt | grep -v '^[[:space:]]*$' \
+  | xargs -P "$MAXPAR" -L 1 bash -c 'run_one "$@"' _
 
 echo "全部完成 $(date -Is)"
 ls -lh "$OUTDIR"/*.root
