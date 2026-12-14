@@ -57,7 +57,7 @@ void reco(const char* fn, const char* outDir = "")
 
   TFile fout(outName, "recreate");
   TTree tout("reco", "reconstructed clusters");
-  double rE = 0, rX = 0, rY = 0, rPS = 0, rEcal = 0, rSpdMax = 0;
+  double rE = 0, rX = 0, rY = 0, rPS = 0, rEcal = 0, rSpdMax = 0, rSpdSeed = 0;
   double rZbar = 0, rEtot = 0;
   int    rNhit = 0, rSeed = -1;
   tout.Branch("E"     , &rE);
@@ -68,6 +68,7 @@ void reco(const char* fn, const char* outDir = "")
   tout.Branch("psE"   , &rPS);
   tout.Branch("ecalE" , &rEcal);
   tout.Branch("spdMax", &rSpdMax);
+  tout.Branch("spdSeed", &rSpdSeed);   // seed cell 自身的 SPD 能量
   tout.Branch("nhit"  , &rNhit);
   tout.Branch("seed"  , &rSeed);
   tout.Branch("vx"    , &vx);
@@ -109,10 +110,11 @@ void reco(const char* fn, const char* outDir = "")
 
     rSeed = seed;
     rE = 0; rX = 0; rY = 0; rPS = 0; rEcal = 0; rNhit = 0;
-    rSpdMax = 0;
+    rSpdMax = 0; rSpdSeed = 0;
 
     if (e[seed] > 0.0) {
       const int ix0 = seed % kNX, iy0 = seed / kNX;
+      rSpdSeed = (*spd)[seed];
       for (int dy = -1; dy <= 1; ++dy) {
         for (int dx = -1; dx <= 1; ++dx) {
           const int ix = ix0 + dx, iy = iy0 + dy;
