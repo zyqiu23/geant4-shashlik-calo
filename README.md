@@ -77,5 +77,5 @@ root -l -b -q 'analysis/reco.C("~/g4work/data/<tag>/gamma_10GeV.root", "~/g4work
 - [x] 3×3 簇重建（能量 + 位置加权质心）
 - [ ] 能量刻度
 - [ ] 分辨率拟合（α/β/γ）
-- [ ] 粒子鉴别与 SPD 阈值优化
+- [x] 粒子鉴别与 SPD 阈值优化
 - [ ] π⁰ 质量重建
