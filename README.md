@@ -3,8 +3,10 @@
 Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能器的几何建模、能量/位置重建、
 能量刻度与分辨率、粒子鉴别（γ/e⁻/π⁺）以及 π⁰→γγ 双光子重建。
 
-**结果报告**：[docs/results.md](docs/results.md)  
-**答辩 PPT**：[report/Shashlik_calo_slides.pptx](report/Shashlik_calo_slides.pptx)（PDF 同目录）  
+**结果报告**：[docs/results.md](docs/results.md)
+
+**答辩 PPT**：[report/Shashlik_calo_slides.pptx](report/Shashlik_calo_slides.pptx)（PDF 同目录）
+
 **几何/重建/刻度约定**：[docs/spec.md](docs/spec.md)
 
 ## 主要结果（最终数据标签 `geom467`）
@@ -80,8 +82,8 @@ calo (Geant4) → calo/calo.root（100 SPD/PS/ECAL cell + 66 层 ECAL + 真值�
 
 辅助宏：`depth.C`/`profile_plot.C`（纵向剖面）、`ps_effect.C`（PS 作用）、
 `position.C`/`position_plots.C`（原始位置分辨率/分布）、`conversion_check.C`（转换与
-PS 反散射）、`resolution_check.C`、`audit_conversion.C`、`position_calib.C`（早期三次多项式
-位置刻度对照）。
+PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolution_check.C`、
+`audit_conversion.C`、`position_calib.C`（早期三次多项式位置刻度对照）。
 
 ## 目录
 
