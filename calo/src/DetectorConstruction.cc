@@ -10,9 +10,9 @@
 G4VPhysicalVolume* DetectorConstruction::Construct()
 {
   auto* nist = G4NistManager::Instance();
-  G4Material* air   = nist->FindOrBuildMaterial("G4_AIR");
-  G4Material* lead  = nist->FindOrBuildMaterial("G4_Pb");
-  G4Material* scint = nist->FindOrBuildMaterial("G4_POLYSTYRENE");  // C8H8
+  G4Material* air    = nist->FindOrBuildMaterial("G4_AIR");
+  G4Material* vacuum = nist->FindOrBuildMaterial("G4_Galactic");
+  G4Material* lead   = nist->FindOrBuildMaterial("G4_Pb");
 
   // ── World：必须包住 5 m 飞行段和探测器本体 ──────────────
   const G4double worldHalfXY = 800.0 * mm;
@@ -41,6 +41,17 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   auto* logicPSLayer = new G4LogicalVolume(solidPSLayer, air, "PSLayer");
   new G4PVPlacement(nullptr, G4ThreeVector(0, 0, kPSz + 0.5 * kPSThickness),
                     logicPSLayer, "PSLayer", logicWorld, false, 0);
+
+  // ── 两段 13 mm 真空层（作业第 4 页纵剖面图）─────────────
+  auto* solidVacuum = new G4Box("VacuumGap", 0.5 * kCaloWidth,
+                                0.5 * kCaloWidth, 0.5 * kGapThickness);
+  auto* logicVacuum = new G4LogicalVolume(solidVacuum, vacuum, "VacuumGap");
+  new G4PVPlacement(nullptr, G4ThreeVector(0, 0, kSPDz + kSPDThickness
+                                          + 0.5 * kGapThickness),
+                    logicVacuum, "VacuumGapSPDPb", logicWorld, false, 0);
+  new G4PVPlacement(nullptr, G4ThreeVector(0, 0, kPbz + kPbThickness
+                                          + 0.5 * kGapThickness),
+                    logicVacuum, "VacuumGapPbPS", logicWorld, false, 1);
 
   BuildCellArray(logicSPDLayer, 0.0,               kSPDThickness,   "SPDScint");
   BuildCellArray(logicPSLayer,  0.0,               kPSThickness,    "PSScint");

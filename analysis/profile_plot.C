@@ -8,6 +8,7 @@
 
 #include "TCanvas.h"
 #include "TGraph.h"
+#include "TH1F.h"
 #include "TLegend.h"
 #include "TAxis.h"
 #include "TString.h"
@@ -24,6 +25,7 @@ void profile_plot(const char* dir)
 
   std::vector<TGraph*> graphs;
   double ymax = 0.0;
+  double zmin = 1.0e30, zmax = -1.0e30;
 
   for (int i = 0; i < 8; ++i) {
     TString fn = TString::Format("%s/profile_%dGeV.txt", dir, E[i]);
@@ -39,6 +41,8 @@ void profile_plot(const char* dir)
       z.push_back(zz);
       e.push_back(ee);
       sum += ee;
+      if (zz < zmin) zmin = zz;
+      if (zz > zmax) zmax = zz;
     }
     fclose(fp);
     if (sum <= 0) continue;
@@ -55,7 +59,12 @@ void profile_plot(const char* dir)
     leg->AddEntry(g, TString::Format("%d GeV", E[i]), "l");
   }
 
-  auto* frame = c->DrawFrame(40, 0, 400, ymax * 1.15);
+  if (graphs.empty()) {
+    printf("未找到 profile_<E>GeV.txt，请先运行 depth.C\n");
+    return;
+  }
+
+  auto* frame = c->DrawFrame(zmin - 5.0, 0, zmax + 5.0, ymax * 1.15);
   frame->SetTitle("longitudinal shower profile;depth z [mm];(dE/dz) / E_{total} per layer");
 
   for (auto* g : graphs) g->Draw("L same");

@@ -22,7 +22,8 @@ constexpr int    kNX    = 10;
 constexpr double kCell  = 40.4;            // mm
 constexpr double kHalf  = 0.5 * (kNX - 1); // 4.5
 constexpr int    kNLayer = 66;
-constexpr double kECALz  = 45.0;           // ECAL 前表面 z [mm]
+// 与 CaloConstants.hh 一致：探测器中心 z=0，前表面 -233.5 mm，ECAL 前表面 -162.5 mm。
+constexpr double kECALz  = -162.5;         // ECAL 前表面 z [mm]
 constexpr double kLayerT = 6.0;            // 每层厚度 [mm]
 }
 
@@ -75,7 +76,7 @@ void reco(const char* fn, const char* outDir = "")
   tout.Branch("vy"    , &vy);
   tout.Branch("ximp"  , &ximp);
   tout.Branch("yimp"  , &yimp);
-  tout.Branch("zbar"  , &rZbar);   // ECAL 能量加权平均深度 [mm]
+  tout.Branch("zbar"  , &rZbar);   // ECAL 能量加权平均 z [mm]（全局坐标）
   tout.Branch("Etot"  , &rEtot);   // 全部 100 通道的总沉积 [MeV]
   std::vector<double> layerOut(kNLayer, 0.0);
   tout.Branch("ecalLayer", &layerOut);   // 66 层能量，用于纵向剖面

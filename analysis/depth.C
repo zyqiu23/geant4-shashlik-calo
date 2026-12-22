@@ -18,7 +18,8 @@
 void depth(const char* dir)
 {
   const int E[8] = {1, 2, 5, 10, 50, 100, 200, 300};
-  const double kECALz = 45.0, kLayerT = 6.0;
+  // 与 CaloConstants.hh 一致：探测器中心 z=0，ECAL 前表面 -162.5 mm。
+  const double kECALz = -162.5, kLayerT = 6.0;
 
   printf("%6s %8s %10s %12s %12s\n", "E[GeV]", "N", "zbar[mm]", "zbar RMS", "最强层[mm]");
 
@@ -30,7 +31,7 @@ void depth(const char* dir)
     TTree* t = (TTree*)f.Get("reco");
     if (!t || !t->GetBranch("ecalLayer")) continue;
 
-    TH1D hz("hz", "", 200, 0, 450);
+    TH1D hz("hz", "", 200, kECALz, kECALz + 66 * kLayerT);
     t->Draw("zbar>>hz", "", "goff");
 
     // 纵向剖面：对 ecalLayer 每个元素求平均
