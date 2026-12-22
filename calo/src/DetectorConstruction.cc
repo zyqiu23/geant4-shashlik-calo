@@ -29,6 +29,18 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   new G4PVPlacement(nullptr, G4ThreeVector(0, 0, kSPDz + 0.5 * kSPDThickness),
                     logicSPDLayer, "SPDLayer", logicWorld, false, 0);
 
+  // ── 真空层（文档第 4 页纵剖面图）：SPD–Pb、Pb–PS 之间各 13 mm ──
+  G4Material* vacuum = nist->FindOrBuildMaterial("G4_Galactic");
+  auto* solidGap = new G4Box("VacGap", 0.5 * kCaloWidth, 0.5 * kCaloWidth,
+                             0.5 * kVacGap);
+  auto* logicGap = new G4LogicalVolume(solidGap, vacuum, "VacGap");
+  new G4PVPlacement(nullptr,
+                    G4ThreeVector(0, 0, kSPDz + kSPDThickness + 0.5 * kVacGap),
+                    logicGap, "VacGap1", logicWorld, false, 0);
+  new G4PVPlacement(nullptr,
+                    G4ThreeVector(0, 0, kPbz + kPbThickness + 0.5 * kVacGap),
+                    logicGap, "VacGap2", logicWorld, false, 1);
+
   // 铅转换层：不记录能量，整块即可
   auto* solidPb = new G4Box("PbLayer", 0.5 * kCaloWidth,
                             0.5 * kCaloWidth, 0.5 * kPbThickness);

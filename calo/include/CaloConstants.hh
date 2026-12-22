@@ -20,15 +20,19 @@ constexpr G4double kECALScintThick= 4.0 * CLHEP::mm;
 constexpr G4double kECALLayerThick= kECALPbThick + kECALScintThick; // 6 mm
 constexpr G4double kECALThickness = kNECALLayer * kECALLayerThick;  // 396 mm
 
+// 真空层（文档第 4 页纵剖面图）：
+//   SPD(15) → 真空(13) → Pb(15) → 真空(13) → PS(15) → ECAL(396)
+constexpr G4double kVacGap = 13.0 * CLHEP::mm;
+
 // 各层前表面 z 坐标
 constexpr G4double kSPDz   = 0.0;
-constexpr G4double kPbz    = kSPDz + kSPDThickness;
-constexpr G4double kPSz    = kPbz  + kPbThickness;
-constexpr G4double kECALz  = kPSz  + kPSThickness;
+constexpr G4double kPbz    = kSPDz + kSPDThickness + kVacGap;   // 28 mm
+constexpr G4double kPSz    = kPbz  + kPbThickness  + kVacGap;   // 56 mm
+constexpr G4double kECALz  = kPSz  + kPSThickness;               // 71 mm
 
-// 探测器总长
+// 探测器总长：15+13+15+13+15+396 = 467 mm
 constexpr G4double kCaloLength = kSPDThickness + kPbThickness
-                               + kPSThickness + kECALThickness;      // 441 mm
+                               + kPSThickness + kECALThickness + 2 * kVacGap; // 467 mm
 
 // ── 粒子源 ────────────────────────────────────────────────
 // 距探测器前表面 5 m，且必须位于 World 内

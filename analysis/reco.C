@@ -22,7 +22,7 @@ constexpr int    kNX    = 10;
 constexpr double kCell  = 40.4;            // mm
 constexpr double kHalf  = 0.5 * (kNX - 1); // 4.5
 constexpr int    kNLayer = 66;
-constexpr double kECALz  = 45.0;           // ECAL 前表面 z [mm]
+constexpr double kECALz  = 71.0;           // ECAL 前表面 z [mm]
 constexpr double kLayerT = 6.0;            // 每层厚度 [mm]
 }
 

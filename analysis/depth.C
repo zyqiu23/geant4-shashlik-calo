@@ -18,7 +18,7 @@
 void depth(const char* dir)
 {
   const int E[8] = {1, 2, 5, 10, 50, 100, 200, 300};
-  const double kECALz = 45.0, kLayerT = 6.0;
+  const double kECALz = 71.0, kLayerT = 6.0;
 
   printf("%6s %8s %10s %12s %12s\n", "E[GeV]", "N", "zbar[mm]", "zbar RMS", "最强层[mm]");
 
