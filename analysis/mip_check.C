@@ -1,3 +1,5 @@
+// Legacy diagnostic: SPD MIP check with a 50 GeV mu- sample (not part of the
+// required production).  Usage: mip_check.C(".../mu_50GeV.root").
 // 检验 SPD 里的 MIP 能量是否接近设计值 2.6 MeV。
 // 用 50 GeV μ⁻ 垂直入射，取 SPD 单通道最大值。
 //

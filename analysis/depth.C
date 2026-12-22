@@ -20,6 +20,10 @@ void depth(const char* dir)
   const int E[8] = {1, 2, 5, 10, 50, 100, 200, 300};
   // 与 CaloConstants.hh 一致：探测器中心 z=0，ECAL 前表面 -162.5 mm。
   const double kECALz = -162.5, kLayerT = 6.0;
+  FILE* fsum = fopen(TString::Format("%s/depth_results.txt", dir), "w");
+  if (fsum) {
+    fprintf(fsum, "# E_GeV N zbar_mean zbar_rms strongest_layer_z [mm]\n");
+  }
 
   printf("%6s %8s %10s %12s %12s\n", "E[GeV]", "N", "zbar[mm]", "zbar RMS", "最强层[mm]");
 
@@ -45,17 +49,22 @@ void depth(const char* dir)
     }
     int best = 0;
     for (int l = 1; l < 66; ++l) if (prof[l] > prof[best]) best = l;
-    const double zBest = kECALz + (best + 0.5) * kLayerT;
+    const double zBest = kECALz + 4.0 + best * kLayerT;
 
     printf("%6d %8lld %10.1f %12.2f %12.1f\n", E[i], n,
            hz.GetMean(), hz.GetRMS(), zBest);
+    if (fsum) {
+      fprintf(fsum, "%d %lld %.6f %.6f %.6f\n", E[i], n,
+              hz.GetMean(), hz.GetRMS(), zBest);
+    }
 
     // 剖面本身写成文本，便于画图
     TString out = TString::Format("%s/profile_%dGeV.txt", dir, E[i]);
     FILE* fp = fopen(out, "w");
     for (int l = 0; l < 66; ++l) {
-      fprintf(fp, "%d %.4f %.6f\n", l, kECALz + (l + 0.5) * kLayerT, prof[l] / n);
+      fprintf(fp, "%d %.4f %.6f\n", l, kECALz + 4.0 + l * kLayerT, prof[l] / n);
     }
     fclose(fp);
   }
+  if (fsum) fclose(fsum);
 }

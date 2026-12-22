@@ -1,0 +1,7 @@
+# Energies in MeV
+# E_true = a * E_reco + b
+a 6.039081047
+b 20.07298062
+a_err 0.0006276737705
+b_err 1.742129892
+linearity_chi2ndf 39.74594821

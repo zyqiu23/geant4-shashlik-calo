@@ -1,11 +1,19 @@
-// 粒子鉴别：区分 50 GeV 的 γ、e⁻、π⁺
+// Particle identification for 50 GeV gamma / e- / pi+.
 //
-// 设计：
-//   1. 强子/电磁：用 ECAL 可见能量（π⁺ 约 2 GeV vs 电磁 8.3 GeV）；PS 作为物理对照
-//   2. γ/e：用 SPD 的 seed cell 能量（比 3×3 最大值更干净），阈值扫描
-//   3. 判据在"训练样本"(data/<tag>) 上确定，在"验证样本"(data/<tag>/valid) 上评估
+// Design:
+//   1. Hadron/EM separation uses the 3x3 visible energy E = PS + ECAL
+//      (pi+ ~2.1 GeV vs EM ~8.3 GeV).  The PS contribution is part of E; a
+//      separate PS-only cut is shown for comparison.
+//   2. gamma/e separation uses a per-cell SPD 1-bit decision: the SPD signal
+//      in the shower seed cell (defined by the 3x3 PS+ECAL maximum) is
+//      compared with a threshold T.  The 3x3 SPD maximum is evaluated as a
+//      cross-check readout; on our validation samples the seed cell gives the
+//      better balanced accuracy.
+//   3. The SPD threshold T is optimized on the training samples (data/<tag>);
+//      the final criteria are evaluated on independent samples in
+//      data/<tag>/valid.
 //
-// 用法:
+// Usage:
 //   root -l -b -q 'pid.C("~/g4work/data/<tag>", "~/g4work/data/<tag>/plots")'
 
 #include "TFile.h"
@@ -14,12 +22,17 @@
 #include "TCanvas.h"
 #include "TLegend.h"
 #include "TGraph.h"
+#include "TLine.h"
 #include "TString.h"
 #include "TSystem.h"
+#include "TStyle.h"
 #include <cmath>
+#include <cstdio>
 
 namespace {
-constexpr double kMIP = 2.53;   // MeV，实测的 SPD MIP
+constexpr double kMIP = 2.53;       // MeV, measured SPD MIP
+constexpr double kEcut = 7500.0;    // MeV, pi+/EM boundary (plateau 7.4-7.8 GeV)
+constexpr int    kNCutScan = 9;
 }
 
 void pid(const char* dir, const char* outDir = "plots")
@@ -28,60 +41,67 @@ void pid(const char* dir, const char* outDir = "plots")
   const int colors[3] = {kBlue, kRed, kGreen + 2};
   const char* labels[3] = {"#gamma", "e^{-}", "#pi^{+}"};
 
-  auto Open = [&](const char* sub, int i) -> TFile* {
-    TString fn = TString::Format("%s/%s/%s_50GeV_reco.root",
-                                 dir, sub, names[i]);
-    TFile* f = TFile::Open(fn);
-    if (!f || f->IsZombie()) return nullptr;
-    return f;
-  };
-
-  // 训练与验证样本
-  TFile* fTr[3]; TFile* fVa[3];
-  TTree* tr[3]; TTree* va[3];
-  double nTr[3], nVa[3];
+  FILE* fout = nullptr;
+  TFile* fTr[3] = {nullptr, nullptr, nullptr};
+  TFile* fVa[3] = {nullptr, nullptr, nullptr};
+  TTree* tr[3] = {nullptr, nullptr, nullptr};
+  TTree* va[3] = {nullptr, nullptr, nullptr};
+  double nTr[3] = {0, 0, 0}, nVa[3] = {0, 0, 0};
   bool hasValid = true;
   for (int i = 0; i < 3; ++i) {
-    fTr[i] = TFile::Open(TString::Format("%s/%s_50GeV_reco.root", dir, names[i]));
+    TString fn = TString::Format("%s/%s_50GeV_reco.root", dir, names[i]);
+    fTr[i] = TFile::Open(fn);
+    if (!fTr[i] || fTr[i]->IsZombie()) {
+      printf("[pid] missing or unreadable %s\n", fn.Data());
+      return;
+    }
     tr[i] = (TTree*)fTr[i]->Get("reco");
+    if (!tr[i]) { printf("[pid] no reco tree in %s\n", fn.Data()); return; }
     nTr[i] = tr[i]->GetEntries();
     TString vf = TString::Format("%s/valid/%s_50GeV_reco.root", dir, names[i]);
-    if (gSystem->AccessPathName(vf)) { hasValid = false; fVa[i] = nullptr; va[i] = nullptr; }
-    else {
+    if (gSystem->AccessPathName(vf)) {
+      hasValid = false;
+    } else {
       fVa[i] = TFile::Open(vf);
-      va[i] = (TTree*)fVa[i]->Get("reco");
-      nVa[i] = va[i]->GetEntries();
+      va[i] = fVa[i] ? (TTree*)fVa[i]->Get("reco") : nullptr;
+      if (va[i]) nVa[i] = va[i]->GetEntries();
+      else hasValid = false;
     }
   }
   gSystem->mkdir(outDir, kTRUE);
+  gStyle->SetOptStat(0);
+  fout = fopen(TString::Format("%s/pid_results.txt", outDir), "w");
 
-  // ── 1. 分布（用训练样本）──────────────────────────────
-  auto* cDist = new TCanvas("cDist", "PID observables", 1200, 420);
-  cDist->Divide(3, 1);
-  TH1D* hSpd[3]; TH1D* hPs[3]; TH1D* hE[3];
+  // ── 1. Observables on the training samples ─────────────────────────────
+  auto* cDist = new TCanvas("cDist", "PID observables", 1200, 800);
+  cDist->Divide(2, 2);
+  TH1D* hSpd[3]; TH1D* hPs[3]; TH1D* hEcal[3]; TH1D* hE[3];
   for (int i = 0; i < 3; ++i) {
-    hSpd[i] = new TH1D(TString::Format("hSpd%d", i), ";SPD seed cell [MeV];events", 100, 0, 20);
-    hPs[i]  = new TH1D(TString::Format("hPs%d", i),  ";PS energy / MIP;events", 100, 0, 150);
-    hE[i]   = new TH1D(TString::Format("hE%d", i),   ";reconstructed E [MeV];events", 100, 0, 10000);
+    hSpd[i]  = new TH1D(TString::Format("hSpd%d", i), ";SPD seed cell [MeV];events", 100, 0, 20);
+    hPs[i]   = new TH1D(TString::Format("hPs%d", i),  ";PS 3x3 / MIP;events", 100, 0, 150);
+    hEcal[i] = new TH1D(TString::Format("hEcal%d", i), ";ECAL 3x3 [MeV];events", 100, 0, 10000);
+    hE[i]    = new TH1D(TString::Format("hE%d", i),   ";E = PS+ECAL [MeV];events", 100, 0, 10000);
     tr[i]->Draw(TString::Format("spdSeed>>hSpd%d", i), "", "goff");
     tr[i]->Draw(TString::Format("psE/%g>>hPs%d", kMIP, i), "", "goff");
+    tr[i]->Draw(TString::Format("ecalE>>hEcal%d", i), "", "goff");
     tr[i]->Draw(TString::Format("E>>hE%d", i), "", "goff");
-
-    printf("%-6s N=%5.0f  SPDmax mean=%5.2f  PS/MIP mean=%5.1f  E mean=%7.1f\n",
-           names[i], nTr[i], hSpd[i]->GetMean(), hPs[i]->GetMean(), hE[i]->GetMean());
+    printf("%-6s N=%5.0f  SPDseed mean=%5.2f MeV  PS/MIP mean=%5.1f  "
+           "ECAL mean=%7.1f MeV  E mean=%7.1f MeV\n",
+           names[i], nTr[i], hSpd[i]->GetMean(), hPs[i]->GetMean(),
+           hEcal[i]->GetMean(), hE[i]->GetMean());
   }
-  for (int j = 0; j < 3; ++j) {
+  for (int j = 0; j < 4; ++j) {
     cDist->cd(j + 1);
     gPad->SetLogy();
     double max = 0;
     for (int i = 0; i < 3; ++i) {
-      TH1D* h = (j == 0) ? hSpd[i] : (j == 1) ? hPs[i] : hE[i];
+      TH1D* h = (j == 0) ? hSpd[i] : (j == 1) ? hPs[i] : (j == 2) ? hEcal[i] : hE[i];
       max = std::max(max, h->GetMaximum());
     }
-    auto* leg = new TLegend(0.62, 0.78, 0.88, 0.98);
+    auto* leg = new TLegend(0.58, 0.76, 0.88, 0.98);
     leg->SetBorderSize(0);
     for (int i = 0; i < 3; ++i) {
-      TH1D* h = (j == 0) ? hSpd[i] : (j == 1) ? hPs[i] : hE[i];
+      TH1D* h = (j == 0) ? hSpd[i] : (j == 1) ? hPs[i] : (j == 2) ? hEcal[i] : hE[i];
       h->SetLineColor(colors[i]);
       h->SetLineWidth(2);
       h->SetMaximum(max * 3.0);
@@ -93,14 +113,16 @@ void pid(const char* dir, const char* outDir = "plots")
   }
   cDist->Print(TString::Format("%s/pid_distributions.png", outDir));
 
-  // ── 2. SPD 阈值扫描（仅电磁样本）────────────────────────
+  // ── 2. SPD threshold scan (training gamma/e) ───────────────────────────
   auto* gEff = new TGraph();
   auto* gFake = new TGraph();
+  gEff->SetName("gEff"); gFake->SetName("gFake");
   int k = 0;
-  double bestT = 2.25, bestDiff = -1;
-  printf("\nSPD 阈值扫描（训练样本）:\n%8s %12s %14s %12s\n", "T[MeV]", "e eff", "gamma fake", "e-fake");
-  for (double T = 0.0; T <= 6.0; T += 0.25) {
-    const double eff  = tr[1]->GetEntries(TString::Format("spdSeed>%g", T)) / nTr[1];
+  double bestT = 0.0, bestDiff = -1.0;
+  printf("\nSPD threshold scan (training, seed cell):\n%8s %12s %14s %12s\n",
+         "T[MeV]", "e eff", "gamma fake", "e-fake");
+  for (double T = 0.0; T <= 6.0001; T += 0.25) {
+    const double eff = tr[1]->GetEntries(TString::Format("spdSeed>%g", T)) / nTr[1];
     const double fake = tr[0]->GetEntries(TString::Format("spdSeed>%g", T)) / nTr[0];
     gEff->SetPoint(k, T, eff);
     gFake->SetPoint(k, T, fake);
@@ -110,21 +132,54 @@ void pid(const char* dir, const char* outDir = "plots")
       printf("%8.1f %11.1f%% %13.1f%% %11.1f%%\n", T, 100 * eff, 100 * fake, 100 * (eff - fake));
     }
   }
-  printf("最优 SPD 阈值（seed cell）: T=%.2f MeV （e eff - gamma fake 最大，%.1f%%）\n", bestT, 100 * bestDiff);
+  printf("Best SPD threshold (seed cell): T=%.2f MeV (e eff - gamma fake = %.1f%%)\n",
+         bestT, 100 * bestDiff);
 
-  printf("\nSPD 读法对比（训练样本，T=2.25 MeV）:\n");
+  auto* cScan = new TCanvas("cScan", "SPD threshold scan", 850, 650);
+  gEff->SetTitle("SPD threshold optimisation (training);T [MeV];fraction");
+  gEff->SetLineColor(kRed); gEff->SetLineWidth(2); gEff->SetMarkerStyle(20); gEff->SetMarkerColor(kRed);
+  gFake->SetLineColor(kBlue); gFake->SetLineWidth(2); gFake->SetMarkerStyle(24); gFake->SetMarkerColor(kBlue);
+  gEff->SetMinimum(0.0); gEff->SetMaximum(1.05);
+  gEff->Draw("ALP");
+  gFake->Draw("LP same");
+  TLine line(bestT, 0.0, bestT, 1.05);
+  line.SetLineStyle(2); line.SetLineColor(kGray + 2); line.Draw("same");
+  auto* legScan = new TLegend(0.55, 0.72, 0.88, 0.88);
+  legScan->SetBorderSize(0);
+  legScan->AddEntry(gEff, "e^{-} efficiency", "lp");
+  legScan->AddEntry(gFake, "#gamma fake (mis-ID as e^{-})", "lp");
+  legScan->AddEntry(&line, TString::Format("chosen T = %.2f MeV", bestT), "l");
+  legScan->Draw();
+  cScan->Print(TString::Format("%s/pid_spd_scan.png", outDir));
+
+  // SPD readout comparison at the chosen threshold.
+  printf("\nSPD readout comparison at T=%.2f MeV:\n", bestT);
   for (const char* v : {"spdMax", "spdSeed"}) {
-    const double eff  = tr[1]->GetEntries(TString::Format("%s>2.25", v)) / nTr[1];
-    const double fake = tr[0]->GetEntries(TString::Format("%s>2.25", v)) / nTr[0];
-    printf("  %-8s e eff=%.1f%%  gamma fake=%.1f%%  Youden=%.1f%%\n",
-           v, 100 * eff, 100 * fake, 100 * (eff - fake));
+    const double eff = tr[1]->GetEntries(TString::Format("%s>%g", v, bestT)) / nTr[1];
+    const double fake = tr[0]->GetEntries(TString::Format("%s>%g", v, bestT)) / nTr[0];
+    const double score = eff - fake;
+    double veff = 0.0, vfake = 0.0;
+    if (hasValid) {
+      veff = va[1]->GetEntries(TString::Format("%s>%g", v, bestT)) / nVa[1];
+      vfake = va[0]->GetEntries(TString::Format("%s>%g", v, bestT)) / nVa[0];
+    }
+    printf("  %-8s train: e eff=%.1f%%  gamma fake=%.1f%%  Youden=%.1f%%",
+           v, 100 * eff, 100 * fake, 100 * score);
+    if (hasValid) printf(" | valid: e eff=%.1f%%  gamma fake=%.1f%%  Youden=%.1f%%",
+                         100 * veff, 100 * vfake, 100 * (veff - vfake));
+    printf("\n");
+    if (fout) {
+      fprintf(fout, "%s_train_e_eff %.8f\n", v, eff);
+      fprintf(fout, "%s_train_gamma_fake %.8f\n", v, fake);
+      if (hasValid) {
+        fprintf(fout, "%s_valid_e_eff %.8f\n", v, veff);
+        fprintf(fout, "%s_valid_gamma_fake %.8f\n", v, vfake);
+      }
+    }
   }
 
-  // ── 3. 联合优化 (Ecut, SPD 阈值) ─────────────────────────
-  // 目标：三类等先验下的平均正确率（balanced accuracy）
-  //       acc = (eff_gamma + eff_e + eff_pi) / 3
-  // 只在训练样本上选，再拿到验证样本上评估，避免在同一样本上既调参又报结果
-  printf("\nECAL 能量判据（E<cut 判 pi，训练样本）:\n%8s %12s %14s %10s\n",
+  // ── 3. Hadron/EM separation: total PS+ECAL visible energy ──────────────
+  printf("\nHadron/EM separation: E = PS+ECAL (E<cut -> pi+), training:\n%8s %12s %14s %10s\n",
          "Ecut", "pi eff", "gamma mis", "e mis");
   for (double cut = 3000; cut <= 8000; cut += 500) {
     const double pi = tr[2]->GetEntries(TString::Format("E<%g", cut)) / nTr[2];
@@ -133,45 +188,54 @@ void pid(const char* dir, const char* outDir = "plots")
     printf("%8.0f %11.1f%% %13.1f%% %9.1f%%\n", cut, 100 * pi, 100 * ga, 100 * el);
   }
 
-  double bestE = 5000, bestScore = -1;
-  double bestG = 0, bestEl = 0, bestPi = 0;
-  for (double Ec = 3000; Ec <= 7500; Ec += 250) {
-    const double piEff = tr[2]->GetEntries(TString::Format("E<%g", Ec)) / nTr[2];
-    for (double T = 0.0; T <= 5.0; T += 0.25) {
-      const double gEff = tr[0]->GetEntries(TString::Format("E>=%g && spdSeed<=%g", Ec, T)) / nTr[0];
-      const double eEff = tr[1]->GetEntries(TString::Format("E>=%g && spdSeed>%g", Ec, T)) / nTr[1];
-      const double score = (gEff + eEff + piEff) / 3.0;
-      if (score > bestScore) {
-        bestScore = score; bestE = Ec; bestT = T;
-        bestG = gEff; bestEl = eEff; bestPi = piEff;
+  // ── 4. Full criterion and confusion matrices ───────────────────────────
+  auto evaluate = [&](TTree** ts, double* nn, const char* tag) {
+    double c[3][3] = {{0}};
+    for (int i = 0; i < 3; ++i) {
+      const double nPi = ts[i]->GetEntries(TString::Format("E<%g", kEcut));
+      const double nEl = ts[i]->GetEntries(TString::Format("E>=%g && spdSeed>%g", kEcut, bestT));
+      const double nGa = ts[i]->GetEntries(TString::Format("E>=%g && spdSeed<=%g", kEcut, bestT));
+      c[i][0] = nGa; c[i][1] = nEl; c[i][2] = nPi;
+    }
+    printf("\nConfusion matrix [%s] (E<%.0f MeV -> pi; otherwise SPD seed > %.2f MeV -> e):\n",
+           tag, kEcut, bestT);
+    printf("%10s %10s %10s %10s %12s\n", "true", "gamma", "e", "pi", "efficiency");
+    double trace = 0.0, total = 0.0;
+    for (int i = 0; i < 3; ++i) {
+      const double n = nn[i];
+      double err = 0.0;
+      if (i == 0) err = std::sqrt((c[i][0] / n) * (1 - c[i][0] / n) / n);
+      if (i == 1) err = std::sqrt((c[i][1] / n) * (1 - c[i][1] / n) / n);
+      if (i == 2) err = std::sqrt((c[i][2] / n) * (1 - c[i][2] / n) / n);
+      const double eff = c[i][i] / n;
+      printf("%10s %9.1f%% %9.1f%% %9.1f%% %7.1f%% +- %.1f%%\n",
+             names[i], 100 * c[i][0] / n, 100 * c[i][1] / n, 100 * c[i][2] / n,
+             100 * eff, 100 * err);
+      trace += c[i][i];
+      total += n;
+      if (fout) {
+        fprintf(fout, "%s_%s_eff %.8f\n", tag, names[i], eff);
+        fprintf(fout, "%s_%s_to_gamma %.8f\n", tag, names[i], c[i][0] / n);
+        fprintf(fout, "%s_%s_to_e %.8f\n", tag, names[i], c[i][1] / n);
+        fprintf(fout, "%s_%s_to_pi %.8f\n", tag, names[i], c[i][2] / n);
       }
     }
-  }
-  printf("联合最优: Ecut=%.0f MeV, T=%.2f MeV -> 训练平均正确率 %.1f%% "
-         "(gamma %.1f%%, e %.1f%%, pi %.1f%%)\n",
-         bestE, bestT, 100 * bestScore, 100 * bestG, 100 * bestEl, 100 * bestPi);
-
-  // ── 4. 完整判据 + 混淆矩阵（训练 / 验证）────────────────
-  auto confusion = [&](TTree** ts, double* nn, const char* tag) {
-    printf("\n混淆矩阵 [%s]（E<%.0f 判 pi；其余 SPD>%.2f 判 e）：\n", tag, bestE, bestT);
-    printf("%10s %8s %8s %8s %10s\n", "true", "gamma", "e", "pi", "eff");
-    for (int i = 0; i < 3; ++i) {
-      const double nPi = ts[i]->GetEntries(TString::Format("E<%g", bestE));
-      const double nEl = ts[i]->GetEntries(TString::Format("E>=%g && spdSeed>%g", bestE, bestT));
-      const double nGa = ts[i]->GetEntries(TString::Format("E>=%g && spdSeed<=%g", bestE, bestT));
-      const double eff = (i == 0) ? nGa : (i == 1) ? nEl : nPi;
-      const double n = nn[i];
-      const double p = eff / n;
-      const double err = std::sqrt(p * (1 - p) / n) * 100;
-      printf("%10s %7.1f%% %7.1f%% %7.1f%% %7.1f%% +- %.1f%%\n",
-             names[i], 100 * nGa / n, 100 * nEl / n, 100 * nPi / n, 100 * p, err);
-    }
+    const double acc = trace / total;
+    const double accErr = std::sqrt(acc * (1 - acc) / total);
+    printf("average correct = %.2f%% +- %.2f%%\n", 100 * acc, 100 * accErr);
+    if (fout) fprintf(fout, "%s_overall_accuracy %.8f\n", tag, acc);
   };
-  confusion(tr, nTr, "training");
-  if (hasValid) confusion(va, nVa, "validation");
 
-  // ── 5. PS 判据的对照（说明为什么不用 PS 做最终强子判据）──
-  printf("\nPS 判据对照（训练样本，PS/MIP < cut 判 pi）：\n%8s %12s %14s %10s\n",
+  if (fout) {
+    fprintf(fout, "# PID: 50 GeV gamma / e / pi; E = PS+ECAL; SPD readout = seed cell\n");
+    fprintf(fout, "spd_threshold_MeV %.8g\n", bestT);
+    fprintf(fout, "energy_cut_MeV %.8g\n", kEcut);
+  }
+  evaluate(tr, nTr, "training");
+  if (hasValid) evaluate(va, nVa, "validation");
+
+  // ── 5. PS-only comparison ───────────────────────────────────────────────
+  printf("\nPS-only hadron/EM test (PS 3x3/MIP < cut -> pi+), training:\n%8s %12s %14s %10s\n",
          "PScut", "pi eff", "gamma mis", "e mis");
   for (double cut = 5.0; cut <= 30.0; cut += 5.0) {
     const double pi = tr[2]->GetEntries(TString::Format("psE/%g<%g", kMIP, cut)) / nTr[2];
@@ -180,8 +244,10 @@ void pid(const char* dir, const char* outDir = "plots")
     printf("%8.0f %11.1f%% %13.1f%% %9.1f%%\n", cut, 100 * pi, 100 * ga, 100 * el);
   }
 
+  printf("\nWrote %s/pid_results.txt\n", outDir);
+  if (fout) fclose(fout);
   for (int i = 0; i < 3; ++i) {
-    fTr[i]->Close();
+    if (fTr[i]) fTr[i]->Close();
     if (fVa[i]) fVa[i]->Close();
   }
 }

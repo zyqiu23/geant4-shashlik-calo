@@ -48,6 +48,7 @@ void profile_plot(const char* dir)
     if (sum <= 0) continue;
 
     auto* g = new TGraph();
+    g->SetName(TString::Format("g_%dGeV", E[i]));
     for (size_t k = 0; k < z.size(); ++k) {
       const double frac = e[k] / sum;          // 每层占总能量的比例
       g->SetPoint(k, z[k], frac);
@@ -65,7 +66,7 @@ void profile_plot(const char* dir)
   }
 
   auto* frame = c->DrawFrame(zmin - 5.0, 0, zmax + 5.0, ymax * 1.15);
-  frame->SetTitle("longitudinal shower profile;depth z [mm];(dE/dz) / E_{total} per layer");
+  frame->SetTitle("longitudinal shower profile;depth z [mm];#Delta E / E_{total} per 6 mm layer");
 
   for (auto* g : graphs) g->Draw("L same");
   leg->Draw();

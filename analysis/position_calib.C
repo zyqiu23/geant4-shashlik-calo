@@ -1,4 +1,6 @@
-// 位置刻度（选做）
+// Legacy alternative position calibration (cubic polynomial).  The main
+// optional calibration is position_s_curve.C (S-curve + L(E)).
+// 位置刻度（选做，早期三次多项式版本）
 //
 // 3×3 的能量加权质心会被"拉向" seed cell 中心，在 cell 内部形成 S 形偏差。
 // 做法：把真实位置相对于 seed cell 中心的偏移 u=Δx/cell 作为自变量，
@@ -11,6 +13,7 @@
 #include "TTree.h"
 #include "TH1D.h"
 #include "TProfile.h"
+#include "TGraphErrors.h"
 #include "TF1.h"
 #include "TCanvas.h"
 #include "TString.h"
@@ -64,8 +67,30 @@ void position_calib(const char* dir, int energy = 10)
 
   auto* fx = new TF1("fx", "pol3", -0.5, 0.5);
   auto* fy = new TF1("fy", "pol3", -0.5, 0.5);
-  px.Fit(fx, "QN0");
-  py.Fit(fy, "QN0");
+  fx->SetParameters(0.0, -1.0, 0.0, 0.0);
+  fy->SetParameters(0.0, -1.0, 0.0, 0.0);
+  // TProfile::Fit in ROOT 6.40 cannot create a minimizer in this environment;
+  // convert the profile to a TGraphErrors and fit that instead.
+  TGraphErrors gx, gy;
+  int nx = 0, ny = 0;
+  for (int b = 1; b <= px.GetNbinsX(); ++b) {
+    if (px.GetBinEntries(b) <= 0) continue;
+    const double u = px.GetBinCenter(b);
+    if (std::fabs(u) > 0.5) continue;
+    gx.SetPoint(nx, u, px.GetBinContent(b));
+    gx.SetPointError(nx, 0.5 * px.GetBinWidth(b), px.GetBinError(b));
+    ++nx;
+  }
+  for (int b = 1; b <= py.GetNbinsX(); ++b) {
+    if (py.GetBinEntries(b) <= 0) continue;
+    const double u = py.GetBinCenter(b);
+    if (std::fabs(u) > 0.5) continue;
+    gy.SetPoint(ny, u, py.GetBinContent(b));
+    gy.SetPointError(ny, 0.5 * py.GetBinWidth(b), py.GetBinError(b));
+    ++ny;
+  }
+  if (nx > 3) gx.Fit(fx, "Q0");
+  if (ny > 3) gy.Fit(fy, "Q0");
 
   // 修正前后：oracle 用真值 u（不可实现的参考上限），
   // realistic 用重建位置定义的 u（实际能用的做法）

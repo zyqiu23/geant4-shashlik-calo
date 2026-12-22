@@ -3,7 +3,7 @@
 # 用法: scripts/run.sh <宏文件> <输出名> [是否拉回 y/n]
 set -euo pipefail
 
-HOST="${CALO_HOST:-lushan}"
+HOST="${CALO_HOST:-hepfarm40}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MACRO="${1:?用法: scripts/run.sh <宏文件> <输出名> [y/n]}"
 NAME="${2:?用法: scripts/run.sh <宏文件> <输出名> [y/n]}"

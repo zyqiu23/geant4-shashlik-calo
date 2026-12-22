@@ -10,6 +10,7 @@
 #include "TCanvas.h"
 #include "TString.h"
 #include "TSystem.h"
+#include "TStyle.h"
 
 void position_plots(const char* dir, int energy = 10)
 {
@@ -19,9 +20,10 @@ void position_plots(const char* dir, int energy = 10)
   TFile f(fn);
   TTree* t = (TTree*)f.Get("reco");
   if (!t || !t->GetBranch("ximp")) { printf("缺少真值分支\n"); return; }
+  gStyle->SetOptStat(0);
 
-  auto* c = new TCanvas("c", "position", 1000, 800);
-  c->Divide(2, 2);
+  auto* c = new TCanvas("c", "position", 1000, 1150);
+  c->Divide(2, 3);
 
   TH1D hXimp("hXimp", "true impact x;x_{imp} [mm];events", 100, -60, 60);
   t->Draw("ximp>>hXimp", "", "goff");
@@ -30,7 +32,10 @@ void position_plots(const char* dir, int energy = 10)
   t->Draw("X>>hX", "", "goff");
 
   TH2D h2Dy("h2Dy", "y_{imp} vs x_{imp};x_{imp} [mm];y_{imp} [mm]", 60, -60, 60, 60, -60, 60);
-  t->Draw("yimp:X>>h2Dy", "", "goff");
+  t->Draw("yimp:ximp>>h2Dy", "", "goff");
+
+  TH2D h2XY("h2XY", "reconstructed Y vs X;X [mm];Y [mm]", 60, -60, 60, 60, -60, 60);
+  t->Draw("Y:X>>h2XY", "", "goff");
 
   TH1D hResX("hResX", "residual;X - x_{imp} [mm];events", 100, -40, 40);
   t->Draw("X-ximp>>hResX", "", "goff");
@@ -44,6 +49,8 @@ void position_plots(const char* dir, int energy = 10)
   c->cd(2); hX.Draw("hist");
   c->cd(3); h2Dy.Draw("colz");
   c->cd(4); hResX.Draw("hist");
+  c->cd(5); hResY.Draw("hist");
+  c->cd(6); h2XY.Draw("colz");
 
   c->Print(TString::Format("%s/position_%dGeV.png", dir, energy));
   printf("已输出 %s/position_%dGeV.png\n", dir, energy);
@@ -56,4 +63,5 @@ void position_plots(const char* dir, int energy = 10)
   hResY.GetQuantiles(3, qy, p);
   printf("  残差 68%% 半宽 : x=%.2f mm  y=%.2f mm（分布双峰，未做位置刻度）\n",
          0.5 * (qx[2] - qx[0]), 0.5 * (qy[2] - qy[0]));
+  printf("  残差 RMS      : x=%.2f mm  y=%.2f mm\n", hResX.GetRMS(), hResY.GetRMS());
 }

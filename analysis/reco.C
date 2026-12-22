@@ -151,7 +151,9 @@ void reco(const char* fn, const char* outDir = "")
       for (int l = 0; l < kNLayer; ++l) {
         const double w = (*ecalLayer)[l];
         sw += w;
-        swz += w * (kECALz + (l + 0.5) * kLayerT);
+        // Energy is sampled in the 4 mm scintillator layer; its centre is
+        // 4 mm after the start of the 2 mm Pb + 4 mm scintillator period.
+        swz += w * (kECALz + 4.0 + l * kLayerT);
       }
       rZbar = (sw > 0) ? swz / sw : 0.0;
       for (int l = 0; l < kNLayer; ++l) layerOut[l] = (*ecalLayer)[l];
