@@ -2,6 +2,7 @@
 #define EventAction_hh 1
 
 #include "G4UserEventAction.hh"
+#include "G4ThreeVector.hh"
 #include "globals.hh"
 
 #include <array>
@@ -38,6 +39,8 @@ struct NtupleIds {
   G4int yimp = -1;
   G4int ecalLayer = -1;
   G4int convZ = -1;
+  G4int ngamma = -1;
+  G4int gE1 = -1, gE2 = -1, gCos = -1;
 };
 
 class EventAction : public G4UserEventAction
@@ -57,6 +60,12 @@ class EventAction : public G4UserEventAction
     /// 记录初级粒子最后一步的位置（光子在此转换）
     void SetPrimaryZ(G4double z) { fPrimaryZ = z; }
 
+    /// 记录 π⁰ 衰变出的两个光子（真值，用于 π⁰ 验证）
+    void AddTruthGamma(G4double e, const G4ThreeVector& dir) {
+      if (fNGamma < 2) { fGammaE[fNGamma] = e; fGammaDir[fNGamma] = dir; ++fNGamma; }
+    }
+    G4int GetNGamma() const { return fNGamma; }
+
     CaloEventData& Data() { return fData; }
     const CaloEventData& Data() const { return fData; }
 
@@ -70,6 +79,9 @@ class EventAction : public G4UserEventAction
     CaloEventData fData;
     NtupleIds fIds;
     G4double fPrimaryZ = -999.0;   // 初级光子终点 z [mm]，-999 表示未记录
+    G4int fNGamma = 0;
+    G4double fGammaE[2] = {0.0, 0.0};
+    G4ThreeVector fGammaDir[2];
     std::vector<G4double> fSpdVec  = std::vector<G4double>(CaloEventData::kNChannel, 0.0);
     std::vector<G4double> fPsVec   = std::vector<G4double>(CaloEventData::kNChannel, 0.0);
     std::vector<G4double> fEcalVec = std::vector<G4double>(CaloEventData::kNChannel, 0.0);

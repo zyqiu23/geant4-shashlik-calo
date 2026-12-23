@@ -11,6 +11,9 @@ void EventAction::BeginOfEventAction(const G4Event* /*event*/)
 {
   fData.Reset();
   fPrimaryZ = -999.0;
+  fNGamma = 0;
+  fGammaE[0] = fGammaE[1] = 0.0;
+  fGammaDir[0] = G4ThreeVector(); fGammaDir[1] = G4ThreeVector();
 }
 
 void EventAction::AddEnergy(G4int layer, G4int cellId, G4double edep, G4int ecLayer)
@@ -38,6 +41,7 @@ void EventAction::EndOfEventAction(const G4Event* event)
   G4double etrue = 0.0;
   G4double vx = 0.0, vy = 0.0;
   G4double ximp = 0.0, yimp = 0.0;
+  G4double gE1 = 0.0, gE2 = 0.0, gCos = 0.0;
 
   if (auto* vtx = event->GetPrimaryVertex()) {
     const double z0 = vtx->GetZ0() / mm;
@@ -75,6 +79,15 @@ void EventAction::EndOfEventAction(const G4Event* event)
   man->FillNtupleDColumn(fIds.ximp,  ximp);
   man->FillNtupleDColumn(fIds.yimp,  yimp);
   man->FillNtupleDColumn(fIds.convZ, fPrimaryZ);
+
+  // π⁰ 真值：两个 γ 的能量与夹角
+  gE1 = fGammaE[0] / MeV; gE2 = fGammaE[1] / MeV;
+  gCos = 0.0;
+  if (fNGamma == 2) gCos = fGammaDir[0].dot(fGammaDir[1]);
+  man->FillNtupleIColumn(fIds.ngamma, fNGamma);
+  man->FillNtupleDColumn(fIds.gE1, gE1);
+  man->FillNtupleDColumn(fIds.gE2, gE2);
+  man->FillNtupleDColumn(fIds.gCos, gCos);
   (void)fIds.spd;
   (void)fIds.ps;
   (void)fIds.ecal;
