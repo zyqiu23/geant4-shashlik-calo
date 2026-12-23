@@ -28,6 +28,10 @@ RunAction::RunAction(EventAction* eventAction)
   ids.yimp  = man->CreateNtupleDColumn("yimp");
   ids.ecalLayer = man->CreateNtupleDColumn("ecalLayer", fEventAction->EcalLayerVec());  // 66 层
   ids.convZ = man->CreateNtupleDColumn("convZ");   // 初级光子终点 z [mm]
+  ids.ngamma = man->CreateNtupleIColumn("ngamma"); // π⁰ 衰变产物 γ 数（真值）
+  ids.gE1    = man->CreateNtupleDColumn("gE1");    // 两个 γ 的真实能量 [MeV]
+  ids.gE2    = man->CreateNtupleDColumn("gE2");
+  ids.gCos   = man->CreateNtupleDColumn("gCos");   // 两个 γ 真实夹角的 cos
   man->FinishNtuple();
 
   fEventAction->SetNtupleIds(ids);

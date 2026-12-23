@@ -3,6 +3,7 @@
 #include "RunAction.hh"
 #include "SteppingAction.hh"
 #include "PrimaryGeneratorAction.hh"
+#include "TrackingAction.hh"
 
 void ActionInitialization::Build() const
 {
@@ -11,4 +12,5 @@ void ActionInitialization::Build() const
   SetUserAction(new RunAction(eventAction));
   SetUserAction(new SteppingAction(eventAction));
   SetUserAction(new PrimaryGeneratorAction);
+  SetUserAction(new TrackingAction(eventAction));
 }
