@@ -3,6 +3,8 @@ gamma  N= 2000  SPDmax mean= 0.35  PS/MIP mean= 49.7  E mean= 8288.6
 e      N= 2000  SPDmax mean= 3.17  PS/MIP mean= 79.7  E mean= 8291.5
 pi     N= 2000  SPDmax mean= 3.00  PS/MIP mean=  8.1  E mean= 2034.3
 Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/pid_distributions.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/pid_spd_scan.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/pid_roc.png has been created
 
 SPD 阈值扫描（训练样本）:
   T[MeV]        e eff     gamma fake       e-fake

@@ -115,7 +115,7 @@ root -l -b -q 'pi0_pos.C("~/g4work/data/c4216ef/pi0truth", "~/g4work/defense")'
 ├── scripts/               # 同步、编译、扫描、运行的驱动脚本；samples*.txt
 ├── docs/spec.md           # 几何、重建、刻度与鉴别的约定
 ├── docs/results.md        # 最终结果汇总（所有数字 + 误差解释）
-├── docs/results/          # 宏输出的文本报告（可直接查看）
+├── docs/results/          # 宏输出的文本报告 + plots/（可直接查看）
 ├── geant4-setup/          # 服务器环境搭建与验证
 └── README.md
 ```
