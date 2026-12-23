@@ -375,6 +375,9 @@ void pi0(const char* dir, const char* outDir = "plots",
   double exE1 = 0.0, exE2 = 0.0, exMass = 0.0;
 
   double e[kN][kN];
+  // Per-event output (our addition, for truth matching): one row per passing candidate.
+  FILE* fEv = fopen(TString::Format("%s/pi0_events.csv", outDir).Data(), "w");
+  if (fEv) fprintf(fEv, "# event E1cal_GeV E2cal_GeV mass_cal_MeV mass_raw_MeV\n");
   for (Long64_t i = 0; i < nTot; ++i) {
     t->GetEntry(i);
     for (int iy = 0; iy < kN; ++iy) {
@@ -455,6 +458,8 @@ void pi0(const char* dir, const char* outDir = "plots",
     }
 
     ++nPass;
+    if (fEv) fprintf(fEv, "%lld %.6f %.6f %.4f %.4f\n",
+                     (long long)i, E1, E2, massCal * 1000.0, massRaw * 1000.0);
     if (nPass == 1) {
       printf("[pi0] first candidate: E_raw=(%.1f, %.1f) MeV, E=(%.3f, %.3f) GeV, "
              "pos=(%.2f,%.2f), zbar=%.2f, mass raw=%.2f MeV",
@@ -464,6 +469,8 @@ void pi0(const char* dir, const char* outDir = "plots",
       printf("\n");
     }
   }
+
+  if (fEv) { fclose(fEv); fEv = nullptr; }
 
   const double eff = nTot > 0 ? double(nPass) / double(nTot) : 0.0;
   const double effErr = nTot > 0 ? std::sqrt(eff * (1.0 - eff) / double(nTot)) : 0.0;

@@ -1,0 +1,31 @@
+Processing analysis/calib.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+[calib]    1 GeV: mu=   160.29 +- 0.39 MeV  sigma=  15.95 +- 0.30 MeV  sigma/mu= 9.948%  N=2000
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_1GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_2GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_5GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_10GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_50GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_100GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_200GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/energy_300GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/linearity.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/resolution.png has been created
+[calib]    2 GeV: mu=   328.09 +- 0.54 MeV  sigma=  22.31 +- 0.42 MeV  sigma/mu= 6.800%  N=2000
+[calib]    5 GeV: mu=   826.74 +- 0.79 MeV  sigma=  32.68 +- 0.62 MeV  sigma/mu= 3.952%  N=2000
+[calib]   10 GeV: mu=  1658.99 +- 1.10 MeV  sigma=  44.26 +- 0.92 MeV  sigma/mu= 2.668%  N=2000
+[calib]   50 GeV: mu=  8296.20 +- 2.45 MeV  sigma= 101.54 +- 2.02 MeV  sigma/mu= 1.224%  N=2000
+[calib]  100 GeV: mu= 16574.87 +- 3.67 MeV  sigma= 147.17 +- 2.81 MeV  sigma/mu= 0.888%  N=2000
+[calib]  200 GeV: mu= 33100.09 +- 6.14 MeV  sigma= 243.62 +- 5.04 MeV  sigma/mu= 0.736%  N=2000
+[calib]  300 GeV: mu= 49602.12 +- 8.49 MeV  sigma= 339.33 +- 7.53 MeV  sigma/mu= 0.684%  N=2000
+
+[calib] assignment fit: E_true = 6.03908105 * mu + 20.07298 MeV (a_err=0.000627674)
+[calib] linearity chi2/ndf=39.75; residuals (E_true - fit)/E_true:
+     1 GeV: +1.189%
+     2 GeV: -0.072%
+     5 GeV: -0.257%
+    10 GeV: -0.389%
+    50 GeV: -0.243%
+   100 GeV: -0.117%
+   200 GeV: +0.043%
+   300 GeV: +0.143%
+[calib] three-parameter fit: alpha=0.08078+-0.00128 sqrt(GeV), beta=0.00462+-0.00019, gamma=0.05943+-0.00379 GeV, chi2/ndf=3.93

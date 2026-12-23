@@ -152,6 +152,22 @@ void pid(const char* dir, const char* outDir = "plots")
   legScan->Draw();
   cScan->Print(TString::Format("%s/pid_spd_scan.png", outDir));
 
+  // ROC: x = gamma fake rate, y = e efficiency (same scan points).
+  {
+    auto* gRoc = new TGraph();
+    for (int i = 0; i < gEff->GetN(); ++i) {
+      double t, eff, fake;
+      gEff->GetPoint(i, t, eff);
+      gFake->GetPoint(i, t, fake);
+      gRoc->SetPoint(i, fake, eff);
+    }
+    auto* cRoc = new TCanvas("cRoc", "SPD ROC", 600, 600);
+    gRoc->SetTitle("50 GeV: SPD (seed cell) ROC;gamma fake rate;e efficiency");
+    gRoc->SetLineWidth(2); gRoc->SetMarkerStyle(20);
+    gRoc->Draw("ALP");
+    cRoc->Print(TString::Format("%s/pid_roc.png", outDir));
+  }
+
   // SPD readout comparison at the chosen threshold.
   printf("\nSPD readout comparison at T=%.2f MeV:\n", bestT);
   for (const char* v : {"spdMax", "spdSeed"}) {
@@ -186,6 +202,37 @@ void pid(const char* dir, const char* outDir = "plots")
     const double ga = tr[0]->GetEntries(TString::Format("E<%g", cut)) / nTr[0];
     const double el = tr[1]->GetEntries(TString::Format("E<%g", cut)) / nTr[1];
     printf("%8.0f %11.1f%% %13.1f%% %9.1f%%\n", cut, 100 * pi, 100 * ga, 100 * el);
+  }
+
+  // ── 3b. Joint (Ecut, T) scan: maximise three-class balanced accuracy on
+  //        the training sample only (our addition; the nominal criterion above
+  //        fixes Ecut=7.5 GeV and optimises T by Youden).
+  {
+    double jE = 0, jT = 0, jScore = -1, jG = 0, jEl = 0, jPi = 0;
+    for (double Ec = 3000; Ec <= 7500; Ec += 250) {
+      for (double T = 0.0; T <= 5.0; T += 0.25) {
+        const double pi = tr[2]->GetEntries(TString::Format("E<%g", Ec)) / nTr[2];
+        const double ga = tr[0]->GetEntries(TString::Format("E>=%g && spdSeed<=%g", Ec, T)) / nTr[0];
+        const double el = tr[1]->GetEntries(TString::Format("E>=%g && spdSeed>%g", Ec, T)) / nTr[1];
+        const double sc = (pi + ga + el) / 3.0;
+        if (sc > jScore) { jScore = sc; jE = Ec; jT = T; jG = ga; jEl = el; jPi = pi; }
+      }
+    }
+    printf("\nJoint (Ecut,T) optimum (training, 3-class balanced accuracy): "
+           "Ecut=%.0f MeV T=%.2f MeV -> %.2f%% (gamma %.1f%%, e %.1f%%, pi %.1f%%)\n",
+           jE, jT, 100 * jScore, 100 * jG, 100 * jEl, 100 * jPi);
+    if (hasValid) {
+      const double vg = va[0]->GetEntries(TString::Format("E>=%g && spdSeed<=%g", jE, jT)) / nVa[0];
+      const double ve = va[1]->GetEntries(TString::Format("E>=%g && spdSeed>%g", jE, jT)) / nVa[1];
+      const double vp = va[2]->GetEntries(TString::Format("E<%g", jE)) / nVa[2];
+      printf("  validation at joint optimum: gamma %.1f%%, e %.1f%%, pi %.1f%% -> avg %.2f%%\n",
+             100 * vg, 100 * ve, 100 * vp, 100 * (vg + ve + vp) / 3.0);
+    }
+    if (fout) {
+      fprintf(fout, "# our added joint (Ecut,T) scan\n");
+      fprintf(fout, "joint_Ecut_MeV %.8g\njoint_T_MeV %.8g\njoint_train_accuracy %.8f\n",
+              jE, jT, jScore);
+    }
   }
 
   // ── 4. Full criterion and confusion matrices ───────────────────────────

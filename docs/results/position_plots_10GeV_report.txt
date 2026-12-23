@@ -1,0 +1,7 @@
+Processing analysis/position_plots.C("/nishome/zhouyang/g4work/data/geom467",10)...
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/position_10GeV.png has been created
+已输出 /nishome/zhouyang/g4work/data/geom467/position_10GeV.png
+  x_imp: <-0.14> sigma=25.08 mm
+  X    : <-0.05> sigma=26.06 mm
+  残差 68% 半宽 : x=6.35 mm  y=6.34 mm（分布双峰，未做位置刻度）
+  残差 RMS      : x=5.55 mm  y=5.54 mm

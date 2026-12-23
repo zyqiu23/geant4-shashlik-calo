@@ -1,0 +1,6 @@
+Processing analysis/pi0_truth.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+[pi0_truth] N=10000  candidates=8176  ngamma==2=8072  unmatched_ngamma=104
+[pi0_truth] matched (energy<10%): 7047 / 8176 = 86.2% of cand; /N = 70.5%
+[pi0_truth] matched (energy<30%): 8030 / 8176 = 98.2% of cand; /N = 80.3%
+[pi0_truth] theta reco/true median = 0.995 (n=7047)
+[pi0_truth] wrote /nishome/zhouyang/g4work/data/geom467/plots/pi0_truth.txt

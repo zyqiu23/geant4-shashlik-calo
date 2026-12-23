@@ -11,7 +11,3 @@ gamma      gamma     300    2000  0.01    1300
 e          e-         50    2000  0.01    2001
 pi         pi+        50    2000  0.01    3001
 pi0        pi0        10   10000  0.00    4001
-# --- independent validation samples (PID only, 50 GeV) ---
-valid_gamma gamma      50    2000  0.01    9001
-valid_e     e-         50    2000  0.01    9101
-valid_pi    pi+        50    2000  0.01    9201

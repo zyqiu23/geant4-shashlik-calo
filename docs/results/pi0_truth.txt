@@ -1,0 +1,10 @@
+total_pi0 10000
+candidates 8176
+candidates_ngamma2 8072
+matched_energy10 7047
+matched_energy30 8030
+match10_fraction_of_candidates 0.861913
+match30_fraction_of_candidates 0.982143
+truth_matched_efficiency10 0.704700
+truth_matched_efficiency30 0.803000
+theta_ratio_median 0.994946

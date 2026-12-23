@@ -107,3 +107,36 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 - ✅ PID 与 SPD 阈值优化（独立验证）
 - ✅ π⁰ 双光子重建、质量分辨率、效率、误重建率、事件图
 - ✅ 答辩 PPT、结果报告与本轮代码/流程修复
+
+---
+
+## 合并版补充（2026-12-24，`merge/geom467`）
+
+以 `origin/fix/geometry-source`（840a261）为基线，合入我们 main 的增量：
+
+- **π⁰ truth 列**：`TrackingAction` + `EventAction/RunAction` 增加 `ngamma/gE1/gE2/gCos`；
+  合并版重生产的 10000 个 π⁰ 主样本自带 truth，不再需要单独的重跑样本。
+  `analysis/pi0_truth.C` 做真值匹配（<10% 能量匹配 70.5% of all；<30% 80.3%；候选效率
+  81.76% 是另一个定义）。
+- **新增分析宏**：`window_compare.C`（3×3 vs 5×5）、`shower_shape.C`（M2 二阶矩）、
+  `resolution_audit.C`（读 calib.C 输出，χ²/ndf 残差表；三项拟合）、
+  `position_extra.C`（对数加权/束流覆盖）、`conversion_depth.C`（早/晚转换）、`pi0_truth.C`。
+- `pid.C`：加 SPD ROC（`pid_roc.png`）和 (Ecut,T) 联合扫描（重跑后仍选 7500 MeV/2.25 MeV）；
+  `pi0.C`：写出 `pi0_events.csv` 供 truth 匹配；`run_all.sh`：一键全链。
+- `scripts/scan.sh` 支持 `SAMPLES_FILE`；修了 `TAG` 带斜杠（geom467/valid）时 mac 临时文件名
+  出错的问题（`_scan_remote.sh` 的 `tagfile`）。
+- **在 hepfarm40 上重新生产 + 重跑**（同种子/同几何，逐项对上原 huashan 数字：a=6.039081,
+  b=20.07298, 线性 χ²/ndf=39.75；α=0.08078, β=0.004624, γ=59.43 MeV, χ²/ndf=3.935；
+  π⁰ 8176/10000, μ=134.947, σ=5.721；PID 验证 95.6/96.3/99.7%）。
+
+hepfarm40 流程（合并版）：
+
+```bash
+./scripts/build.sh
+MAXPAR=16 TAG=geom467 ./scripts/scan.sh                    # 主样本（π0 10000），约 1.8 h
+TAG=geom467/valid SAMPLES_FILE=scripts/samples_valid.txt MAXPAR=3 ./scripts/scan.sh
+ssh hepfarm40 'source ~/g4setup/env.sh && bash ~/g4work/calo/analysis/run_all.sh'
+```
+
+新增分析结果、χ² 审查、5×5/M2/转换深度/truth 的数字见
+[docs/results.md](docs/results.md) §11；原始报告在 `docs/results/`。

@@ -1,0 +1,6 @@
+# S-curve + effective-depth position calibration
+# L(E) = L0 + L1*ln(E/GeV) [mm inside ECAL]
+L0 70.14969286
+L1 14.0347503
+bx 0.1656
+by 0.1652

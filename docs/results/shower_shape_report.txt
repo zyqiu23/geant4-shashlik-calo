@@ -1,0 +1,15 @@
+Processing analysis/shower_shape.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+[shape]    1 GeV  M2(3x3) med=  576.6 [  411.2,  750.6]  M2(5x5) med=  829.0  f1=0.660  E3/E5=0.9639
+[shape]    2 GeV  M2(3x3) med=  561.1 [  418.9,  702.0]  M2(5x5) med=  826.8  f1=0.668  E3/E5=0.9629
+[shape]    5 GeV  M2(3x3) med=  545.9 [  419.1,  684.3]  M2(5x5) med=  807.9  f1=0.678  E3/E5=0.9630
+[shape]   10 GeV  M2(3x3) med=  531.9 [  414.3,  668.3]  M2(5x5) med=  794.1  f1=0.691  E3/E5=0.9636
+[shape]   50 GeV  M2(3x3) med=  527.2 [  406.5,  659.3]  M2(5x5) med=  779.1  f1=0.691  E3/E5=0.9644
+[shape]  100 GeV  M2(3x3) med=  528.8 [  403.6,  653.7]  M2(5x5) med=  779.8  f1=0.691  E3/E5=0.9647
+[shape]  200 GeV  M2(3x3) med=  522.4 [  401.7,  647.0]  M2(5x5) med=  774.2  f1=0.695  E3/E5=0.9648
+[shape]  300 GeV  M2(3x3) med=  526.6 [  396.0,  647.2]  M2(5x5) med=  773.4  f1=0.693  E3/E5=0.9650
+[shape50] gamma M2_3   406.5   527.2   659.3  M2_5   656.1   779.1   911.4  f35 0.9603 0.9644 0.9681
+[shape50] e     M2_3   412.2   533.1   659.2  M2_5   666.9   789.5   913.7  f35 0.9599 0.9639 0.9674
+[shape50] pi    M2_3    52.6   650.5  1006.1  M2_5    70.6  1146.8  1971.4  f35 0.8554 0.9326 1.0000
+[shape50] best M2(3x3) cut [340,740): EM acc 0.940, pi rej 0.786, avg 0.863
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/shower_shape_M2.png has been created
+[shape] wrote /nishome/zhouyang/g4work/data/geom467/plots/shower_shape.txt

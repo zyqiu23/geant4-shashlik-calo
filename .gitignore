@@ -19,3 +19,6 @@ output/
 .vscode/
 __pycache__/
 *.pyc
+
+# 其他组答辩材料（只本地参考，不提交）
+reference/

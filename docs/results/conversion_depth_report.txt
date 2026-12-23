@@ -1,0 +1,6 @@
+Processing analysis/conversion_depth.C("/nishome/zhouyang/g4work/data/geom467")...
+E[GeV] convZ med   early n    early R     late R     late n
+    1    -200.5      1000     10.66%      7.52%       1000
+    2    -200.3      1000      7.35%      5.39%       1000
+    5    -200.4      1000      4.29%      3.39%       1000
+   10    -200.7      1000      2.81%      2.55%       1000
