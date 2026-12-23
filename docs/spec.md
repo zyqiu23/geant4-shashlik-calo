@@ -190,14 +190,17 @@ m = sqrt( 2 E₁E₂ (1 − cosθ) )
 
 ## 9. 当前状态
 
-- ✅ 服务器环境就绪并已验证（B1 光子、B4a 50 GeV π⁺、ROOT 输出读回）
-- ⬜ DetectorConstruction
-- ⬜ PrimaryGeneratorAction（能量扫描）
-- ⬜ 能量/位置记录 → ROOT
-- ⬜ 重建与刻度
-- ⬜ 分辨率拟合 α/β/γ
-- ⬜ PID 与 SPD 阈值优化
-- ⬜ π⁰ 质量重建
-- ⬜ PPT
+全部题目要求已完成（新几何 c4216ef，2026-12-23）：
 
-环境细节见 `geant4-setup/server/README.md`。
+- [x] 服务器环境就绪（Geant4 11.4.2 + CVMFS 数据）
+- [x] DetectorConstruction（含两个 13 mm 真空层，总长 467 mm）
+- [x] PrimaryGeneratorAction（能量扫描、0.01 rad 半角锥）
+- [x] 能量/位置记录 → ROOT（spd/ps/ecal 各 100、ecalLayer 66）
+- [x] 3×3 簇重建（能量 + 位置加权质心、zbar）
+- [x] 能量刻度 + 分辨率拟合（α/β/γ）
+- [x] 粒子鉴别与 SPD 阈值优化（训练 + 独立验证）
+- [x] π⁰ 质量重建（脚本在仓库外 ../pi0-local/）
+- [x] 选做：位置刻度（S 曲线 / 对数加权）、3×3 vs 5×5、M2 二阶矩、转换率
+
+最终数字与误差讨论见 `docs/results.md`；原始报告在 `docs/results/`；
+`analysis/run_all.sh` 可在服务器上一键重跑全部分析。

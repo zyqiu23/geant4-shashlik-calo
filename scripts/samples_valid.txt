@@ -1,0 +1,5 @@
+# PID 独立验证样本（与训练样本 seed 不同，各 2000 事例）
+# name    particle  E[GeV]  nevt  halfangle[rad]  seed
+gamma      gamma      50    2000  0.01    9001
+e          e-         50    2000  0.01    9101
+pi         pi+        50    2000  0.01    9201

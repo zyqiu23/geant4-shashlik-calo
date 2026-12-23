@@ -1,0 +1,26 @@
+Processing analysis/calib.C("/nishome/zhouyang/g4work/data/c4216ef","/nishome/zhouyang/g4work/data/c4216ef/plots")...
+[calib]    1 GeV: mu=   159.6 MeV  sigma=  15.9 MeV  sigma/mu= 9.98%  N=2000
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_1GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_2GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_5GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_10GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_50GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_100GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_200GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/energy_300GeV.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/linearity.png has been created
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/resolution.png has been created
+[calib]    2 GeV: mu=   327.0 MeV  sigma=  22.4 MeV  sigma/mu= 6.86%  N=2000
+[calib]    5 GeV: mu=   826.3 MeV  sigma=  32.6 MeV  sigma/mu= 3.94%  N=2000
+[calib]   10 GeV: mu=  1658.3 MeV  sigma=  45.6 MeV  sigma/mu= 2.75%  N=2000
+[calib]   50 GeV: mu=  8290.7 MeV  sigma= 103.5 MeV  sigma/mu= 1.25%  N=2000
+[calib]  100 GeV: mu= 16574.5 MeV  sigma= 155.6 MeV  sigma/mu= 0.94%  N=2000
+[calib]  200 GeV: mu= 33096.0 MeV  sigma= 252.0 MeV  sigma/mu= 0.76%  N=2000
+[calib]  300 GeV: mu= 49596.4 MeV  sigma= 337.0 MeV  sigma/mu= 0.68%  N=2000
+
+[calib] E_true = 6.03970 * mu + 24.27
+[calib] 采样比 1/a = 0.1656
+
+[calib] 自由拟合（三项全放）: alpha=2.822+-0.071  beta=0.0041+-0.0005  gamma=0.00+-2.00  chi2/ndf=1.35
+[calib] 固定 gamma=0（无电子学噪声）: alpha=2.822+-0.071  beta=0.0041+-0.0005  chi2/ndf=1.13
+[calib] 换算成 E 以 GeV 计: alpha = 0.0892 * sqrt(GeV), beta = 0.0041

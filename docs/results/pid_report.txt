@@ -1,0 +1,56 @@
+Processing analysis/pid.C("/nishome/zhouyang/g4work/data/c4216ef","/nishome/zhouyang/g4work/data/c4216ef/plots")...
+gamma  N= 2000  SPDmax mean= 0.35  PS/MIP mean= 49.7  E mean= 8288.6
+e      N= 2000  SPDmax mean= 3.17  PS/MIP mean= 79.7  E mean= 8291.5
+pi     N= 2000  SPDmax mean= 3.00  PS/MIP mean=  8.1  E mean= 2034.3
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/pid_distributions.png has been created
+
+SPD 阈值扫描（训练样本）:
+  T[MeV]        e eff     gamma fake       e-fake
+     0.0        98.6%          31.8%        66.8%
+     1.0        97.2%           8.2%        89.0%
+     2.0        96.7%           4.9%        91.8%
+     3.0        46.1%           4.0%        42.2%
+     4.0        15.0%           3.1%        11.9%
+     5.0         5.5%           2.5%         3.0%
+     6.0         2.4%           1.2%         1.2%
+最优 SPD 阈值（seed cell）: T=2.00 MeV （e eff - gamma fake 最大，91.8%）
+
+SPD 读法对比（训练样本，T=2.25 MeV）:
+  spdMax   e eff=99.8%  gamma fake=9.2%  Youden=90.6%
+  spdSeed  e eff=96.5%  gamma fake=4.8%  Youden=91.8%
+
+ECAL 能量判据（E<cut 判 pi，训练样本）:
+    Ecut       pi eff      gamma mis      e mis
+    3000        64.0%           0.0%       0.0%
+    3500        70.2%           0.0%       0.0%
+    4000        78.2%           0.0%       0.0%
+    4500        84.8%           0.0%       0.0%
+    5000        90.1%           0.0%       0.0%
+    5500        94.6%           0.0%       0.0%
+    6000        97.1%           0.0%       0.0%
+    6500        98.9%           0.0%       0.1%
+    7000        99.4%           0.1%       0.1%
+    7500        99.7%           0.1%       0.1%
+    8000       100.0%           0.7%       0.5%
+联合最优: Ecut=7500 MeV, T=2.00 MeV -> 训练平均正确率 97.1% (gamma 95.0%, e 96.5%, pi 99.7%)
+
+混淆矩阵 [training]（E<7500 判 pi；其余 SPD>2.00 判 e）：
+      true    gamma        e       pi        eff
+     gamma    95.0%     4.8%     0.1%    95.0% +- 0.5%
+         e     3.4%    96.5%     0.1%    96.5% +- 0.4%
+        pi     0.0%     0.3%    99.7%    99.7% +- 0.1%
+
+混淆矩阵 [validation]（E<7500 判 pi；其余 SPD>2.00 判 e）：
+      true    gamma        e       pi        eff
+     gamma    96.0%     4.0%     0.1%    96.0% +- 0.4%
+         e     3.5%    96.5%     0.0%    96.5% +- 0.4%
+        pi     0.0%     0.3%    99.7%    99.7% +- 0.1%
+
+PS 判据对照（训练样本，PS/MIP < cut 判 pi）：
+   PScut       pi eff      gamma mis      e mis
+       5        83.2%          15.2%       0.0%
+      10        88.0%          20.3%       0.2%
+      15        89.7%          25.1%       0.7%
+      20        90.8%          29.8%       1.4%
+      25        91.7%          34.2%       2.5%
+      30        92.0%          37.8%       4.1%

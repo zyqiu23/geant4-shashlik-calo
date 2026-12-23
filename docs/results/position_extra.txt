@@ -1,0 +1,7 @@
+# 10 GeV gamma, odd events (n=1000) after training on even
+raw      sigma_x(w68)=6.67  sigma_y=6.44  rms_x=5.76  rms_y=5.54
+S-curve  sigma_x(w68)=3.34  sigma_y=3.25  rms_x=3.13  rms_y=3.03
+S-curve fit fx: 0.071 -29.374 -1.341 78.016
+S-curve fit fy: 0.048 -30.168 -0.099 83.041
+log-weight  sigma_x(w68)=1.98 sigma_y=1.96 rms_x=2.10 rms_y=2.11 (n=2000)
+beam: <r>=34.78 mm  rmax=52.3 mm  events(no.)hit outer row=0 / 2000

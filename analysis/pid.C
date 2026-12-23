@@ -17,6 +17,7 @@
 #include "TString.h"
 #include "TSystem.h"
 #include <cmath>
+#include <vector>
 
 namespace {
 constexpr double kMIP = 2.53;   // MeV，实测的 SPD MIP
@@ -96,6 +97,7 @@ void pid(const char* dir, const char* outDir = "plots")
   // ── 2. SPD 阈值扫描（仅电磁样本）────────────────────────
   auto* gEff = new TGraph();
   auto* gFake = new TGraph();
+  std::vector<double> vT, vEff, vFake;
   int k = 0;
   double bestT = 2.25, bestDiff = -1;
   printf("\nSPD 阈值扫描（训练样本）:\n%8s %12s %14s %12s\n", "T[MeV]", "e eff", "gamma fake", "e-fake");
@@ -104,6 +106,7 @@ void pid(const char* dir, const char* outDir = "plots")
     const double fake = tr[0]->GetEntries(TString::Format("spdSeed>%g", T)) / nTr[0];
     gEff->SetPoint(k, T, eff);
     gFake->SetPoint(k, T, fake);
+    vT.push_back(T); vEff.push_back(eff); vFake.push_back(fake);
     ++k;
     if (eff - fake > bestDiff) { bestDiff = eff - fake; bestT = T; }
     if (std::fabs(T - std::round(T)) < 1e-6) {
@@ -111,6 +114,34 @@ void pid(const char* dir, const char* outDir = "plots")
     }
   }
   printf("最优 SPD 阈值（seed cell）: T=%.2f MeV （e eff - gamma fake 最大，%.1f%%）\n", bestT, 100 * bestDiff);
+
+  // 阈值扫描图：e 效率 / γ 误判率 vs T
+  {
+    auto* cScan = new TCanvas("cScan", "SPD threshold scan", 800, 600);
+    gEff->SetTitle("50 GeV: SPD threshold scan (training);T [MeV];efficiency / fake rate");
+    gEff->SetLineColor(kBlue + 1); gEff->SetLineWidth(2); gEff->SetMarkerStyle(20);
+    gFake->SetLineColor(kRed);     gFake->SetLineWidth(2); gFake->SetMarkerStyle(24);
+    gEff->Draw("ALP");
+    gFake->Draw("LP same");
+    gEff->SetMinimum(0); gEff->SetMaximum(1.05);
+    auto* leg = new TLegend(0.62, 0.2, 0.88, 0.4);
+    leg->SetBorderSize(0);
+    leg->AddEntry(gEff, "e^{-} efficiency (spdSeed > T)", "lp");
+    leg->AddEntry(gFake, "#gamma fake rate", "lp");
+    leg->Draw();
+    cScan->Print(TString::Format("%s/pid_spd_scan.png", outDir));
+  }
+
+  // ROC：横轴 gamma fake rate，纵轴 e efficiency
+  {
+    auto* gRoc = new TGraph();
+    for (size_t j = 0; j < vT.size(); ++j) gRoc->SetPoint((int)j, vFake[j], vEff[j]);
+    auto* cRoc = new TCanvas("cRoc", "SPD ROC", 600, 600);
+    gRoc->SetTitle("50 GeV: SPD (seed cell) ROC;gamma fake rate;e efficiency");
+    gRoc->SetLineWidth(2); gRoc->SetMarkerStyle(20);
+    gRoc->Draw("ALP");
+    cRoc->Print(TString::Format("%s/pid_roc.png", outDir));
+  }
 
   printf("\nSPD 读法对比（训练样本，T=2.25 MeV）:\n");
   for (const char* v : {"spdMax", "spdSeed"}) {

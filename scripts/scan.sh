@@ -8,6 +8,8 @@
 #   ./scripts/scan.sh                    # 标签取当前 commit
 #   TAG=test ./scripts/scan.sh
 #   MAXPAR=4 ./scripts/scan.sh           # 并行数
+#   TAG=c4216ef/valid SAMPLES_FILE=scripts/samples_valid.txt ./scripts/scan.sh
+#                                        # 生成的目录：~/g4work/data/c4216ef/valid
 #
 # 输出: hepfarm40 ~/g4work/data/<tag>/
 set -euo pipefail
@@ -18,6 +20,7 @@ REMOTE_DIR="g4work/calo"
 DATA_ROOT="g4work/data"
 TAG="${TAG:-$(git -C "$ROOT_DIR" rev-parse --short HEAD)}"
 MAXPAR="${MAXPAR:-8}"
+SAMPLE_FILE="${SAMPLES_FILE:-$ROOT_DIR/scripts/samples.txt}"
 
 DIRTY="no"
 if [ -n "$(git -C "$ROOT_DIR" status --porcelain)" ]; then
@@ -30,7 +33,7 @@ echo "== 同步并编译 =="
 
 echo "== 启动生产 标签=$TAG 并行=$MAXPAR =="
 scp -q "$ROOT_DIR/scripts/_scan_remote.sh" "$HOST:$REMOTE_DIR/_scan_remote.sh"
-scp -q "$ROOT_DIR/scripts/samples.txt"     "$HOST:$REMOTE_DIR/samples.txt"
+scp -q "$SAMPLE_FILE"                       "$HOST:$REMOTE_DIR/samples.txt"
 
 ssh -n "$HOST" "rm -rf \$HOME/$DATA_ROOT/$TAG && mkdir -p \$HOME/$DATA_ROOT/$TAG && \
   cd \$HOME/$REMOTE_DIR && \
