@@ -15,10 +15,14 @@
 #include <cmath>
 
 namespace {
-double FitRes(TH1D& h, double& mu, double& sg, int nbin)
+double FitRes(TH1D& h, double& mu, double& sg, int /*nbin*/)
 {
-  double mean = h.GetMean(), rms = h.GetRMS();
-  h.Fit("gaus", "Q0", "", mean - 2 * rms, mean + 2 * rms);
+  // Use the same robust core interval as calib.C: Q50 +/- 2.5 w68.
+  double prob[3] = {0.16, 0.50, 0.84}, q[3] = {0.0, 0.0, 0.0};
+  h.GetQuantiles(3, q, prob);
+  const double w68 = 0.5 * (q[2] - q[0]);
+  if (w68 <= 0.0) return -1.0;
+  h.Fit("gaus", "Q0", "", q[1] - 2.5 * w68, q[1] + 2.5 * w68);
   TF1* g = h.GetFunction("gaus");
   if (!g) return -1;
   mu = g->GetParameter(1);
@@ -30,6 +34,10 @@ double FitRes(TH1D& h, double& mu, double& sg, int nbin)
 void ps_effect(const char* dir)
 {
   const int E[8] = {1, 2, 5, 10, 50, 100, 200, 300};
+  FILE* fout = fopen(TString::Format("%s/ps_effect.txt", dir), "w");
+  if (fout) {
+    fprintf(fout, "# E_GeV mu_withPS_MeV res_withPS mu_noPS_MeV res_noPS\n");
+  }
   printf("%6s %14s %12s %14s %12s %10s\n",
          "E[GeV]", "含PS: mu[MeV]", "sigma/mu", "不含PS: mu", "sigma/mu", "分辨率差");
 
@@ -53,5 +61,9 @@ void ps_effect(const char* dir)
 
     printf("%6d %14.1f %11.2f%% %14.1f %11.2f%% %9.1f%%\n",
            E[i], muW, 100 * rW, muN, 100 * rN, 100 * (rN / rW - 1));
+    if (fout) {
+      fprintf(fout, "%d %.6f %.6f %.6f %.6f\n", E[i], muW, rW, muN, rN);
+    }
   }
+  if (fout) fclose(fout);
 }

@@ -28,13 +28,12 @@ void resolution_check(const char* dir)
 
     TH1D h("h", "", 400, 0, 0);
     t->Draw("E>>h", "", "goff");
-    const double mean = h.GetMean(), rms = h.GetRMS();
-
     double prob[3] = {0.16, 0.50, 0.84}, q[3];
     h.GetQuantiles(3, q, prob);
     const double s68 = 0.5 * (q[2] - q[0]);
 
-    h.Fit("gaus", "Q0", "", mean - 2 * rms, mean + 2 * rms);
+    const double w68 = 0.5 * (q[2] - q[0]);
+    h.Fit("gaus", "Q0", "", q[1] - 2.5 * w68, q[1] + 2.5 * w68);
     TF1* g = h.GetFunction("gaus");
     if (!g) continue;
 

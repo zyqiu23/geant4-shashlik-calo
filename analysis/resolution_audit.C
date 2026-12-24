@@ -1,153 +1,149 @@
-// χ²/ndf 审查：刻度线性 + 分辨率拟合的残差表
-// 用法：root -l -b -q 'resolution_audit.C("~/g4work/data/<tag>","~/g4work/data/<tag>/plots")'
+// χ²/ndf 审查（读数版）：读取 calib.C 的产物，给刻度残差与分辨率拟合的残差/χ² 明细。
+// 不做第二次“各自再拟合”，保证与 calib.C 的口径完全一致。
+//
+// 输入（先跑 analysis/calib.C）:
+//   <outDir>/energy_peaks.txt   E_true_GeV mu_MeV mu_err_MeV sigma_MeV sigma_err_MeV N
+//   <outDir>/calib_params.txt   a b a_err b_err linearity_chi2ndf
+//   <outDir>/resolution_params.txt  alpha alpha_err beta beta_err gamma gamma_err chi2ndf
+// 输出:
+//   <outDir>/resolution_audit.txt
+//
+// 用法:
+//   root -l -b -q 'resolution_audit.C("~/g4work/data/<tag>","~/g4work/data/<tag>/plots")'
+
 #include "TFile.h"
-#include "TTree.h"
-#include "TH1D.h"
-#include "TF1.h"
 #include "TGraphErrors.h"
+#include "TF1.h"
+#include "TMath.h"
 #include "TString.h"
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
-namespace au {
-const int kE[] = {1, 2, 5, 10, 50, 100, 200, 300};
-const int kNE = 8;
-constexpr double kSysRel = 0.05;
-
-struct Pt { double E, mu, sg, dmu, dsg; };
-
-Pt fitGaus(TTree* t, int E)
-{
-  double mean = 0;
-  t->Draw("E>>htmp_audit(200,0,0)", "", "goff");
-  mean = ((TH1D*)gDirectory->Get("htmp_audit"))->GetMean();
-  TH1D h(TString::Format("hE_audit_%d", E), "", 200, 0.5 * mean, 1.5 * mean);
-  t->Draw(TString::Format("E>>hE_audit_%d", E), "", "goff");
-  TH1D* hh = (TH1D*)gDirectory->Get(TString::Format("hE_audit_%d", E).Data());
-  double lo = 0.7 * mean, hi = 1.3 * mean;
-  for (int it = 0; it < 3; ++it) {
-    hh->Fit("gaus", "QN0", "", lo, hi);
-    TF1* g0 = hh->GetFunction("gaus");
-    if (!g0) break;
-    mean = g0->GetParameter(1);
-    const double s = std::fabs(g0->GetParameter(2));
-    if (s <= 0) break;
-    lo = mean - 3 * s; hi = mean + 3 * s;
-  }
-  hh->Fit("gaus", "Q0", "", lo, hi);
-  TF1* g = hh->GetFunction("gaus");
-  Pt p{E * 1000.0, g->GetParameter(1), std::fabs(g->GetParameter(2)),
-       g->GetParError(1), g->GetParError(2)};
-  return p;
+namespace ra {
+struct Pt { double E, mu, dmu, sig, dsig; int n; };
+int n = 0;
+Pt p[8];
+double a = 0, b = 0, aerr = 0, berr = 0, linchi2 = 0;
+double al = 0, alerr = 0, be = 0, beerr = 0, ga = 0, gaerr = 0, rchi2 = 0;
 }
-} // namespace au
 
 void resolution_audit(const char* dir = ".", const char* outDir = ".")
 {
-  using namespace au;
-  std::vector<Pt> pts;
-  for (int i = 0; i < kNE; ++i) {
-    TString fn = TString::Format("%s/gamma_%dGeV_reco.root", dir, kE[i]);
-    TFile f(fn);
-    TTree* t = (TTree*)f.Get("reco");
-    pts.push_back(fitGaus(t, kE[i]));
+  using namespace ra;
+  TString pn = TString::Format("%s/energy_peaks.txt", outDir);
+  FILE* f = fopen(pn.Data(), "r");
+  if (!f) { printf("[audit] 找不到 %s（先跑 calib.C）\n", pn.Data()); return; }
+  char line[1024]; n = 0;
+  while (fgets(line, sizeof(line), f)) {
+    if (line[0] == '#' || line[0] == '\n') continue;
+    Pt q; int nn = 0;
+    if (sscanf(line, "%lf %lf %lf %lf %lf %d", &q.E, &q.mu, &q.dmu, &q.sig, &q.dsig, &nn) == 6 && n < 8) {
+      q.E *= 1000.0;   // file stores E_true in GeV; internally use MeV
+      q.n = nn; p[n++] = q;
+    }
+  }
+  fclose(f);
+
+  // calib_params.txt
+  TString cn = TString::Format("%s/calib_params.txt", outDir);
+  f = fopen(cn.Data(), "r");
+  if (!f) { printf("[audit] 找不到 %s\n", cn.Data()); return; }
+  while (fgets(line, sizeof(line), f)) {
+    if (line[0] == '#') continue;
+    char key[64]; double v; if (sscanf(line, "%63s %lf", key, &v) != 2) continue;
+    if (!strcmp(key, "a")) a = v;
+    else if (!strcmp(key, "b")) b = v;
+    else if (!strcmp(key, "a_err")) aerr = v;
+    else if (!strcmp(key, "b_err")) berr = v;
+    else if (!strcmp(key, "linearity_chi2ndf")) linchi2 = v;
+  }
+  fclose(f);
+
+  TString rn = TString::Format("%s/resolution_params.txt", outDir);
+  f = fopen(rn.Data(), "r");
+  if (f) {
+    while (fgets(line, sizeof(line), f)) {
+      if (line[0] == '#') continue;
+      char key[64]; double v; if (sscanf(line, "%63s %lf", key, &v) != 2) continue;
+      if (!strcmp(key, "alpha")) al = v;
+      else if (!strcmp(key, "alpha_err")) alerr = v;
+      else if (!strcmp(key, "beta")) be = v;
+      else if (!strcmp(key, "beta_err")) beerr = v;
+      else if (!strcmp(key, "gamma")) ga = v;
+      else if (!strcmp(key, "gamma_err")) gaerr = v;
+      else if (!strcmp(key, "chi2ndf")) rchi2 = v;
+    }
+    fclose(f);
   }
 
-  FILE* fp = fopen(TString::Format("%s/resolution_audit.txt", outDir).Data(), "w");
-  fprintf(fp, "# linear calibration: Etrue = a*mu + b\n");
-
-  // 线性刻度（x 方向带误差）— 同 calib.C 的做法
-  TGraphErrors gLin(kNE);
-  for (int i = 0; i < kNE; ++i) {
-    gLin.SetPoint(i, pts[i].mu, pts[i].E);
-    gLin.SetPointError(i, pts[i].dmu, 0);
+  FILE* fo = fopen(TString::Format("%s/resolution_audit.txt", outDir).Data(), "w");
+  fprintf(fo, "# from calib.C outputs; NO refit of peaks\n");
+  fprintf(fo, "# linear calibration E_true = a*mu + b: a=%.8g +- %.3g, b=%.8g +- %.3g MeV\n",
+          a, aerr, b, berr);
+  fprintf(fo, "# linearity chi2/ndf (from calib.C) %.4f (ndf=%d)\n", linchi2, n - 2);
+  fprintf(fo, "# E[GeV]  mu[MeV]  dmu  Efit[MeV]  rel_resid[%%]  pull\n");
+  double chi2 = 0;
+  for (int i = 0; i < n; ++i) {
+    const double ef = a * p[i].mu + b;
+    const double rel = 100 * (p[i].E - ef) / p[i].E;
+    const double pull = (p[i].E - ef) / (a * p[i].dmu);
+    chi2 += pull * pull;
+    fprintf(fo, "%5.1f %10.2f %8.2f %12.2f %12.3f %8.2f\n",
+            p[i].E, p[i].mu, p[i].dmu, ef, rel, pull);
   }
-  TF1 fLin("fLin_audit", "[0]*x+[1]", 0, 400000);
-  fLin.SetParameters(6.0, 0.0);
-  gLin.Fit(&fLin, "Q");
-  const double a = fLin.GetParameter(0), b = fLin.GetParameter(1);
-  printf("[audit] linear fit: a=%.5f b=%.2f  chi2=%.2f ndf=%d chi2/ndf=%.2f\n",
-         a, b, fLin.GetChisquare(), fLin.GetNDF(),
-         fLin.GetChisquare() / fLin.GetNDF());
+  fprintf(fo, "# sum of pulls^2 = %.2f (ndf=%d => %.2f)\n", chi2, n - 2, chi2 / (n - 2));
 
-  // 二次
-  TF1 fQ("fQ_audit", "[0]*x+[1]+[2]*x*x", 0, 400000);
-  fQ.SetParameters(6.0, 20.0, 0.0);
-  TF1 fLin2 = fLin;
-  gLin.Fit(&fQ, "Q");
-  printf("[audit] quadratic fit: chi2=%.2f ndf=%d chi2/ndf=%.2f  c=%.4g\n",
-         fQ.GetChisquare(), fQ.GetNDF(), fQ.GetChisquare() / fQ.GetNDF(),
-         fQ.GetParameter(2));
-
-  fprintf(fp, "a %.5f  b %.2f  chi2 %.2f ndf %d\n", a, b,
-          fLin.GetChisquare(), fLin.GetNDF());
-  fprintf(fp, "quadratic chi2 %.2f ndf %d c %.6g\n",
-          fQ.GetChisquare(), fQ.GetNDF(), fQ.GetParameter(2));
-
-  fprintf(fp, "\n# linearity residuals (all 8 points, point errors only)\n");
-  fprintf(fp, "# E[GeV]  mu[MeV]  dmu  Efit[MeV]  (Etrue-Efit)/Etrue[%%]  pull\n");
-  for (int i = 0; i < kNE; ++i) {
-    const double ef = a * pts[i].mu + b;
-    const double rel = 100 * (pts[i].E - ef) / pts[i].E;
-    const double pull = (pts[i].E - ef) / (a * pts[i].dmu);
-    fprintf(fp, "%4d %10.2f %8.2f %12.2f %10.4f %10.2f\n",
-            kE[i], pts[i].mu, pts[i].dmu, ef, rel, pull);
+  fprintf(fo, "\n# resolution R = a*sigma/(a*mu+b), stat error only; 3-parameter fit (from calib.C)\n");
+  fprintf(fo, "# alpha=%.6g +- %.3g sqrt(GeV), beta=%.6g +- %.3g, gamma=%.6g +- %.3g GeV, chi2/ndf=%.4g\n",
+          al, alerr, be, beerr, ga, gaerr, rchi2);
+  fprintf(fo, "# E[GeV]  R[%%]  dRstat[%%]  fit[%%]  diff[%%]  pull\n");
+  TGraphErrors g(n);
+  for (int i = 0; i < n; ++i) {
+    const double Ecal = a * p[i].mu + b;
+    const double R = a * p[i].sig / Ecal;
+    const double dR = R * std::sqrt(std::pow(p[i].dsig / p[i].sig, 2) +
+                                    std::pow(a * p[i].dmu / Ecal, 2));
+    g.SetPoint(i, p[i].E / 1000.0, R);
+    g.SetPointError(i, 0, dR);
+    const double E = p[i].E / 1000.0;
+    const double fm = std::sqrt(al * al / E + be * be + ga * ga / (E * E));
+    fprintf(fo, "%5.1f %8.3f %8.3f %8.3f %8.3f %7.2f\n",
+            p[i].E / 1000.0, 100 * R, 100 * dR, 100 * fm, 100 * (R - fm), (R - fm) / dR);
   }
 
-  // 分辨率 (R = a sigma/(a mu + b)) 与统计/系统误差
-  TGraphErrors gRes(kNE);
-  double R[kNE], dRstat[kNE], dR[kNE];
-  fprintf(fp, "\n# resolution: R = a*sigma/(a*mu+b);  dstat; dsys=5%%*R; total\n");
-  fprintf(fp, "# E[GeV]  R[%%]  dstat[%%]  dsys[%%]  dR[%%]\n");
-  for (int i = 0; i < kNE; ++i) {
-    const double Ecal = a * pts[i].mu + b;
-    R[i] = a * pts[i].sg / Ecal;
-    dRstat[i] = R[i] * std::sqrt(std::pow(pts[i].dmu / pts[i].mu, 2) +
-                                 std::pow(pts[i].dsg / pts[i].sg, 2));
-    const double dsys = kSysRel * R[i];
-    dR[i] = std::sqrt(dRstat[i] * dRstat[i] + dsys * dsys);
-    gRes.SetPoint(i, Ecal, R[i]);
-    gRes.SetPointError(i, 0, dR[i]);
-    fprintf(fp, "%4d %8.4f %8.4f %8.4f %8.4f\n",
-            kE[i], 100 * R[i], 100 * dRstat[i], 100 * dsys, 100 * dR[i]);
+  // 交叉检验：用 calib_params/resolution_params 的 αβγ 直接算一次 χ²
+  double chi2r = 0;
+  for (int i = 0; i < n; ++i) {
+    const double Ecal = a * p[i].mu + b;
+    const double R = a * p[i].sig / Ecal;
+    const double dR = R * std::sqrt(std::pow(p[i].dsig / p[i].sig, 2) +
+                                    std::pow(a * p[i].dmu / Ecal, 2));
+    const double E = p[i].E / 1000.0;
+    const double fm = std::sqrt(al * al / E + be * be + ga * ga / (E * E));
+    chi2r += std::pow((R - fm) / dR, 2);
   }
+  fprintf(fo, "# recomputed chi2 from params = %.2f (ndf %d => %.2f; calib.C says %.4g)\n",
+          chi2r, n - 3, chi2r / (n - 3), rchi2);
 
-  // 二项式分辨率拟合（固定 gamma=0）
-  TF1 fRes("fRes_audit", "sqrt([0]*[0]/x + [1]*[1])", 500, 400000);
-  fRes.SetParameters(2.8, 0.004);
-  gRes.Fit(&fRes, "Q0");
-  printf("[audit] resolution fit: alpha=%.4f b=%.4f (MeV units: %.3f) chi2=%.2f ndf=%d chi2/ndf=%.2f\n",
-         fRes.GetParameter(0) / std::sqrt(1000.0), fRes.GetParameter(1),
-         fRes.GetParameter(0), fRes.GetChisquare(), fRes.GetNDF(),
-         fRes.GetChisquare() / fRes.GetNDF());
-
-  // 只用统计误差的对照
-  TGraphErrors gResStat(kNE);
-  for (int i = 0; i < kNE; ++i) {
-    gResStat.SetPoint(i, a * pts[i].mu + b, R[i]);
-    gResStat.SetPointError(i, 0, dRstat[i]);
+  // 对照：加 5% 相对系统误差后重拟合（只作展示）
+  TGraphErrors gs(n);
+  for (int i = 0; i < n; ++i) {
+    const double Ecal = a * p[i].mu + b;
+    const double R = a * p[i].sig / Ecal;
+    const double dR = R * std::sqrt(std::pow(p[i].dsig / p[i].sig, 2) +
+                                    std::pow(a * p[i].dmu / Ecal, 2));
+    const double ds = std::sqrt(dR * dR + std::pow(0.05 * R, 2));
+    gs.SetPoint(i, p[i].E / 1000.0, R); gs.SetPointError(i, 0, ds);
   }
-  TF1 fResStat("fRes_stat", "sqrt([0]*[0]/x + [1]*[1])", 500, 400000);
-  fResStat.SetParameters(2.8, 0.004);
-  gResStat.Fit(&fResStat, "Q0");
-  printf("[audit] same fit, stat-only errors: alpha=%.4f beta=%.4f chi2=%.2f ndf=%d chi2/ndf=%.2f\n",
-         fResStat.GetParameter(0) / std::sqrt(1000.0), fResStat.GetParameter(1),
-         fResStat.GetChisquare(), fResStat.GetNDF(),
-         fResStat.GetChisquare() / fResStat.GetNDF());
-
-  // 残差表
-  fprintf(fp, "\n# resolution fit residuals (with 5%% sys)\n");
-  fprintf(fp, "# E[GeV]  R[%%]  fit[%%]  diff[%%]  pull\n");
-  for (int i = 0; i < kNE; ++i) {
-    const double E = a * pts[i].mu + b;
-    const double fm = 100 * fRes.Eval(E);
-    const double pull = (R[i] - fRes.Eval(E)) / dR[i];
-    fprintf(fp, "%4d %8.3f %8.3f %8.3f %8.2f\n", kE[i], 100 * R[i], fm,
-            100 * R[i] - fm, pull);
-  }
-  fprintf(fp, "\n# resolution fit params (MeV form, gamma=0 fixed): alpha=%.5f beta=%.5f chi2=%.2f ndf=%d\n",
-          fRes.GetParameter(0), fRes.GetParameter(1), fRes.GetChisquare(), fRes.GetNDF());
-  fclose(fp);
-  printf("[audit] wrote %s/resolution_audit.txt\n", outDir);
+  TF1 f3("f3_audit", "sqrt([0]*[0]/x + [1]*[1] + [2]*[2]/(x*x))", 0.5, 400);
+  f3.SetParameters(al, be, ga);
+  gs.Fit(&f3, "Q0");
+  fprintf(fo, "# with +5%% relative sys: alpha=%.5g beta=%.5g gamma=%.5g chi2=%.2f ndf=%d\n",
+          f3.GetParameter(0), f3.GetParameter(1), f3.GetParameter(2),
+          f3.GetChisquare(), f3.GetNDF());
+  fclose(fo);
+  printf("[audit] wrote %s/resolution_audit.txt (chi2_lin=%.2f  chi2_res_from_params=%.2f)\n",
+         outDir, chi2, chi2r);
 }

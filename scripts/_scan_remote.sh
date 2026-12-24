@@ -25,7 +25,8 @@ mkdir -p "$OUTDIR"
 run_one() {
   local name="$1" part="$2" E="$3" nevt="$4" half="$5" seed="$6"
   local out="$OUTDIR/${name}_${E}GeV.root"
-  local mac="/tmp/calo_${name}_${E}GeV_${TAG}.mac"
+  local tagfile="${TAG//\//_}"
+  local mac="/tmp/calo_${name}_${E}GeV_${tagfile}.mac"
   printf '/run/initialize\n/gun/particle %s\n/gun/energy %s GeV\n/random/setSeeds %s %s\n/run/beamOn %s\n' \
     "$part" "$E" "$seed" "$((seed + 1))" "$nevt" > "$mac"
   CALO_HALFANGLE="$half" CALO_OUT="$out" nice -n 10 ./build/calo "$mac" > "${out%.root}.log" 2>&1

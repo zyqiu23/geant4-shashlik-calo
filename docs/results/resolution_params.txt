@@ -1,0 +1,9 @@
+# sigma(E)/E = sqrt(alpha^2/E + beta^2 + gamma^2/E^2)
+# E in GeV; alpha in sqrt(GeV), beta dimensionless, gamma in GeV
+alpha 0.08077913873
+alpha_err 0.001279322602
+beta 0.004623992177
+beta_err 0.0001936785154
+gamma 0.05942694854
+gamma_err 0.003788284665
+chi2ndf 3.934665281

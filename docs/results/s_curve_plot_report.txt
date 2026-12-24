@@ -1,0 +1,3 @@
+Processing analysis/s_curve_plot.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/s_curve_10GeV.png has been created
+[s_curve] wrote /nishome/zhouyang/g4work/data/geom467/plots/s_curve_10GeV.png

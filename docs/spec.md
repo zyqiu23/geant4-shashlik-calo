@@ -7,60 +7,67 @@
 
 ## 0. 环境（先做这一步，否则什么都跑不了）
 
-**所有 Geant4 相关工作都在远程服务器 `hepfarm40` 上做，Mac 本地不装 Geant4。**
+本次最终生产与分析在 `huashan` 节点本地完成（`/home/yubx` 为来自 `lushan` 的只读
+NFS，可写工作区为 `/home/yubx/public`）。
 
 ```bash
-ssh hepfarm40
-source ~/g4setup/env.sh     # 每个新 shell 都要执行一次
+source /home/yubx/opt/g4setup/env.sh     # 每个新 shell 都要执行一次
 ```
 
 | 组件 | 位置 / 版本 |
 |---|---|
-| Geant4 | `~/g4setup/geant4-11.4.2`（11.4.2，自编译，仅 212 MB） |
+| Geant4 | `/home/yubx/opt/geant4-11.4.2`（11.4.2） |
 | 数据 | `/cvmfs/geant4.cern.ch/share/data`（**只读挂载，不要复制**） |
-| 编译器 | `gcc 14.2.1`（`/opt/rh/gcc-toolset-14`，由 env.sh 激活） |
-| CMake | 3.30.5 |
+| 编译器 | `gcc 14.2.1`（`gcc-toolset-14`，由 env.sh 激活） |
+| CMake | 3.31.8 |
 | ROOT | 系统自带 `/usr/bin/root`，**6.40.04** |
-| 源码示例 | `$G4BASE/share/Geant4/examples/`（B1、B4a 等） |
+| 源码 | `/home/yubx/public/dataAnalysis_project/geant4-shashlik-calo` |
+| 构建目录 | `/home/yubx/public/dataAnalysis_project/g4build`（可执行 `calo`） |
+| 生产数据 | `/home/yubx/public/dataAnalysis_project/g4work/data/geom467` |
 
-构建方式：
+构建与分析（本地）：
 
 ```bash
-cd ~/g4work/<项目> && mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j8
+./scripts/local_build.sh      # cmake + make 到 ../g4build
+./scripts/local_prod.sh       # 重新生成 geom467 生产样本（约 40 分钟）
+./scripts/local_analyze.sh    # 全部重建与分析
 ```
 
-> 必须是 gcc-toolset-14。系统自带 gcc 11.5 编译 Geant4 工程会因 libstdc++ 版本不匹配出错。
+仓库里原有的 `scripts/build.sh`、`scripts/scan.sh`、`scripts/run.sh` 是早期在
+`hepfarm40` 上的远程驱动脚本，保留作历史参考；本次结果由 `local_*.sh` 产生。
 
 ---
 
 ## 1. 几何规格（写 DetectorConstruction 的唯一依据）
 
-沿束流方向（+z）依次排列，前表面取 **z = 0**：
+沿束流方向（+z）依次排列。**探测器中心取 z = 0**，前表面在 z = −233.5 mm：
 
 | 层 | 材料 | 厚度 | 作用 |
 |---|---|---|---|
 | SPD | C8H8 | 15 mm | 闪烁体垫，**只有 1 bit（有/无信号）**；带电粒子 ~1 MIP ≈ 2.6 MeV，光子不留 |
-| 真空 | — | 13 mm | 第 4 页纵剖面图给出的层间真空 |
+| 真空层 | 真空 | 13 mm | 按作业第 4 页纵剖面图，SPD 与铅转换层之间 |
 | 铅转换层 | Pb | 15 mm（2.67 X₀） | 让 γ 在到 PS 之前开始簇射 |
-| 真空 | — | 13 mm | 同上 |
+| 真空层 | 真空 | 13 mm | 铅转换层与 PS 之间 |
 | PS | C8H8 | 15 mm | 预簇射层：电磁几到几十 MIP；强子 ~1 MIP |
 | ECAL | 66 × (2 mm Pb + 4 mm C8H8) | 396 mm（24.1 X₀） | 能量测量主体 |
 
 - 总长度 **467 mm**（15+13+15+13+15+396）
-- 校验：SPD 中心 ↔ PS 中心 = 56 mm
+- SPD 中心到 PS 中心 **56 mm**（对齐 LHCb）
 - 横向 10×10 阵列，**cell = 40.4 × 40.4 mm**，总横向 404 × 404 mm
 - 编号 `id = iy * 10 + ix`，x, y ∈ [−202, +202] mm
-- **束流中心 (0,0) 正好落在 4 个 cell 的公共角上**（cell 44/45/54/55）——seed 选取要能处理简并
+- **束流中心 (0,0) 正好落在 4 个 cell 的公共角上**（cell 44/45/54/55）——精确能量相等时加确定性的 tie-break（实际概率极低；真实 shower 由涨落决定 seed，10 GeV 时 seed 包含真实入射 cell 的比例约 96.5%）
 - SPD / PS / ECAL 各有独立的 cell 编号，能量按 layer 分开存
 
 **粒子源位置**：`(0, 0, −5 m − 467/2 mm)` = `(0, 0, −5233.5 mm)`
 
-- 即距探测器**前表面 5 m**
+- 因前表面在 z = −233.5 mm，源距探测器**前表面 5 m**
 - 这 5 m 真空/空气段**必须在 World 体积内**（否则粒子从 World 边界外发射，行为异常或直接报错）
-- 方向：`0.01 rad 内均匀入射`
-  ⚠️ **待确认**：0.01 rad 是半角还是全角？圆锥内均匀还是 cosθ 均匀？**先按「半角 0.01 rad、圆锥内均匀」实现并在代码注释标 TODO**，答辩前跟老师确认
+- 方向：`0.01 rad 内均匀入射`。实现为**半角 0.01 rad、圆锥内按立体角均匀**
+  （cosθ 均匀、φ 均匀）；可用环境变量 `CALO_HALFANGLE` 覆盖（π⁰ 用 0 垂直入射）。
+  参考报告 P48/PW 也采用 10 mrad 半角、立体角均匀，和本实现一致。
+- World 填充 `G4_AIR`；5 m 飞行段中约 1.0–1.4% 的光子会在到达 SPD 前转换（见
+  `analysis/spd_fake_breakdown.C`），这是 PID 中 γ→e 假信号的一部分；两段探测器内部
+  间隙为真空，无转换。
 
 ---
 
@@ -105,11 +112,13 @@ E_true = a · μ + b      (μ 为高斯拟合均值；a, b 待定，报告要给
 | 粒子 | 能量 | 事例数 |
 |---|---|---|
 | γ | 1, 2, 5, 10, 50, 100, 200, 300 GeV | 各 2000 |
-| e⁻ | 50 GeV | 2000（建议，文档未明说） |
-| π⁺ | 50 GeV | 2000（建议，文档未明说） |
-| π⁰ | 10 GeV（垂直入射） | 2000（建议，文档未明说） |
+| e⁻ | 50 GeV | 2000 |
+| π⁺ | 50 GeV | 2000 |
+| π⁰ | 10 GeV（垂直入射） | 10000 |
+| γ / e⁻ / π⁺（PID 验证） | 50 GeV | 各 2000（独立随机种子） |
 
-每事例记录：各 cell 的能量、cell id、layer、真值（粒子类型/能量/顶点），存成 **ROOT 文件**。
+每事例记录：SPD/PS/ECAL 各 100 个 cell 的能量、ECAL 66 层总能量、真值（PDG/能量/顶点）
+以及前表面真实入射点，存成 ROOT 文件（`calo` 树）。
 
 > 2000 事例 → 统计误差约 2.2%，分辨率拟合要注意。
 
@@ -124,6 +133,13 @@ E_true = a · μ + b      (μ 为高斯拟合均值；a, b 待定，报告要给
 - **优化 SPD 的最小能量阈值**，使 γ 与 e⁻ 的区分达到最佳（画阈值扫描曲线 / ROC，说清工作点为什么最优）
 
 物理依据：SPD 的 1 bit 区分「带电/不带电」；PS 的 MIP 数区分「电磁/强子」（e⁻、γ 几到几十 MIP，π⁺ 约 1 MIP）。
+
+最终实现（详见 `analysis/pid.C` 与 `docs/results.md`）：
+1. 强子/电磁：用 3×3 可见能量 `E = PS + ECAL`（π⁺ 约 2.1 GeV，EM 约 8.3 GeV）；
+   PS 的贡献包含在 E 中，并单独给出 PS-only 判据对照。
+2. γ/e：对 shower seed cell 的 SPD 信号施加单 cell 阈值 T（等价于每 cell 1 bit），
+   扫描 T 使训练样本上 `e eff - gamma fake` 最大；并比较 3×3 SPD 最大值读法。
+3. 全部阈值只在训练样本上选，独立验证样本评估。
 
 ---
 
@@ -142,8 +158,18 @@ m = sqrt( 2 E₁E₂ (1 − cosθ) )
 - 动量取 `|p| = E`
 - 方向 = 发射点（已知）→ 光子重建位置，θ 为两光子夹角
 
-**关键细节**：簇射质心在 ECAL 内约 **150–200 mm 深**，不是前表面。若当成 `z = 0` 的点，
+**关键细节**：簇射质心在 ECAL 内约 **150–200 mm 深**，不是前表面。若把重建位置当成前表面处的点，
 力臂少算约 3%，质量峰系统性偏高约 **4 MeV**。
+
+本几何的 ECAL 前表面在 z = −162.5 mm（在 SPD 前表面之后 71 mm）。用
+`ecalLayer[66]` 实测 10 GeV 光子的 ECAL 能量加权深度为 **约 101 mm（从 ECAL
+前表面起）**，即距 SPD 前表面约 **172 mm**，正好落在题目提示的 150–200 mm
+范围内。若把重建位置当成 SPD 前表面（距离源 5 m），质量峰偏高约 3.5–4 MeV；
+若用本几何的全局坐标 z=0（探测器中心）则偏低约 2.5 MeV。使用 `zbar` 或
+`L(E)` 有效深度后回到 134–135 MeV。分析中同时给出：
+
+- 原始能量加权质心 + 事件级 `zbar`（必做基线）；
+- （选做）S 曲线 + 能量依赖有效深度 `L(E)` 的位置刻度（主结果）。
 
 输出：质量分布图、mass resolution、重建效率（成功重建数 / 总事例数），并给出图像。
 
@@ -152,55 +178,52 @@ m = sqrt( 2 E₁E₂ (1 − cosθ) )
 ## 7. 目录与协作约定
 
 ```
-~/g4work/calo/            # 源码镜像（由 scripts/build.sh 同步，不要手改）
-├── CMakeLists.txt
-├── include/  src/
-├── analysis/             # 分析宏（reco.C 等）
-└── build/
-
-~/g4work/data/<tag>/      # 模拟输出与重建结果，故意放在源码树外
+/home/yubx/public/dataAnalysis_project/
+├── geant4-shashlik-calo/  # git 仓库：calo/ 源码、analysis/ 宏、scripts/、docs/
+├── g4build/               # 本地 Geant4 构建
+└── g4work/data/geom467/   # 生产数据、重建文件、plots/ 输出
 ```
 
-- 输出目录不要放在源码树里，否则会被 `rsync --delete` 清掉；**图片和少量 ntuple 才回传 Mac**
+- 生产输出放在源码树外；`analysis/` 中的宏只读数据目录并写入 `plots/`
 - ntuple 要精简（只存聚合后的 cell 能量 + 真值），别存 step
-- 每个新 shell 先 `source ~/g4setup/env.sh`
-- 改完代码必须能 `make -j8` 通过；跑新逻辑先用 10–100 事例验证再上 2000
+- 每个新 shell 先 `source /home/yubx/opt/g4setup/env.sh`
+- 改完代码必须能 `./scripts/local_build.sh` 通过；跑新逻辑先用 10–100 事例验证再上 2000
 - 不要下载 Geant4 数据集（CVMFS 已有，下载既慢又占盘）
-- 不要在 Mac 上装 Geant4（工作区只剩 12 GB，且没必要）
+- 当前本地不需要远程登录；旧远程脚本仅作历史参考
 
 ---
 
 ## 8. 已知坑（踩过的）
 
-1. 束流打在 4 个 cell 的公共角 → seed 有简并，需要 tie-break 规则
+1. 束流打在 4 个 cell 的公共角 → 精确能量相等时 seed 有简并（实际概率极低，真实 shower 由涨落决定；tie-break 仅保证复现性；4 个中心格到阵列中心等距，tie-break 只能靠扫描顺序）
 2. PS 能量忘记计入 → 能量重建系统性偏低
 3. `World` 没包住 5 m 飞行段 → 初级顶点在 World 外
-4. 簇射质心深度当 z=0 → π⁰ 质量偏高 ~4 MeV
+4. 簇射质心深度当探测器前表面 → π⁰ 质量偏高 ~4 MeV
 5. π⁰ 两光子簇重叠 → 只找到一个簇，效率虚低
 6. 用纯电磁物理列表跑 π⁺ → 得到「完美穿透」的假象，PID 结论全错；必须用 `FTFP_BERT` / `QGSP_BERT`
 7. 分辨率定义不统一（σ/E vs RMS/E vs 68% 区间）→ 三个数不一样，答辩会被问
 8. 拟合区间选太宽（簇射低能尾巴非高斯）→ μ 被污染
-9. SPD 的 1 bit 是按**单个 cell** 过阈值判定的，不是把 100 个通道加起来；两者差 3 倍
-10. 铅层反散射会让部分光子事例的 SPD 单通道能量超过 1 MIP（50 GeV 约 14%），这正是阈值优化要压的
+9. SPD 的 1 bit 是按**单个 cell** 过阈值判定的，不是把 100 个通道加起来：50 GeV 下 seed-cell fake 4.2%、任何 cell 的 OR fake 约 15%、100 通道总和 fake 约 30–42%（取决于阈值）；"差 3 倍"只对 any-cell OR vs 100 通道总和近似成立
+10. 50 GeV 光子 SPD seed-cell 阈值 2.25 MeV 的 γ fake 为 4.15%：其中 5 m 空气段转换
+    贡献 1.30%、SPD 自身转换贡献 2.00%、Pb 反散射贡献 0.85%、ECAL 转换贡献 0.05%。
+    3×3 SPD 最大值读法的 fake 为 7.75%，其额外部分主要来自 Pb 反散射（4.25%）。
+    因此不能把 γ fake 全部归因于 Pb 反散射；World 是空气，5 m 飞行段也有转换。
 11. 同理，ECAL 簇射也会反散射进 PS：光子若在 ECAL 才转换，PS 仍可能有信号
-    （1 GeV 时 8.9%、10 GeV 时 32.8%、300 GeV 时 96.4%），所以**不能拿 PS>1 MeV 当转换计数器**
-12. 对产生平均自由程是 (9/7)X0 ≈ 7.2 mm，不是 X0；15 mm 铅对应约 85–87%，不是 93%
+    （1 GeV 约 8%、10 GeV 约 30%、300 GeV 约 98%），所以**不能拿 PS>1 MeV 当转换计数器**
+12. 对产生平均自由程是 (9/7)X0 ≈ 7.2 mm，不是 X0；15 mm 铅对**到达 Pb 的光子**条件转换率约 86–88%，但包含空气/SPD 预转换的**无条件** Pb 转换比例约 83–84%（不是 93%）
 
 ---
 
 ## 9. 当前状态
 
-全部题目要求已完成（新几何 c4216ef，2026-12-23）：
+- ✅ 几何（含 13 mm 真空层、居中、World 包住 5 m 飞行段）与源
+- ✅ 生产：8 个光子能量 × 2000、50 GeV e⁻/π⁺ 各 2000、10 GeV π⁰ 10000，
+  以及独立 50 GeV γ/e/π PID 验证样本各 2000
+- ✅ 3×3 簇重建（能量含 PS、能量加权质心、逐层 ECAL 深度）
+- ✅ 能量刻度 `E_true = a μ + b` 与三项分辨率拟合（结果见 `docs/results.md`）
+- ✅ 位置分布/分辨率，以及选做的 S 曲线 + 有效深度位置刻度
+- ✅ PID（SPD per-cell 阈值 + PS+ECAL 能量）与独立验证
+- ✅ π⁰ → γγ 双簇重建、质量分辨率、效率与单光子误重建检验
+- ✅ 报告与答辩 PPT（`report/`）
 
-- [x] 服务器环境就绪（Geant4 11.4.2 + CVMFS 数据）
-- [x] DetectorConstruction（含两个 13 mm 真空层，总长 467 mm）
-- [x] PrimaryGeneratorAction（能量扫描、0.01 rad 半角锥）
-- [x] 能量/位置记录 → ROOT（spd/ps/ecal 各 100、ecalLayer 66）
-- [x] 3×3 簇重建（能量 + 位置加权质心、zbar）
-- [x] 能量刻度 + 分辨率拟合（α/β/γ）
-- [x] 粒子鉴别与 SPD 阈值优化（训练 + 独立验证）
-- [x] π⁰ 质量重建（脚本在仓库外 ../pi0-local/）
-- [x] 选做：位置刻度（S 曲线 / 对数加权）、3×3 vs 5×5、M2 二阶矩、转换率
-
-最终数字与误差讨论见 `docs/results.md`；原始报告在 `docs/results/`；
-`analysis/run_all.sh` 可在服务器上一键重跑全部分析。
+详细数值、图表与检查见 [docs/results.md](results.md) 和 `report/`。

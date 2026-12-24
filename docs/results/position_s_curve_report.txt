@@ -1,0 +1,22 @@
+Processing analysis/position_s_curve.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+[position_s_curve] L(E) = 70.150 + 14.035 ln(E/GeV) mm inside ECAL
+  L(10 GeV) = 102.47 mm inside ECAL (= 173.47 mm from SPD front)
+[position_s_curve] S-curve b_x=0.16560 (q RMS 0.0769), b_y=0.16520 (q RMS 0.0767), N=10000
+     1 GeV: raw (x,y) = (6.67, 6.90) mm -> corrected (4.21, 4.42) mm
+            RMS: raw=(6.13, 6.42) mm -> corrected=(4.78, 5.00) mm
+     2 GeV: raw (x,y) = (6.19, 6.14) mm -> corrected (3.07, 2.99) mm
+            RMS: raw=(5.72, 5.56) mm -> corrected=(3.45, 3.29) mm
+     5 GeV: raw (x,y) = (6.26, 6.34) mm -> corrected (2.13, 2.09) mm
+            RMS: raw=(5.56, 5.63) mm -> corrected=(2.24, 2.30) mm
+    10 GeV: raw (x,y) = (6.39, 6.34) mm -> corrected (1.74, 1.70) mm
+            RMS: raw=(5.70, 5.54) mm -> corrected=(2.10, 1.72) mm
+    50 GeV: raw (x,y) = (6.48, 6.41) mm -> corrected (1.25, 1.25) mm
+            RMS: raw=(5.61, 5.60) mm -> corrected=(1.11, 1.11) mm
+   100 GeV: raw (x,y) = (6.29, 6.55) mm -> corrected (1.17, 1.17) mm
+            RMS: raw=(5.56, 5.66) mm -> corrected=(1.02, 1.02) mm
+   200 GeV: raw (x,y) = (6.47, 6.42) mm -> corrected (1.17, 1.14) mm
+            RMS: raw=(5.69, 5.64) mm -> corrected=(0.99, 0.97) mm
+   300 GeV: raw (x,y) = (6.38, 6.45) mm -> corrected (1.14, 1.16) mm
+            RMS: raw=(5.60, 5.69) mm -> corrected=(0.96, 0.97) mm
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/position_s_curve.png has been created
+[position_s_curve] wrote /nishome/zhouyang/g4work/data/geom467/plots/position_params.txt and position_s_curve.png

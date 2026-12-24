@@ -1,19 +1,19 @@
-Processing analysis/window_compare.C("/nishome/zhouyang/g4work/data/c4216ef","/nishome/zhouyang/g4work/data/c4216ef/plots")...
-[win]    1 GeV  3x3 mu=   159.6 sig=  15.9 (9.98%)  RMS=7.31 mm  frac=0.9381
-[win]    1 GeV  5x5 mu=   166.8 sig=  16.0 (9.56%)  RMS=6.87 mm  frac=0.9800
-[win]    2 GeV  3x3 mu=   327.0 sig=  22.4 (6.86%)  RMS=6.62 mm  frac=0.9425
-[win]    2 GeV  5x5 mu=   339.9 sig=  22.5 (6.62%)  RMS=6.12 mm  frac=0.9819
-[win]    5 GeV  3x3 mu=   826.3 sig=  32.6 (3.94%)  RMS=5.63 mm  frac=0.9456
-[win]    5 GeV  5x5 mu=   858.9 sig=  32.5 (3.78%)  RMS=5.23 mm  frac=0.9829
-[win]   10 GeV  3x3 mu=  1658.3 sig=  45.6 (2.75%)  RMS=5.73 mm  frac=0.9466
-[win]   10 GeV  5x5 mu=  1722.6 sig=  44.6 (2.59%)  RMS=5.29 mm  frac=0.9832
-[win]   50 GeV  3x3 mu=  8290.7 sig= 103.5 (1.25%)  RMS=5.75 mm  frac=0.9487
-[win]   50 GeV  5x5 mu=  8599.6 sig= 102.1 (1.19%)  RMS=5.28 mm  frac=0.9840
-[win]  100 GeV  3x3 mu= 16574.5 sig= 155.6 (0.94%)  RMS=5.72 mm  frac=0.9492
-[win]  100 GeV  5x5 mu= 17186.2 sig= 153.8 (0.90%)  RMS=5.26 mm  frac=0.9841
-[win]  200 GeV  3x3 mu= 33096.0 sig= 252.0 (0.76%)  RMS=5.82 mm  frac=0.9498
-[win]  200 GeV  5x5 mu= 34305.1 sig= 245.8 (0.72%)  RMS=5.35 mm  frac=0.9843
-[win]  300 GeV  3x3 mu= 49596.4 sig= 337.0 (0.68%)  RMS=5.72 mm  frac=0.9500
-[win]  300 GeV  5x5 mu= 51400.7 sig= 334.1 (0.65%)  RMS=5.25 mm  frac=0.9844
-Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/plots/window_compare.png has been created
-[win] written /nishome/zhouyang/g4work/data/c4216ef/plots/window_compare.txt
+Processing analysis/window_compare.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+[win]    1 GeV  3x3 mu=   160.2 sig=  16.1 (10.06%)  RMS=6.13 mm  frac=0.9401
+[win]    1 GeV  5x5 mu=   167.6 sig=  16.1 (9.58%)  RMS=6.00 mm  frac=0.9805
+[win]    2 GeV  3x3 mu=   328.4 sig=  22.2 (6.75%)  RMS=5.72 mm  frac=0.9433
+[win]    2 GeV  5x5 mu=   341.3 sig=  22.3 (6.52%)  RMS=5.46 mm  frac=0.9820
+[win]    5 GeV  3x3 mu=   826.1 sig=  33.1 (4.01%)  RMS=5.56 mm  frac=0.9458
+[win]    5 GeV  5x5 mu=   857.7 sig=  32.3 (3.76%)  RMS=5.17 mm  frac=0.9829
+[win]   10 GeV  3x3 mu=  1659.4 sig=  43.9 (2.65%)  RMS=5.70 mm  frac=0.9468
+[win]   10 GeV  5x5 mu=  1723.0 sig=  43.8 (2.54%)  RMS=5.15 mm  frac=0.9833
+[win]   50 GeV  3x3 mu=  8296.3 sig= 106.2 (1.28%)  RMS=5.61 mm  frac=0.9485
+[win]   50 GeV  5x5 mu=  8604.2 sig= 105.0 (1.22%)  RMS=5.14 mm  frac=0.9838
+[win]  100 GeV  3x3 mu= 16571.1 sig= 154.4 (0.93%)  RMS=5.56 mm  frac=0.9490
+[win]  100 GeV  5x5 mu= 17182.6 sig= 151.4 (0.88%)  RMS=5.09 mm  frac=0.9840
+[win]  200 GeV  3x3 mu= 33091.9 sig= 259.3 (0.78%)  RMS=5.69 mm  frac=0.9496
+[win]  200 GeV  5x5 mu= 34309.0 sig= 244.8 (0.71%)  RMS=5.22 mm  frac=0.9842
+[win]  300 GeV  3x3 mu= 49578.4 sig= 341.6 (0.69%)  RMS=5.60 mm  frac=0.9499
+[win]  300 GeV  5x5 mu= 51395.7 sig= 326.7 (0.64%)  RMS=5.15 mm  frac=0.9843
+Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/window_compare.png has been created
+[win] written /nishome/zhouyang/g4work/data/geom467/plots/window_compare.txt

@@ -7,8 +7,9 @@
 class G4VPhysicalVolume;
 
 /// 搭建 Shashlik 取样型量能器：
-///   SPD (C8H8 15 mm) → 铅转换层 (Pb 15 mm) → PS (C8H8 15 mm)
-///   → ECAL 66 × (2 mm Pb + 4 mm C8H8)，横向均为 10 × 10 阵列
+///   SPD (C8H8 15 mm) → 真空 13 mm → 铅转换层 (Pb 15 mm) → 真空 13 mm
+///   → PS (C8H8 15 mm) → ECAL 66 × (2 mm Pb + 4 mm C8H8)，
+///   横向均为 10 × 10 阵列；探测器总长 467 mm，中心取 z = 0。
 class DetectorConstruction : public G4VUserDetectorConstruction
 {
   public:

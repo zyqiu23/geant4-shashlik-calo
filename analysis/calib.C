@@ -1,12 +1,21 @@
-// 能量刻度与分辨率拟合。
+// Energy calibration and resolution.
 //
-// 输入：reco.C 输出的 <name>_<E>GeV_reco.root（含 rec 树）
-// 步骤：
-//   1. 每个能量点对重建能量做高斯拟合，取 μ、σ
-//   2. 线性刻度 E_true = a·μ + b
-//   3. 用刻度后的能量算分辨率，拟合 σ(E)/E = sqrt(α²/E + β² + γ²/E²)
+// Input: reco.C output gamma_<E>GeV_reco.root (tree "reco").
 //
-// 用法（服务器上）:
+// Method (assignment):
+//   1. for each energy point, fit a Gaussian to the core of the reconstructed
+//      energy spectrum and take its mean mu;
+//   2. fit E_true = a * mu + b;
+//   3. using the calibrated energy, measure sigma(E)/E versus incident E and
+//      fit sqrt(alpha^2/E + beta^2 + gamma^2/E^2).
+//
+// The core interval is chosen robustly as Q50 +/- 2.5 * w68, where
+// w68 = (Q84-Q16)/2.  The linear response is fitted directly in the
+// assignment form E_true = a*mu + b, with the Gaussian-mean uncertainty as
+// x error.  Energies in the fit of the resolution are in GeV, so alpha is in
+// sqrt(GeV), beta is dimensionless, and gamma in GeV.
+//
+// Usage:
 //   root -l -b -q 'calib.C("~/g4work/data/<tag>", "~/g4work/data/<tag>/plots")'
 
 #include "TFile.h"
@@ -22,26 +31,33 @@
 #include <vector>
 #include <cmath>
 #include <cstdio>
+#include <algorithm>
 
 namespace {
-// 能量分辨率的相对系统误差（拟合区间敏感度，见 resolution_check.C）
-constexpr double kSysRel = 0.05;
 const int kEnergies[] = {1, 2, 5, 10, 50, 100, 200, 300};
 const int kNEnergy = sizeof(kEnergies) / sizeof(kEnergies[0]);
 
 struct Point {
-  double Etrue, mu, sigma, sigmaMu, sigmaSigma, n;
-  bool ok;
+  double Etrue;      // MeV
+  double mu;         // MeV, Gaussian mean
+  double sigma;      // MeV, Gaussian sigma
+  double sigmaMu;    // MeV
+  double sigmaSigma; // MeV
+  double n;
 };
 }
 
 void calib(const char* dir = ".", const char* outDir = "plots")
 {
   gStyle->SetOptFit(1);
+  gStyle->SetOptStat(0);
   gSystem->mkdir(outDir, kTRUE);
 
   std::vector<Point> pts;
-  TCanvas cE("cE", "energy distributions", 900, 700);
+  FILE* fpeak = fopen(TString::Format("%s/energy_peaks.txt", outDir), "w");
+  if (fpeak) {
+    fprintf(fpeak, "# E_true_GeV mu_MeV mu_err_MeV sigma_MeV sigma_err_MeV N\n");
+  }
 
   for (int i = 0; i < kNEnergy; ++i) {
     const int E = kEnergies[i];
@@ -52,127 +68,181 @@ void calib(const char* dir = ".", const char* outDir = "plots")
     TTree* t = (TTree*)f.Get("reco");
     if (!t) continue;
 
-    // 先粗估中心，再迭代收窄拟合区间
-    double mean = 0;
-    t->Draw("E>>htmp(200,0,0)", "", "goff");
-    auto* htmp = (TH1D*)gDirectory->Get("htmp");
-    mean = htmp->GetMean();
+    // A wide histogram only to get robust quantiles of the energy spectrum.
+    TString rawName = TString::Format("hraw_%d", E);
+    t->Draw(TString::Format("E>>%s(200,0,0)", rawName.Data()), "", "goff");
+    TH1D* hraw = (TH1D*)gDirectory->Get(rawName);
+    if (!hraw) continue;
 
-    TH1D h(TString::Format("hE%d", E), TString::Format("%d GeV;E_{reco} [MeV];events", E),
-           200, 0.5 * mean, 1.5 * mean);
-    t->Draw(TString::Format("E>>hE%d", E), "", "goff");
-    auto* hh = (TH1D*)gDirectory->Get(TString::Format("hE%d", E));
-
-    double lo = 0.7 * mean, hi = 1.3 * mean;
-    for (int it = 0; it < 3; ++it) {
-      hh->Fit("gaus", "QN0", "", lo, hi);
-      TF1* g0 = hh->GetFunction("gaus");
-      if (!g0) break;
-      const double mu = g0->GetParameter(1);
-      const double sg = std::fabs(g0->GetParameter(2));
-      if (sg <= 0) break;
-      lo = mu - 3.0 * sg;
-      hi = mu + 3.0 * sg;
+    double prob[3] = {0.16, 0.50, 0.84};
+    double q[3] = {0.0, 0.0, 0.0};
+    hraw->GetQuantiles(3, q, prob);
+    const double w68 = 0.5 * (q[2] - q[0]);
+    if (w68 <= 0.0) {
+      printf("[calib] %d GeV: invalid quantiles\n", E);
+      continue;
     }
-    hh->Fit("gaus", "Q0", "", lo, hi);
-    TF1* g = hh->GetFunction("gaus");
-    if (!g) { printf("[calib] %d GeV 拟合失败\n", E); continue; }
+    const double lo = q[1] - 2.5 * w68;
+    const double hi = q[1] + 2.5 * w68;
+
+    // Fit the core with a Gaussian.  The histogram is created explicitly so
+    // that the fit range has enough bins at every energy.
+    TString fitName = TString::Format("hfit_%d", E);
+    TH1D hfit(fitName, TString::Format("%d GeV;E_{reco} [MeV];events", E),
+              100, lo, hi);
+    t->Draw(TString::Format("E>>%s", fitName.Data()), "", "goff");
+    hfit.Fit("gaus", "Q0");
+    TF1* fg = hfit.GetFunction("gaus");
+    if (!fg) {
+      printf("[calib] %d GeV: Gaussian fit failed\n", E);
+      continue;
+    }
 
     Point p;
-    p.Etrue   = E * 1000.0;                 // MeV
-    p.mu      = g->GetParameter(1);
-    p.sigma   = std::fabs(g->GetParameter(2));
-    p.sigmaSigma = g->GetParError(2);
-    p.sigmaMu = g->GetParError(1);
-    p.n       = hh->GetEntries();
-    p.ok      = true;
+    p.Etrue = E * 1000.0;
+    p.mu = fg->GetParameter(1);
+    p.sigma = std::fabs(fg->GetParameter(2));
+    p.sigmaMu = fg->GetParError(1);
+    p.sigmaSigma = fg->GetParError(2);
+    p.n = hfit.GetEntries();
+    if (p.sigma <= 0.0) {
+      printf("[calib] %d GeV: non-positive sigma\n", E);
+      continue;
+    }
     pts.push_back(p);
+    if (fpeak) {
+      fprintf(fpeak, "%d %.8g %.8g %.8g %.8g %.0f\n",
+              E, p.mu, p.sigmaMu, p.sigma, p.sigmaSigma, p.n);
+    }
 
-    printf("[calib] %4d GeV: mu=%8.1f MeV  sigma=%6.1f MeV  sigma/mu=%5.2f%%  N=%d\n",
-           E, p.mu, p.sigma, 100.0 * p.sigma / p.mu, (int)p.n);
+    printf("[calib] %4d GeV: mu=%9.2f +- %.2f MeV  sigma=%7.2f +- %.2f MeV  sigma/mu=%6.3f%%  N=%.0f\n",
+           E, p.mu, p.sigmaMu, p.sigma, p.sigmaSigma,
+           100.0 * p.sigma / p.mu, p.n);
 
-    cE.cd();
-    hh->SetTitle(TString::Format("%d GeV", E));
-    hh->Draw("hist");
-    g->Draw("same");
-    cE.Print(TString::Format("%s/energy_%dGeV.png", outDir, E));
+    // Core distribution with the fit (for the report).
+    TCanvas cE(TString::Format("cE_%d", E), "energy peak", 800, 600);
+    cE.SetLogy();
+    hfit.SetLineWidth(2);
+    hfit.SetTitle(TString::Format("%d GeV;E_{reco} [MeV];events", E));
+    hfit.Draw("hist");
+    fg->Draw("same");
+    TString png = TString::Format("%s/energy_%dGeV.png", outDir, E);
+    cE.Print(png);
   }
 
-  if (pts.size() < 2) { printf("[calib] 有效能量点不足，无法刻度\n"); return; }
+  if (pts.size() < 2) {
+    if (fpeak) fclose(fpeak);
+    printf("[calib] fewer than two valid energy points; cannot calibrate\n");
+    return;
+  }
+  if (fpeak) fclose(fpeak);
 
-  // ── 线性刻度：E_true = a·mu + b ──────────────────────
   const int n = pts.size();
-  TGraphErrors gLin(n);
+
+  // Calibration curve in the assignment orientation E_true = a*mu + b.
+  // The measured mu carries the fit uncertainty (x errors).
+  TGraphErrors gCal(n);
   for (int i = 0; i < n; ++i) {
-    gLin.SetPoint(i, pts[i].mu, pts[i].Etrue);
-    gLin.SetPointError(i, pts[i].sigmaMu, 0.0);
+    gCal.SetPoint(i, pts[i].mu, pts[i].Etrue);
+    gCal.SetPointError(i, pts[i].sigmaMu, 0.0);
   }
-  gLin.SetTitle("energy calibration;E_{reco} [MeV];E_{true} [MeV]");
-  auto* fLin = new TF1("fLin", "[0]*x+[1]", 0, 400000);
-  fLin->SetParameters(6.0, 0.0);
-  gLin.Fit(fLin, "Q");
-  const double a = fLin->GetParameter(0);
-  const double b = fLin->GetParameter(1);
-  printf("\n[calib] E_true = %.5f * mu + %.2f\n", a, b);
-  printf("[calib] 采样比 1/a = %.4f\n", 1.0 / a);
+  gCal.SetTitle("energy calibration (E_{true} = a#mu + b);E_{reco} [MeV];E_{true} [MeV]");
+  gCal.SetMarkerStyle(20);
+  auto* fline = new TF1("fline", "[0]*x+[1]", 0, 400000);
+  fline->SetParNames("a", "b");
+  fline->SetParameters(6.0, 0.0);
+  gCal.Fit(fline, "Q");
+  const double a = fline->GetParameter(0);
+  const double b = fline->GetParameter(1);
+  const double aErr = fline->GetParError(0);
+  const double bErr = fline->GetParError(1);
+  const double linChi2ndf = fline->GetChisquare() / std::max(1.0, (double)fline->GetNDF());
+  if (a <= 0.0) {
+    printf("[calib] invalid calibration slope a=%.6g\n", a);
+    return;
+  }
+  printf("\n[calib] assignment fit: E_true = %.8f * mu + %.5f MeV (a_err=%.6g)\n",
+         a, b, aErr);
+  printf("[calib] linearity chi2/ndf=%.2f; residuals (E_true - fit)/E_true:\n", linChi2ndf);
+  for (int i = 0; i < n; ++i) {
+    const double pred = a * pts[i].mu + b;
+    printf("  %4.0f GeV: %+.3f%%\n", pts[i].Etrue / 1000.0,
+           100.0 * (pts[i].Etrue - pred) / pts[i].Etrue);
+  }
 
-  TCanvas cL("cL", "linearity", 800, 600);
-  gLin.SetMarkerStyle(20);
-  gLin.Draw("AP");
-  fLin->Draw("same");
-  cL.Print(TString::Format("%s/linearity.png", outDir));
+  FILE* fpar = fopen(TString::Format("%s/calib_params.txt", outDir), "w");
+  if (fpar) {
+    fprintf(fpar, "# Energies in MeV\n");
+    fprintf(fpar, "# E_true = a * E_reco + b\n");
+    fprintf(fpar, "a %.10g\n", a);
+    fprintf(fpar, "b %.10g\n", b);
+    fprintf(fpar, "a_err %.10g\n", aErr);
+    fprintf(fpar, "b_err %.10g\n", bErr);
+    fprintf(fpar, "linearity_chi2ndf %.10g\n", linChi2ndf);
+    fclose(fpar);
+  }
 
-  // ── 分辨率：sigma/E 对 E_true ─────────────────────────
+  TCanvas cLin("cLin", "energy calibration", 800, 600);
+  gCal.Draw("AP");
+  fline->SetLineColor(kRed);
+  fline->Draw("same");
+  cLin.Print(TString::Format("%s/linearity.png", outDir));
+
+  // Resolution vs incident energy using the calibrated scale.
   TGraphErrors gRes;
   int k = 0;
   for (int i = 0; i < n; ++i) {
-    const double Ecal = a * pts[i].mu + b;          // 刻度后能量
-    const double scal = a * pts[i].sigma;
-    if (Ecal <= 0) continue;
-    const double R = scal / Ecal;
-    // 统计误差
+    const double muCal = a * pts[i].mu + b;
+    const double sigmaCal = std::fabs(a) * pts[i].sigma;
+    if (muCal <= 0.0) continue;
+
+    const double R = sigmaCal / muCal;
     const double dStat = R * std::sqrt(
-        std::pow(pts[i].sigmaMu / pts[i].mu, 2) +
-        std::pow(pts[i].sigmaSigma / pts[i].sigma, 2));
-    // 系统误差：高斯拟合区间（±2σ 还是 ±3σ）带来的差别，
-    // 实测在 1 GeV 处约 5%，这里统一按 5% 计入，否则 chi2 会被统计误差撑爆
-    const double dSys = kSysRel * R;
-    const double dR = std::sqrt(dStat * dStat + dSys * dSys);
-    gRes.SetPoint(k, Ecal, R);
-    gRes.SetPointError(k, 0.0, dR);
+        std::pow(pts[i].sigmaSigma / pts[i].sigma, 2) +
+        std::pow(a * pts[i].sigmaMu / muCal, 2));
+
+    gRes.SetPoint(k, pts[i].Etrue / 1000.0, R);
+    gRes.SetPointError(k, 0.0, dStat);
     ++k;
   }
-  gRes.SetTitle("energy resolution;E [MeV];#sigma(E)/E");
+  gRes.SetTitle("energy resolution;E_{true} [GeV];#sigma(E)/E");
+  gRes.SetMarkerStyle(20);
 
-  // 三项公式。注意：本模拟没有电子学噪声，gamma 项物理上应为 0，
-  // 但先做一次自由拟合作为对照，再固定 gamma=0 给出正式结果。
-  auto* fFree = new TF1("fFree", "sqrt([0]*[0]/x + [1]*[1] + [2]*[2]/(x*x))", 500, 400000);
-  fFree->SetParameters(3.0, 0.001, 0.0);
+  auto* fFree = new TF1("fFree",
+                         "sqrt([0]*[0]/x + [1]*[1] + [2]*[2]/(x*x))",
+                         0.5, 400.0);
+  fFree->SetParameters(0.08, 0.005, 0.06);
   fFree->SetParNames("alpha", "beta", "gamma");
+  fFree->SetParLimits(0, 0.0, 1.0);
+  fFree->SetParLimits(1, 0.0, 0.1);
+  fFree->SetParLimits(2, 0.0, 1.0);
   gRes.Fit(fFree, "Q0");
-  printf("\n[calib] 自由拟合（三项全放）: alpha=%.3f+-%.3f  beta=%.4f+-%.4f  gamma=%.2f+-%.2f  chi2/ndf=%.2f\n",
+  const double chi2ndf = fFree->GetChisquare() /
+                         std::max(1.0, (double)fFree->GetNDF());
+  printf("[calib] three-parameter fit: alpha=%.5f+-%.5f sqrt(GeV), "
+         "beta=%.5f+-%.5f, gamma=%.5f+-%.5f GeV, chi2/ndf=%.2f\n",
          fFree->GetParameter(0), fFree->GetParError(0),
          fFree->GetParameter(1), fFree->GetParError(1),
          fFree->GetParameter(2), fFree->GetParError(2),
-         fFree->GetChisquare() / std::max(1.0, (double)fFree->GetNDF()));
+         chi2ndf);
 
-  // 正式结果：固定 gamma=0
-  auto* fRes = new TF1("fRes", "sqrt([0]*[0]/x + [1]*[1])", 500, 400000);
-  fRes->SetParameters(3.0, 0.001);
-  fRes->SetParNames("alpha", "beta");
-  gRes.Fit(fRes, "Q0");
+  FILE* fres = fopen(TString::Format("%s/resolution_params.txt", outDir), "w");
+  if (fres) {
+    fprintf(fres, "# sigma(E)/E = sqrt(alpha^2/E + beta^2 + gamma^2/E^2)\n");
+    fprintf(fres, "# E in GeV; alpha in sqrt(GeV), beta dimensionless, gamma in GeV\n");
+    fprintf(fres, "alpha %.10g\n", fFree->GetParameter(0));
+    fprintf(fres, "alpha_err %.10g\n", fFree->GetParError(0));
+    fprintf(fres, "beta %.10g\n", fFree->GetParameter(1));
+    fprintf(fres, "beta_err %.10g\n", fFree->GetParError(1));
+    fprintf(fres, "gamma %.10g\n", fFree->GetParameter(2));
+    fprintf(fres, "gamma_err %.10g\n", fFree->GetParError(2));
+    fprintf(fres, "chi2ndf %.10g\n", chi2ndf);
+    fclose(fres);
+  }
 
-  printf("[calib] 固定 gamma=0（无电子学噪声）: alpha=%.3f+-%.3f  beta=%.4f+-%.4f  chi2/ndf=%.2f\n",
-         fRes->GetParameter(0), fRes->GetParError(0),
-         fRes->GetParameter(1), fRes->GetParError(1),
-         fRes->GetChisquare() / std::max(1.0, (double)fRes->GetNDF()));
-  printf("[calib] 换算成 E 以 GeV 计: alpha = %.4f * sqrt(GeV), beta = %.4f\n",
-         fRes->GetParameter(0) / std::sqrt(1000.0), fRes->GetParameter(1));
-
-  TCanvas cR("cR", "resolution", 800, 600);
-  gRes.SetMarkerStyle(20);
+  TCanvas cRes("cRes", "energy resolution", 800, 600);
   gRes.Draw("AP");
-  fRes->Draw("same");
-  cR.SetLogx();
-  cR.Print(TString::Format("%s/resolution.png", outDir));
+  fFree->Draw("same");
+  cRes.SetLogx();
+  cRes.Print(TString::Format("%s/resolution.png", outDir));
 }

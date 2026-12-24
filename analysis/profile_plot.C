@@ -8,6 +8,7 @@
 
 #include "TCanvas.h"
 #include "TGraph.h"
+#include "TH1F.h"
 #include "TLegend.h"
 #include "TAxis.h"
 #include "TString.h"
@@ -24,6 +25,7 @@ void profile_plot(const char* dir)
 
   std::vector<TGraph*> graphs;
   double ymax = 0.0;
+  double zmin = 1.0e30, zmax = -1.0e30;
 
   for (int i = 0; i < 8; ++i) {
     TString fn = TString::Format("%s/profile_%dGeV.txt", dir, E[i]);
@@ -39,11 +41,14 @@ void profile_plot(const char* dir)
       z.push_back(zz);
       e.push_back(ee);
       sum += ee;
+      if (zz < zmin) zmin = zz;
+      if (zz > zmax) zmax = zz;
     }
     fclose(fp);
     if (sum <= 0) continue;
 
     auto* g = new TGraph();
+    g->SetName(TString::Format("g_%dGeV", E[i]));
     for (size_t k = 0; k < z.size(); ++k) {
       const double frac = e[k] / sum;          // 每层占总能量的比例
       g->SetPoint(k, z[k], frac);
@@ -55,8 +60,13 @@ void profile_plot(const char* dir)
     leg->AddEntry(g, TString::Format("%d GeV", E[i]), "l");
   }
 
-  auto* frame = c->DrawFrame(40, 0, 400, ymax * 1.15);
-  frame->SetTitle("longitudinal shower profile;depth z [mm];(dE/dz) / E_{total} per layer");
+  if (graphs.empty()) {
+    printf("未找到 profile_<E>GeV.txt，请先运行 depth.C\n");
+    return;
+  }
+
+  auto* frame = c->DrawFrame(zmin - 5.0, 0, zmax + 5.0, ymax * 1.15);
+  frame->SetTitle("longitudinal shower profile;depth z [mm];#Delta E / E_{total} per 6 mm layer");
 
   for (auto* g : graphs) g->Draw("L same");
   leg->Draw();

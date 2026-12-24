@@ -8,8 +8,7 @@
 #   ./scripts/scan.sh                    # 标签取当前 commit
 #   TAG=test ./scripts/scan.sh
 #   MAXPAR=4 ./scripts/scan.sh           # 并行数
-#   TAG=c4216ef/valid SAMPLES_FILE=scripts/samples_valid.txt ./scripts/scan.sh
-#                                        # 生成的目录：~/g4work/data/c4216ef/valid
+#   TAG=geom467/valid SAMPLES_FILE=scripts/samples_valid.txt ./scripts/scan.sh
 #
 # 输出: hepfarm40 ~/g4work/data/<tag>/
 set -euo pipefail

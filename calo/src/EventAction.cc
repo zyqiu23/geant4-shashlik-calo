@@ -50,10 +50,10 @@ void EventAction::EndOfEventAction(const G4Event* event)
     if (auto* prim = vtx->GetPrimary()) {
       pdg   = prim->GetPDGcode();
       etrue = prim->GetKineticEnergy() / MeV;   // 以 MeV 存储
-      // 探测器前表面 z=0 处的真实入射点
+      // 探测器前表面（kCaloFrontZ）处的真实入射点
       const auto& d = prim->GetMomentumDirection();
       if (d.z() != 0.0) {
-        const double t = (0.0 - z0) / d.z();
+        const double t = (kCaloFrontZ / mm - z0) / d.z();
         ximp = vx + d.x() * t;
         yimp = vy + d.y() * t;
       }

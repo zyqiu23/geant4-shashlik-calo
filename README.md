@@ -1,136 +1,104 @@
-# Shashlik 取样型量能器 — 能量/位置重建与粒子鉴别
+# Shashlik 取样型量能器 — Geant4 模拟与数据分析
 
-> **2026-12-24 整理**：所有大作业文件已收进本目录。
-> `report/` — **书面报告**（22 页 PDF + LaTeX 源稿）；`presentation/` — 15 页 thubeamer 答辩 PDF；
-> `shashlik-merged/` — 合并 boxunyu `fix/geometry-source` 后的独立副本（新几何 geom467、含 π⁰ truth 列、
-> 全部重跑结果；**推荐作为最终汇报口径**）；
-> `defense-prep/` — 材料对比、合并方案与质量评估；`pi0-local/` — π⁰ 本地脚本。
-> `defense-prep/`、`pi0-local/`、`shashlik-merged/`、`reference/` 已加入 `.gitignore`；
-> `report/` 与 `presentation/` 是提交物。未推 GitHub。
-> 本 main 分支的代码仍是旧 c4216ef 几何的结果；**最终数字以 `report/` 和
-> `shashlik-merged/docs/results.md` 为准**。
+Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能器的几何建模、能量/位置重建、
+能量刻度与分辨率、粒子鉴别（γ/e⁻/π⁺）以及 π⁰→γγ 双光子重建。
 
+**结果报告**：[docs/results.md](docs/results.md)
 
-Geant4 模拟 + ROOT 分析。课程「数据分析」期末大作业。
+**书面报告**（主工作区）：`../report/Shashlik_calo_report.pdf`（22 页，LaTeX 源同目录）
 
-## 目标
+**最终答辩 PPT**（主工作区）：`../presentation/Shashlik_calo_defense.pdf`（15 页 thubeamer 版；
+本目录 `report/` 保留前期 16 页版本）
 
-建模一个 Shashlik 取样型量能器（铅 + 塑料闪烁体交替叠放），完成：
+**答辩 PPT**：[report/Shashlik_calo_slides.pptx](report/Shashlik_calo_slides.pptx)（PDF 同目录）
 
-1. **能量重建**：簇内能量求和，并用 PS 层修正低能损失
-2. **位置重建**：能量加权质心
-3. **能量刻度与分辨率**：拟合 `σ(E)/E = √(α²/E + β² + γ²/E²)`
-4. **粒子鉴别**：用 SPD（1 bit）+ PS（MIP 数）+ ECAL 区分 γ / e⁻ / π⁺
-5. **π⁰ 质量重建**：由两个光子簇重建不变质量，给出分辨率与效率
+**几何/重建/刻度约定**：[docs/spec.md](docs/spec.md)
 
-完整的几何、重建与刻度约定见 [docs/spec.md](docs/spec.md)；
-**最终的方法、数字和误差讨论见 [书面报告](report/Shashlik_calo_report.pdf)** 与
-[合并版结果报告](shashlik-merged/docs/results.md)（原始文本输出在 `shashlik-merged/docs/results/`）。
+## 主要结果（最终数据标签 `geom467`）
 
-## 旧结果速览（c4216ef 几何，已废弃，仅存档）
-
-> ⚠ 以下数字来自 main 分支的旧几何，**不要**在报告或答辩中引用；最终结果见上面的书面报告。
-
-| 量 | 结果 |
+| 项目 | 结果 |
 |---|---|
-| 能量刻度 | `E_true = 6.03970·μ + 24.27 MeV`，采样比 0.1656 |
-| 能量分辨率 | 9.74% (1 GeV) → 0.68% (300 GeV)；α=0.0892√GeV，β=0.00409，γ=0 固定，χ²/ndf=1.13 |
-| 位置分辨率 | ~6.5 mm（残差 68% 半宽，与能量近无关）；S 曲线修正 6.56→3.34 mm，对数加权 →1.98 mm（10 GeV） |
-| 簇射纵深 | ⟨z⟩ = 141.7 (1 GeV) → 224.0 mm (300 GeV)；π⁰ 用 z=0 会使质量 +4.1 MeV |
-| PID (50 GeV, 验证) | γ 96.0±0.4%，e⁻ 96.5±0.4%，π⁺ 99.7±0.1%（Ecut=7.5 GeV；SPD seed cell > 2.00 MeV） |
-| π⁰ 质量 | 基准 μ=134.23±0.23，σ=8.68±0.17 MeV（6.47%）；对数加权位置 μ=134.93±0.15，σ=5.84±0.13（4.33%） |
-| π⁰ 效率 | 候选 1702/2000=85.1%；truth 匹配 1599/1702=93.9%；总正确重建率 1599/2000=80.0% |
+| 探测器 | SPD 15 + 真空 13 + Pb 15 + 真空 13 + PS 15 + ECAL 66×(2Pb+4 闪烁体) mm，总长 467 mm；10×10×40.4 mm cell |
+| 生产 | 8 个 γ 能点（1–300 GeV）×2000；50 GeV e⁻/π⁺ 各 2000；10 GeV π⁰ 10000；独立 PID 验证 3×2000 |
+| 重建 | 3×3，E=PS+ECAL（计入 PS），位置用能量加权质心；ECAL 逐层深度 zbar |
+| 能量刻度 | `E_true = a μ + b`（a=6.039，b=20.1 MeV；线性残差 1 GeV 约 1.2%，其余 ≤0.4%） |
+| 能量分辨率 | `σ/E = √(α²/E+β²+γ²/E²)`；α≈0.081√GeV，β≈0.46%，γ≈59 MeV（10 GeV 处 2.66%） |
+| 位置 | raw 68% 半宽约 6.1–6.9 mm/轴（RMS 约 5.5–6.4 mm）；选做 S 曲线 + L(E)：10 GeV 68% 6.39→1.74 mm（RMS 5.70/5.54→2.10/1.72 mm） |
+| PID | E=PS+ECAL 判 π⁺；SPD seed-cell 1-bit 阈值 T=2.25 MeV；独立验证平均正确率 97.2% |
+| π⁰ | 10 GeV π⁰：质量 μ≈134.9 MeV、σ≈5.7 MeV；候选重建效率 81.8%；单光子误重建 0.15% |
+
+（精确数值、拟合误差与表格见 [docs/results.md](docs/results.md) 和 `report/tables/`。）
 
 ## 几何
 
 | 层 | 材料 | 厚度 |
 |---|---|---|
 | SPD | C₈H₈ | 15 mm |
-| 真空 | — | 13 mm |
+| 真空 | G4_Galactic | 13 mm |
 | 铅转换层 | Pb | 15 mm（2.67 X₀） |
-| 真空 | — | 13 mm |
+| 真空 | G4_Galactic | 13 mm |
 | PS | C₈H₈ | 15 mm |
 | ECAL | 66 × (2 mm Pb + 4 mm C₈H₈) | 396 mm（24.1 X₀） |
 
-横向 10 × 10 阵列，cell 40.4 × 40.4 mm，总长 467 mm。
-前表面 z=0：SPD 0–15，Pb 28–43，PS 56–71，ECAL 71–467 mm。
-源点 `(0, 0, −5233.5 mm)`（距前表面 5 m）。0.01 rad 半角圆锥内按立体角均匀
-（cosθ 均匀）入射；π⁰ 垂直入射。
+横向 10×10 阵列，cell 40.4 × 40.4 mm，总长 467 mm。探测器中心取 z=0，
+SPD 前表面在 z=−233.5 mm，ECAL 前表面在 z=−162.5 mm；源在
+`(0, 0, −5233.5) mm`（距前表面 5 m，World 内）。光子/电子/π⁺ 在 0.01 rad 半角内按
+立体角均匀入射；π⁰ 垂直入射。物理列表 **FTFP_BERT**；不模拟荧光。World 为
+`G4_AIR`，5 m 飞行段中约 1% 的光子会在到达 SPD 前转换（PID 的 γ 背景之一）。
 
-> ⚠️ 待与老师确认：0.01 rad 是半角还是全角（按半角实现）；e/π/π⁰ 事例数文档未写（按 2000 做）；
-> 源点公式 `−(5 m + L/2)` 与“离探测器表面 5 m”文字差 233.5 mm（按公式字面量取 −5233.5）。
-
-## 环境
-
-所有 Geant4 计算在远程服务器 `hepfarm40` 上进行（`lushan` 保留作备用）：
+## 环境（huashan 本地）
 
 ```bash
-ssh hepfarm40
-source ~/g4setup/env.sh
+source /home/yubx/opt/g4setup/env.sh
 ```
 
-| 组件 | 版本 |
+| 组件 | 位置 / 版本 |
 |---|---|
-| Geant4 | 11.4.2（`~/g4setup/geant4-11.4.2`，自编译 370 MB） |
+| Geant4 | `/home/yubx/opt/geant4-11.4.2`（11.4.2） |
+| 数据 | `/cvmfs/geant4.cern.ch/share/data`（只读） |
+| 编译器 | GCC 14.2.1（gcc-toolset-14） |
+| CMake | 3.31.8 |
 | ROOT | 6.40.04（系统） |
-| 编译器 | GCC 14.2.1（`gcc-toolset-14`） |
-| 数据 | `/cvmfs/geant4.cern.ch/share/data` |
+| 源码 | `/home/yubx/public/dataAnalysis_project/geant4-shashlik-calo` |
+| 构建 | `/home/yubx/public/dataAnalysis_project/g4build` |
+| 生产数据 | `/home/yubx/public/dataAnalysis_project/g4work/data/geom467` |
 
-两台机器的环境搭建与配置见 [geant4-setup/README.md](geant4-setup/README.md)。
-
-## 构建与运行
-
-```bash
-./scripts/build.sh                              # 同步到服务器并编译
-NEVT=2000 ./scripts/scan.sh                     # 能量扫描（后台，可断线）→ ~/g4work/data/<commit>/
-./scripts/run.sh calo/macros/run_gamma.mac g10  # 跑单个宏
-
-# 全部分析（重建 → 刻度 → 分辨率 → PID → 位置 → 深度 → 窗口 → 形状 → 转换率）
-./scripts/build.sh
-ssh hepfarm40 'source ~/g4setup/env.sh && bash ~/g4work/calo/analysis/run_all.sh'
-#   → ~/g4work/data/c4216ef/plots/ 下所有 txt / png（约 22 秒）
-
-# 单独跑某个宏（在服务器 ~/g4work/calo 下）
-root -l -b -q 'analysis/reco.C("~/g4work/data/c4216ef/gamma_10GeV.root", "~/g4work/data/c4216ef")'
-root -l -b -q 'analysis/calib.C("~/g4work/data/c4216ef", "~/g4work/data/c4216ef/plots")'
-```
-
-### 复现 PID 的独立验证样本（种子 9001/9101/9201）
+## 构建、生产与分析
 
 ```bash
-TAG=c4216ef/valid SAMPLES_FILE=scripts/samples_valid.txt ./scripts/scan.sh
+./scripts/local_build.sh      # 编译 Geant4 可执行 -> ../g4build/calo
+./scripts/local_prod.sh       # 重新生产 geom467（8+3+1 个样本，约 40 分钟）
+./scripts/local_analyze.sh    # 重建 + 刻度 + 位置 + PID + pi0 + 诊断
 ```
 
-π⁰ truth 样本（同种子 4001/4002 重跑，带 ngamma/gE1/gE2/gCos 列）：
+旧远程驱动脚本（`scripts/build.sh`、`scan.sh`、`run.sh`）保留作历史参考；本次最终结果全部由
+`local_*.sh` 在 `huashan` 本地产生。生产数据标签/commit 见 `g4work/data/geom467/info.txt`。
 
-```bash
-TAG=c4216ef/pi0truth SAMPLES_FILE=scripts/samples_pi0truth.txt ./scripts/scan.sh
+## 分析链
+
+```
+calo (Geant4) → calo/calo.root（100 SPD/PS/ECAL cell + 66 层 ECAL + 真值）
+  → analysis/reco.C（3×3 重建，能量/质心/seed/zbar）
+  → analysis/calib.C（E_true=aμ+b；α/β/γ 拟合）
+  → analysis/position_s_curve.C（选做 S 曲线+L(E) 位置刻度）
+  → analysis/pid.C（SPD 阈值扫描 + PS+ECAL 能量；训练/验证）
+  → analysis/pi0.C（双光子重建、质量、效率、事件图）
 ```
 
-### π⁰ 分析
-
-π⁰ 的宏按要求**不在本仓库**，在仓库外的 `../pi0-local/`（同时 `~/g4work/calo/pi0_*.C` 有副
-本）。流程（在 `~/g4work/calo` 下）：
-
-```bash
-root -l -b -q 'pi0_reco.C("~/g4work/data/c4216ef/pi0truth")'
-root -l -b -q 'pi0_fit.C("~/g4work/data/c4216ef/pi0truth")'
-root -l -b -q 'pi0_syst.C("~/g4work/data/c4216ef/pi0truth")'
-root -l -b -q 'pi0_truth.C("~/g4work/data/c4216ef/pi0truth")'
-root -l -b -q 'pi0_pos.C("~/g4work/data/c4216ef/pi0truth", "~/g4work/defense")'
-```
+辅助宏：`depth.C`/`profile_plot.C`（纵向剖面）、`ps_effect.C`（PS 作用）、
+`position.C`/`position_plots.C`（原始位置分辨率/分布）、`conversion_check.C`（转换与
+PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolution_check.C`、
+`audit_conversion.C`、`position_calib.C`（早期三次多项式位置刻度对照）。
 
 ## 目录
 
 ```
-├── calo/                  # Geant4 工程：几何、粒子源、能量记录（含 truth 列）
-├── analysis/              # 分析宏（reco、刻度、PID、位置、深度、窗口、形状、转换率…）
-│   └── run_all.sh         # 在服务器上一键重跑全部分析
-├── scripts/               # 同步、编译、扫描、运行的驱动脚本；samples*.txt
-├── docs/spec.md           # 几何、重建、刻度与鉴别的约定
-├── docs/results.md        # 最终结果汇总（所有数字 + 误差解释）
-├── docs/results/          # 宏输出的文本报告 + plots/（可直接查看）
-├── geant4-setup/          # 服务器环境搭建与验证
+├── calo/                 # Geant4 工程：几何、粒子源、能量记录、ROOT 输出
+├── analysis/             # ROOT 分析宏
+├── scripts/              # 本地构建/生产/分析脚本（+ 旧远程脚本）
+├── docs/                 # spec.md（约定）、results.md（结果报告）
+├── report/               # 答辩 PPT、PDF、图表、生成脚本
+├── geant4-setup/         # 环境搭建记录
 └── README.md
 ```
 
@@ -175,15 +143,44 @@ SPD/PS/ECAL 的闪烁体做 `AddEnergy(layer, cell, edep)` → 累加到内存�
 
 ## 状态
 
-- [x] 服务器环境（Geant4 11.4.2 自编译 + CVMFS 数据）
-- [x] 探测器几何（含两个 13 mm 真空层，总长 467 mm）
-- [x] 粒子源与能量扫描（γ 8 点 ×2000，e/π 50 GeV，π⁰ 10 GeV；验证样本）
-- [x] 能量记录 → ROOT（逐 cell / 逐层 / 真值 / π⁰ truth）
-- [x] 3×3 簇重建（能量 + 位置加权质心、zbar）
-- [x] 能量刻度（a=6.03970, b=24.27）；线性刻度 χ² 已审（见 docs/results.md §1）
-- [x] 分辨率拟合（α=0.0892√GeV, β=0.00409, χ²/ndf=1.13）
-- [x] 位置重建 + S 曲线位置刻度 + 对数加权对照
-- [x] 粒子鉴别与 SPD 阈值优化（训练/独立验证）
-- [x] π⁰ 质量重建（在仓库外 `../pi0-local/`）
-- [x] 选做/补充：3×3 vs 5×5、M2 二阶矩、转换率审计、PS 效果
-- [x] 文档：spec.md、results.md、results/（原始报告）
+- ✅ 几何（含 13 mm 真空层、居中、World 包住 5 m 飞行段）与源
+- ✅ 生产：8 个 γ 能点×2000、50 GeV e⁻/π⁺×2000、10 GeV π⁰×10000、独立验证 3×2000
+- ✅ 能量/位置重建（PS 计入、能量加权质心、逐层深度）
+- ✅ 能量刻度与 α/β/γ 分辨率
+- ✅ 位置分布/分辨率与选做 S 曲线 + L(E) 位置刻度
+- ✅ PID 与 SPD 阈值优化（独立验证）
+- ✅ π⁰ 双光子重建、质量分辨率、效率、误重建率、事件图
+- ✅ 答辩 PPT、结果报告与本轮代码/流程修复
+
+---
+
+## 合并版补充（2026-12-24，`merge/geom467`）
+
+以 `origin/fix/geometry-source`（840a261）为基线，合入我们 main 的增量：
+
+- **π⁰ truth 列**：`TrackingAction` + `EventAction/RunAction` 增加 `ngamma/gE1/gE2/gCos`；
+  合并版重生产的 10000 个 π⁰ 主样本自带 truth，不再需要单独的重跑样本。
+  `analysis/pi0_truth.C` 做真值匹配（<10% 能量匹配 70.5% of all；<30% 80.3%；候选效率
+  81.76% 是另一个定义）。
+- **新增分析宏**：`window_compare.C`（3×3 vs 5×5）、`shower_shape.C`（M2 二阶矩）、
+  `resolution_audit.C`（读 calib.C 输出，χ²/ndf 残差表；三项拟合）、
+  `position_extra.C`（对数加权/束流覆盖）、`conversion_depth.C`（早/晚转换）、`pi0_truth.C`。
+- `pid.C`：加 SPD ROC（`pid_roc.png`）和 (Ecut,T) 联合扫描（重跑后仍选 7500 MeV/2.25 MeV）；
+  `pi0.C`：写出 `pi0_events.csv` 供 truth 匹配；`run_all.sh`：一键全链。
+- `scripts/scan.sh` 支持 `SAMPLES_FILE`；修了 `TAG` 带斜杠（geom467/valid）时 mac 临时文件名
+  出错的问题（`_scan_remote.sh` 的 `tagfile`）。
+- **在 hepfarm40 上重新生产 + 重跑**（同种子/同几何，逐项对上原 huashan 数字：a=6.039081,
+  b=20.07298, 线性 χ²/ndf=39.75；α=0.08078, β=0.004624, γ=59.43 MeV, χ²/ndf=3.935；
+  π⁰ 8176/10000, μ=134.947, σ=5.721；PID 验证 95.6/96.3/99.7%）。
+
+hepfarm40 流程（合并版）：
+
+```bash
+./scripts/build.sh
+MAXPAR=16 TAG=geom467 ./scripts/scan.sh                    # 主样本（π0 10000），约 1.8 h
+TAG=geom467/valid SAMPLES_FILE=scripts/samples_valid.txt MAXPAR=3 ./scripts/scan.sh
+ssh hepfarm40 'source ~/g4setup/env.sh && bash ~/g4work/calo/analysis/run_all.sh'
+```
+
+新增分析结果、χ² 审查、5×5/M2/转换深度/truth 的数字见
+[docs/results.md](docs/results.md) §11；原始报告在 `docs/results/`。

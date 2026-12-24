@@ -1,6 +1,6 @@
-Processing analysis/position_extra.C("/nishome/zhouyang/g4work/data/c4216ef","/nishome/zhouyang/g4work/data/c4216ef/plots")...
-[posextra] raw w68 x=6.67 y=6.44 ; corrected x=3.34 y=3.25
-[posextra] raw rms x=5.76 y=5.54 ; corrected x=3.13 y=3.03
-[posextra] log-weight w68 x=1.98 y=1.96 rms x=2.10 y=2.11
-[posextra] beam <r>=34.78 rmax=52.3 outer-row=0/2000
-[posextra] wrote /nishome/zhouyang/g4work/data/c4216ef/plots/position_extra.txt
+Processing analysis/position_extra.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+[posextra] raw w68 x=6.39 y=6.33 ; corrected x=3.31 y=3.31
+[posextra] raw rms x=5.59 y=5.51 ; corrected x=3.16 y=3.03
+[posextra] log-weight w68 x=2.10 y=2.01 rms x=2.52 y=2.14
+[posextra] beam <r>=33.22 rmax=50.0 outer-row=0/2000
+[posextra] wrote /nishome/zhouyang/g4work/data/geom467/plots/position_extra.txt
