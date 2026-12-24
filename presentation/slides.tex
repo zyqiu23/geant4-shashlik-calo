@@ -31,17 +31,27 @@
 \end{frame}
 
 \begin{frame}{3×3 簇重建}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
 \begin{block}{作业规则}
-$e_i=e_i^{\rm PS}+e_i^{\rm ECAL}$（SPD 不计入能量）；seed $=\max_i e_i$；以 seed 为圆心、半径 50 mm 的圆与格相交 $\equiv$ 3×3。
+\footnotesize
+$e_i=e_i^{\rm PS}+e_i^{\rm ECAL}$（SPD 不计入）；seed $=\max_i e_i$；半径 50 mm 的圆与格相交 $\equiv$ 3×3。
 \[
 E=\sum_i e_i,\qquad X=\frac{\sum_i e_i x_i}{\sum_i e_i},\qquad Y=\frac{\sum_i e_i y_i}{\sum_i e_i}
 \]
 \end{block}
 \vspace{1mm}
-\begin{itemize}\small
-\item 纵向：$\bar z=\sum_l E_l z_l/\sum_l E_l$，$z_l=75+6l$ mm（相对 SPD 前表面，闪烁体中心）；10 GeV $\bar z=172.3$ mm。
-\item 采样比 $1/a=0.1656$；3×3 含 94–95\% 可见能量。
+\begin{itemize}\footnotesize
+\item 10 GeV $\gamma$ 事例：红框为 seed 的 3×3，$E_{3\times3}=1.70$ GeV（95\% 可见能量）。
+\item 纵向：$\bar z=\sum_l E_l z_l/\sum_l E_l$，$z_l=75+6l$ mm；10 GeV $\bar z=172.3$ mm。
+\item 采样比 $1/a=0.1656$。
 \end{itemize}
+\column{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{figures/event_3x3_10GeV.png}
+
+{\footnotesize 对数色标；红框内为 3×3，黑 × 为质心。}
+\end{columns}
 \end{frame}
 
 \section{能量刻度与分辨率}
