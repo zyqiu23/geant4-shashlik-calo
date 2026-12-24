@@ -5,6 +5,11 @@ Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能�
 
 **结果报告**：[docs/results.md](docs/results.md)
 
+**书面报告**（主工作区）：`../report/Shashlik_calo_report.pdf`（22 页，LaTeX 源同目录）
+
+**最终答辩 PPT**（主工作区）：`../presentation/Shashlik_calo_defense.pdf`（15 页 thubeamer 版；
+本目录 `report/` 保留前期 16 页版本）
+
 **答辩 PPT**：[report/Shashlik_calo_slides.pptx](report/Shashlik_calo_slides.pptx)（PDF 同目录）
 
 **几何/重建/刻度约定**：[docs/spec.md](docs/spec.md)

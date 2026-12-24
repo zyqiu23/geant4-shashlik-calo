@@ -56,5 +56,9 @@ echo "== 7. 窗口 / 簇射形状 =="
 root -l -b -q "analysis/window_compare.C(\"$DATA\",\"$PLOTS\")"    > "$PLOTS/window_compare_report.txt" 2>&1
 root -l -b -q "analysis/shower_shape.C(\"$DATA\",\"$PLOTS\")"      > "$PLOTS/shower_shape_report.txt" 2>&1
 
+echo "== 8. 单事例图 / S 曲线图 =="
+root -l -b -q "analysis/event_map.C(\"$DATA\",\"$PLOTS\")"   > "$PLOTS/event_map_report.txt" 2>&1
+root -l -b -q "analysis/s_curve_plot.C(\"$DATA\",\"$PLOTS\")" > "$PLOTS/s_curve_plot_report.txt" 2>&1
+
 echo "== 完成；报告在 $PLOTS/ =="
 ls "$PLOTS"/*.txt | tail -5

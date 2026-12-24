@@ -2,7 +2,8 @@
 
 > 2026-12-24（合并版）· 数据分析大作业。代码见本仓库 `analysis/`、`calo/`；
 > 数据标签 `geom467`（合并分支 `merge/geom467`，在 hepfarm40 上重生产）；
-> 图表和答辩 PPT 见 `report/`（PPT 的图仍来自 12-23 的 huashan 数据，数值一致）。
+> 本目录 `report/` 保留前期 16 页 PPT；最终 15 页 thubeamer 答辩与 22 页书面报告在主工作区
+> `shashlik-calo/presentation/` 和 `shashlik-calo/report/`。
 > 所有数值由本仓库分析宏在本次生产样本上产生；数值表在文末/各节给出。
 
 ## 1. 概览
@@ -16,7 +17,7 @@
 | 位置 | 能量加权质心；选做 S 曲线 + L(E) 刻度（见 §5） |
 | PID | E=PS+ECAL 判 π⁺；SPD seed cell 1-bit 阈值 T 判 γ/e⁻；独立验证见 §6 |
 | π⁰ | 局域极大值 + 3×3 窗口 + 共享格分配；质量、效率、单光子误重建率、事件图（见 §7） |
-| 答辩 | 16 页 PPT `report/Shashlik_calo_slides.pptx`（及 PDF） |
+| 答辩与书面报告 | 主工作区 `presentation/`（15 页）；`report/Shashlik_calo_report.pdf`（22 页） |
 
 必做项全部完成；选做位置刻度完成。数值与参考文献（R70/P48/P22/PW 等）在统计和
 拟合区间范围内一致（对比见各节）。
@@ -496,6 +497,10 @@ ssh hepfarm40 'source ~/g4setup/env.sh && bash ~/g4work/calo/analysis/run_all.sh
 注：`scan.sh` 的 TAG 带斜杠（geom467/valid）一度让 `_scan_remote.sh` 的 mac 临时文件名
 里出现路径 → 已修（`tagfile=${TAG//\//_}`）。重新生成后 PID 验证样本的 95.6/96.3/99.7
 与 boxunyu 公布一致。
+
+注（2026-12-24）：`run_all.sh` 现已在最后运行 `event_map.C` 与 `s_curve_plot.C`
+（对应 10 GeV 事例图和 S 曲线图）；本次新增的 `event_map_report.txt`、
+`s_curve_plot_report.txt` 已收在 `docs/results/`。
 
 ### 11.9 与 boxunyu 公布值的核对（重跑验证）
 
