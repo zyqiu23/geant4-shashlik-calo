@@ -149,7 +149,7 @@ Resolution fit: alpha = 8.078 ± 0.128 % sqrt(GeV), beta = 0.462 ± 0.019 %, gam
   `q_s = b·asinh[2 q sinh(1/(2b))]`，x/y 分别拟合；
 - 有效深度 `L(E)=L0+L1 ln(E/GeV)` mm（从 ECAL 前表面起），由单光子 ECAL 逐层能量
   加权质心拟合；
-- 对每个光子，用其刻度能量得到 L(E_i)，在有效平面点 (x_S,y_S,L(E_i)) 处计算方向；
+- 对每个能量点，用该能点的 E 得到 L(E)，在有效平面点 (x_S,y_S,L(E)) 处计算方向；
   评估位置时投影回 SPD 前表面与真值比较。
 
 <!-- BEGIN_POSITION_TABLES -->
