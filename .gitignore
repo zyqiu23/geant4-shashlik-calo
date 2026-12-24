@@ -27,3 +27,6 @@ reference/
 defense-prep/
 pi0-local/
 shashlik-merged/
+
+# 书面报告只保留本地，不入 GitHub
+report/

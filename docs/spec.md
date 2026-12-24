@@ -166,7 +166,7 @@ shashlik-calo/
 ├── analysis/              # ROOT 分析宏
 ├── scripts/               # hepfarm40 同步/生产脚本
 ├── docs/                  # spec.md / results.md
-├── report/                # 22 页书面报告
+├── report/                # 22 页书面报告（本地，gitignored）
 └── presentation/          # 15 页答辩 PDF
 ```
 
@@ -209,6 +209,6 @@ shashlik-calo/
 - ✅ 位置分布/分辨率，以及选做的 S 曲线 + 有效深度位置刻度
 - ✅ PID（SPD per-cell 阈值 + PS+ECAL 能量）与独立验证
 - ✅ π⁰ → γγ 双簇重建、质量分辨率、效率与单光子误重建检验
-- ✅ 报告与答辩 PPT（`report/`）
+- ✅ 报告与答辩 PPT（最终答辩在 `presentation/`，书面报告在本地 `report/`）
 
-详细数值、图表与检查见 [docs/results.md](results.md) 和 `report/`。
+详细数值、图表与检查见 [docs/results.md](results.md)；书面报告在本地 `report/`（不入 GitHub）。

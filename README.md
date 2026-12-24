@@ -9,7 +9,7 @@ Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能�
 
 **结果报告**：[docs/results.md](docs/results.md)
 
-**书面报告**：[report/Shashlik_calo_report.pdf](report/Shashlik_calo_report.pdf)（22 页，LaTeX 源同目录）
+**书面报告（本地，不入 GitHub）**：`report/Shashlik_calo_report.pdf`（22 页，LaTeX 源同目录）
 
 **最终答辩 PPT**：[presentation/Shashlik_calo_defense.pdf](presentation/Shashlik_calo_defense.pdf)
 （15 页，16:9，thubeamer）
@@ -58,7 +58,7 @@ SPD 前表面在 z=−233.5 mm，ECAL 前表面在 z=−162.5 mm；源在
 
 最终生产为 8 个 γ 能点×2000 + 50 GeV e⁻/π⁺ 各 2000 + 10 GeV π⁰ 10000，另有独立 PID
 验证样本 3×2000。复现命令与耗时见文末“hepfarm40 流程”；`analysis/run_all.sh` 可一键重跑
-重建、刻度、位置、PID、π⁰ 与各项交叉检查。旧的 16 页 PPT/生成脚本和旧本地脚本已清理，最终交付为 `report/` 与 `presentation/`。
+重建、刻度、位置、PID、π⁰ 与各项交叉检查。旧的 16 页 PPT/生成脚本已清理；最终答辩在 `presentation/`，书面报告 `report/` 仅保留本地，不入 GitHub。
 
 ## 分析链
 
@@ -83,7 +83,7 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 ├── analysis/             # ROOT 分析宏
 ├── scripts/              # hepfarm40 同步/生产脚本
 ├── docs/                 # spec.md（约定）、results.md（结果报告）
-├── report/               # 22 页书面报告与源稿
+├── report/               # 22 页书面报告与源稿（本地，gitignored）
 ├── presentation/         # 最终 15 页 thubeamer 答辩 PDF 与源
 ├── geant4-setup/         # 环境搭建记录
 └── README.md

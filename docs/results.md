@@ -2,7 +2,7 @@
 
 > 2026-12-24（合并版）· 数据分析大作业。代码见本仓库 `analysis/`、`calo/`；
 > 数据标签 `geom467`（合并分支 `merge/geom467`，在 hepfarm40 上重生产）；
-> 最终 15 页 thubeamer 答辩在 `presentation/`，22 页书面报告在 `report/`。
+> 最终 15 页 thubeamer 答辩在 `presentation/`；22 页书面报告在本地 `report/`（不入 GitHub）。
 > 所有数值由本仓库分析宏在本次生产样本上产生；数值表在文末/各节给出。
 
 ## 1. 概览
@@ -16,7 +16,7 @@
 | 位置 | 能量加权质心；选做 S 曲线 + L(E) 刻度（见 §5） |
 | PID | E=PS+ECAL 判 π⁺；SPD seed cell 1-bit 阈值 T 判 γ/e⁻；独立验证见 §6 |
 | π⁰ | 局域极大值 + 3×3 窗口 + 共享格分配；质量、效率、单光子误重建率、事件图（见 §7） |
-| 答辩与书面报告 | `presentation/Shashlik_calo_defense.pdf`（15 页）；`report/Shashlik_calo_report.pdf`（22 页） |
+| 答辩与书面报告 | `presentation/Shashlik_calo_defense.pdf`（15 页）；书面报告为本地 `report/`（22 页，不入 GitHub） |
 
 必做项全部完成；选做位置刻度完成。数值与参考文献（R70/P48/P22/PW 等）在统计和
 拟合区间范围内一致（对比见各节）。
@@ -276,7 +276,7 @@ seed 读法的 γ fake 主要来自到达 SPD 前的空气转换和 SPD 内转�
   与参考报告 μ≈135.0–135.2 MeV、σ≈5.4–6.0 MeV 一致。
 - 作为对照，只用原始质心 + 事件 zbar：μ≈134.0 MeV、σ≈9.1 MeV（见
   `pi0_results.txt` 的 raw 项），说明 S 曲线与逐光子 L(E) 对质量分辨率和峰位的重要性。
-- 图：`report/figures/pi0_mass.png`（质量谱）、`pi0_mass_raw.png`（raw 对照）、
+- 图：`docs/results/plots/pi0_mass.png`（质量谱）、`pi0_mass_raw.png`（raw 对照）、
   `pi0_event_display.png`（双簇事件显示：两个 3×3 窗口、seed、PS+ECAL 能量）。
 
 **边界（合并后已更新）**：合并版在 ntuple 里加了 π⁰ 真值列 `ngamma/gE1/gE2/gCos`
@@ -354,7 +354,7 @@ bash analysis/run_all.sh
 
 关键代码：模拟在 `calo/`；重建 `analysis/reco.C`；能量 `calib.C`、`resolution_audit.C`；位置 `position_s_curve.C`、`position_extra.C`、`s_curve_plot.C`；PID `pid.C`、`spd_fake_breakdown.C`；π⁰ `pi0.C`、`pi0_truth.C`；系统检查 `window_compare.C`、`shower_shape.C`、`conversion_depth.C`、`conversion_check.C`、`ps_effect.C`。全部由 `run_all.sh` 覆盖。
 
-最终交付：书面报告 `report/Shashlik_calo_report.pdf`（LaTeX 源同目录），答辩 `presentation/Shashlik_calo_defense.pdf`（15 页）。
+最终交付：书面报告 `report/Shashlik_calo_report.pdf`（本地，不入 GitHub），答辩 `presentation/Shashlik_calo_defense.pdf`（15 页）。
 
 ---
 
