@@ -62,11 +62,11 @@ void event_map(const char* dir = ".", const char* outDir = ".")
   h.GetZaxis()->SetTitle("E [MeV]");
   h.SetMarkerSize(0);
   h.Draw("colz");
-  TBox box(sx, sy, sx + 3, sy + 3);
+  TBox box(sx - 1, sy - 1, sx + 2, sy + 2);   // 3x3 bins have centres sx-1..sx+1, i.e. axis range [sx-1, sx+2]
   box.SetLineColor(kRed + 1); box.SetLineWidth(3); box.SetFillStyle(0); box.Draw("same");
   TMarker mk(sx + 0.5, sy + 0.5, 29); mk.SetMarkerSize(2.0); mk.SetMarkerColor(kRed + 1); mk.Draw("same");
   TMarker cm(xb, yb, 5); cm.SetMarkerSize(1.3); cm.SetMarkerColor(kBlack); cm.Draw("same");
-  TText tx(sx + 0.15, sy + 2.7, TString::Format("seed E=%.0f MeV", e[s]));
+  TText tx(sx - 0.9, sy + 2.4, TString::Format("seed E=%.0f MeV", e[s]));
   tx.SetTextColor(kRed + 1); tx.SetTextSize(0.045); tx.Draw("same");
   c.Print(TString::Format("%s/event_3x3_10GeV.png", outDir));
   printf("[event_map] event %lld seed=%d 3x3 fraction %.3f, E3 %.1f MeV\n",
