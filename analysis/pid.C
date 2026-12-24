@@ -126,7 +126,6 @@ void pid(const char* dir, const char* outDir = "plots")
     const double fake = tr[0]->GetEntries(TString::Format("spdSeed>%g", T)) / nTr[0];
     gEff->SetPoint(k, T, eff);
     gFake->SetPoint(k, T, fake);
-    vT.push_back(T); vEff.push_back(eff); vFake.push_back(fake);
     ++k;
     if (eff - fake > bestDiff) { bestDiff = eff - fake; bestT = T; }
     if (std::fabs(T - std::round(T)) < 1e-6) {

@@ -3,14 +3,16 @@
 Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能器的几何建模、能量/位置重建、
 能量刻度与分辨率、粒子鉴别（γ/e⁻/π⁺）以及 π⁰→γγ 双光子重建。
 
+> **最终状态（2026-12-24）**：本 `main` 已并入最终口径 `merge/geom467`（基于 boxunyu
+> `origin/fix/geometry-source` 的 840a261）；代码、结果和图表均为 `geom467` 中心原点几何。
+> 更早的 c4216ef 数值已被本目录的最终结果取代。
+
 **结果报告**：[docs/results.md](docs/results.md)
 
-**书面报告**（主工作区）：`../report/Shashlik_calo_report.pdf`（22 页，LaTeX 源同目录）
+**书面报告**：[report/Shashlik_calo_report.pdf](report/Shashlik_calo_report.pdf)（22 页，LaTeX 源同目录）
 
-**最终答辩 PPT**（主工作区）：`../presentation/Shashlik_calo_defense.pdf`（15 页 thubeamer 版；
-本目录 `report/` 保留前期 16 页版本）
-
-**答辩 PPT**：[report/Shashlik_calo_slides.pptx](report/Shashlik_calo_slides.pptx)（PDF 同目录）
+**最终答辩 PPT**：[presentation/Shashlik_calo_defense.pdf](presentation/Shashlik_calo_defense.pdf)
+（15 页，16:9，thubeamer）
 
 **几何/重建/刻度约定**：[docs/spec.md](docs/spec.md)
 
@@ -46,33 +48,19 @@ SPD 前表面在 z=−233.5 mm，ECAL 前表面在 z=−162.5 mm；源在
 立体角均匀入射；π⁰ 垂直入射。物理列表 **FTFP_BERT**；不模拟荧光。World 为
 `G4_AIR`，5 m 飞行段中约 1% 的光子会在到达 SPD 前转换（PID 的 γ 背景之一）。
 
-## 环境（huashan 本地）
+## 环境与数据
 
-```bash
-source /home/yubx/opt/g4setup/env.sh
-```
-
-| 组件 | 位置 / 版本 |
-|---|---|
-| Geant4 | `/home/yubx/opt/geant4-11.4.2`（11.4.2） |
-| 数据 | `/cvmfs/geant4.cern.ch/share/data`（只读） |
-| 编译器 | GCC 14.2.1（gcc-toolset-14） |
-| CMake | 3.31.8 |
-| ROOT | 6.40.04（系统） |
-| 源码 | `/home/yubx/public/dataAnalysis_project/geant4-shashlik-calo` |
-| 构建 | `/home/yubx/public/dataAnalysis_project/g4build` |
-| 生产数据 | `/home/yubx/public/dataAnalysis_project/g4work/data/geom467` |
+最终结果在 **hepfarm40** 上重生产，数据标签 `geom467`（`~/g4work/data/geom467`）；
+每个新 shell 先执行 `source ~/g4setup/env.sh`（Geant4 11.4.2、ROOT 6.40.04、GCC 14）。
+`huashan` 上的 `/home/yubx/...` 和 `scripts/local_*.sh` 是前期基线/本地流程，保留作历史记录；
+最终复现使用文末的 hepfarm40 流程。
 
 ## 构建、生产与分析
 
-```bash
-./scripts/local_build.sh      # 编译 Geant4 可执行 -> ../g4build/calo
-./scripts/local_prod.sh       # 重新生产 geom467（8+3+1 个样本，约 40 分钟）
-./scripts/local_analyze.sh    # 重建 + 刻度 + 位置 + PID + pi0 + 诊断
-```
-
-旧远程驱动脚本（`scripts/build.sh`、`scan.sh`、`run.sh`）保留作历史参考；本次最终结果全部由
-`local_*.sh` 在 `huashan` 本地产生。生产数据标签/commit 见 `g4work/data/geom467/info.txt`。
+最终生产为 8 个 γ 能点×2000 + 50 GeV e⁻/π⁺ 各 2000 + 10 GeV π⁰ 10000，另有独立 PID
+验证样本 3×2000。复现命令与耗时见文末“hepfarm40 流程”；`analysis/run_all.sh` 可一键重跑
+重建、刻度、位置、PID、π⁰ 与各项交叉检查。早期 `huashan` 的 `scripts/local_*.sh` 和
+`report/` 中的 16 页旧 PPT/生成脚本是历史版本，不是最终答案。
 
 ## 分析链
 
@@ -97,7 +85,8 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 ├── analysis/             # ROOT 分析宏
 ├── scripts/              # 本地构建/生产/分析脚本（+ 旧远程脚本）
 ├── docs/                 # spec.md（约定）、results.md（结果报告）
-├── report/               # 答辩 PPT、PDF、图表、生成脚本
+├── report/               # 22 页书面报告（另保留前期 16 页 PPT 归档）
+├── presentation/         # 最终 15 页 thubeamer 答辩 PDF 与源
 ├── geant4-setup/         # 环境搭建记录
 └── README.md
 ```
@@ -107,13 +96,14 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 | 宏 | 做什么 |
 |---|---|
 | `reco.C` | 逐事例：seed、3×3 能量与质心、zbar、spdSeed/spdMax、ecalLayer（→ `*_reco.root`） |
-| `calib.C` | 高斯峰 → 线性刻度 E=aμ+b → 分辨率拟合（含 5% 系统误差） |
+| `calib.C` | 高斯峰 → 线性刻度 E=aμ+b → 三项分辨率拟合 |
 | `resolution_audit.C` | 刻度 χ² 与分辨率拟合 χ² 的残差表；统计/系统误差对照 |
 | `resolution_check.C` | 诊断：高斯 σ vs 68% 中心区间（非正式值） |
 | `pid.C` | 50 GeV γ/e/π：SPD 阈值扫描、Ecut 联合优化、训练/验证混淆矩阵、PS 对照 |
 | `position.C` | 位置残差（改 68% 区间半宽） |
 | `position_plots.C` | 位置分布/残差图 |
-| `position_calib.C` | S 曲线位置刻度（10 GeV）：6.56→3.34 mm |
+| `position_s_curve.C` | 正式选做位置刻度：asinh S 曲线 + 按能点 L(E) |
+| `position_calib.C` | 早期三次多项式位置刻度对照 |
 | `position_extra.C` | 对半训练/检验、对数加权、束流覆盖（结论：对数加权 1.98 mm；照不到阵列边缘） |
 | `depth.C` / `profile_plot.C` | 纵向剖面、⟨z⟩、最强层 |
 | `ps_effect.C` | 含/不含 PS 的分辨率对照 |

@@ -1,8 +1,0 @@
-Processing analysis/position_calib.C("/nishome/zhouyang/g4work/data/c4216ef",10)...
-[position_calib] 10 GeV
-  修正前            sigma = 6.56 mm
-  oracle 修正(真值u) sigma = 1.30 mm  <- 不可实现，仅作上限
-  实际修正(重建u)    sigma = 3.34 mm
-  修正函数 dx(u) = 0.026 + -29.387 u + -0.819 u^2 + 77.396 u^3
-Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/c4216ef/position_calib_10GeV.png has been created
-  已输出 /nishome/zhouyang/g4work/data/c4216ef/position_calib_10GeV.png

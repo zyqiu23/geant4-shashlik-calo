@@ -11,14 +11,11 @@ void audit_conversion(const char* dir) {
   for (int i=0;i<8;i++) {
     TFile f(TString::Format("%s/gamma_%dGeV_reco.root", dir, E[i]));
     TTree* t = (TTree*)f.Get("reco");
-    if (!t) continue;
+    if (!t) { printf("no tree %d\n", E[i]); continue; }
 
-    const double n = t->GetEntries();
-    const double nconv = t->GetEntries("psE > 1");
-    TH1D hx("hx", "", 200, -120, 120);
-    TH1D hy("hy", "", 200, -120, 120);
-    t->Draw("ximp>>hx", "", "goff");
-    t->Draw("yimp>>hy", "", "goff");
+    TH1D hp("hp","",1000,0,1000);
+    t->Draw("psE>>hp","","goff");
+    const int nconv = (int)hp.Integral(hp.FindBin(1.0), 1000);
 
     TH1D hx("hx","",200,0,0);
     t->Draw("ximp>>hx","","goff");
