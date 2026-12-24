@@ -35,6 +35,7 @@ for E in 1 2 5 10 50 100 200 300; do
   root -l -b -q "analysis/position_plots.C(\"$DATA\",$E)" > "$PLOTS/position_plots_${E}GeV_report.txt" 2>&1
 done
 root -l -b -q "analysis/position_extra.C(\"$DATA\",\"$PLOTS\")"   > "$PLOTS/position_extra_report.txt" 2>&1
+root -l -b -q "analysis/position_residual_check.C(\"$DATA\",\"$PLOTS\")" > "$PLOTS/position_residual_check_report.txt" 2>&1
 
 echo "== 4. 粒子鉴别 =="
 root -l -b -q "analysis/pid.C(\"$DATA\",\"$PLOTS\")"              > "$PLOTS/pid_report.txt" 2>&1
@@ -48,6 +49,7 @@ echo "== 6. 纵向 / PS / 转换 =="
 root -l -b -q "analysis/depth.C(\"$DATA\")"                        > "$PLOTS/depth_report.txt" 2>&1
 root -l -b -q "analysis/profile_plot.C(\"$DATA\")"                > "$PLOTS/profile_plot_report.txt" 2>&1
 root -l -b -q "analysis/ps_effect.C(\"$DATA\")"                    > "$PLOTS/ps_effect_report.txt" 2>&1
+cp -f "$DATA/ps_effect.txt" "$PLOTS/ps_effect.txt"
 root -l -b -q "analysis/conversion_check.C(\"$DATA\")"             > "$PLOTS/conversion_report.txt" 2>&1
 root -l -b -q "analysis/audit_conversion.C(\"$DATA\")"             > "$PLOTS/audit_conversion_report.txt" 2>&1
 root -l -b -q "analysis/conversion_depth.C(\"$DATA\")"             > "$PLOTS/conversion_depth_report.txt" 2>&1
@@ -59,6 +61,13 @@ root -l -b -q "analysis/shower_shape.C(\"$DATA\",\"$PLOTS\")"      > "$PLOTS/sho
 echo "== 8. 单事例图 / S 曲线图 =="
 root -l -b -q "analysis/event_map.C(\"$DATA\",\"$PLOTS\")"   > "$PLOTS/event_map_report.txt" 2>&1
 root -l -b -q "analysis/s_curve_plot.C(\"$DATA\",\"$PLOTS\")" > "$PLOTS/s_curve_plot_report.txt" 2>&1
+
+echo "== 9. 汇总图（PID 混淆矩阵 / PS 对照 / 刻度残差） =="
+if python3 -c 'import matplotlib' >/dev/null 2>&1; then
+  python3 analysis/make_summary_figs.py --plots "$PLOTS" --outdir "$PLOTS" > "$PLOTS/summary_figs_report.txt" 2>&1
+else
+  echo "python3 matplotlib not available: skip summary figures" > "$PLOTS/summary_figs_report.txt"
+fi
 
 echo "== 完成；报告在 $PLOTS/ =="
 ls "$PLOTS"/*.txt | tail -5

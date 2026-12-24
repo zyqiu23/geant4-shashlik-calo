@@ -5,6 +5,8 @@ pi0_efficiency_err 0.00386174
 single_photon_events 2000
 single_photon_fake 3
 position_calibration 1
+fail_no_second_peak 10
+fail_second_cluster_energy 1814
 mass_fit_lo_MeV 119.84643
 mass_fit_hi_MeV 149.68579
 mass_mean_MeV 134.94743
@@ -27,3 +29,9 @@ cal_mass_sigma_MeV 5.720762
 cal_mass_sigma_err_MeV 0.056674949
 cal_mass_w68_MeV 5.9678723
 cal_mass_chi2ndf 1.9138605
+# front-face (z=-233.5 mm) raw-centroid fit
+front_mass_mean_MeV 138.43336
+front_mass_sigma_MeV 9.4109494
+# geometric-centre (z=0) raw-centroid fit
+center_mass_mean_MeV 132.28188
+center_mass_sigma_MeV 9.0088166

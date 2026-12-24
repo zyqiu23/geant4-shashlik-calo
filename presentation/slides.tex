@@ -26,11 +26,12 @@
 
 \begin{frame}{模拟覆盖 1--300 GeV 光子与 10 GeV $\pi^0$}
 \centering
-\includegraphics[width=0.94\textwidth,height=0.54\textheight,keepaspectratio]{figures/geometry.png}
-\begin{itemize}\small
-\item SPD、铅转换层、PS 与 66 层 ECAL；10$\times$10 阵列，cell 40.4\,mm。
-\item 宽能区单光子、50\,GeV $e^-/\pi^+$、10\,GeV $\pi^0$，并有独立验证样本。
-\item 逐 cell、逐层沉积与真值都保存；重建只使用能量沉积。
+\includegraphics[width=0.94\textwidth,height=0.50\textheight,keepaspectratio]{figures/geometry.png}
+\begin{itemize}\footnotesize
+\item SPD 15、铅转换层 15（2.67\,$X_0$）、PS 15、ECAL 66 层总厚 396\,mm（24.1\,$X_0$）；总长 467\,mm。
+\item 10$\times$10 阵列；不模拟光学荧光与电子学噪声，只用 Geant4 的沉积能量。
+\item 单光子 8 个能点各 2000 例；50\,GeV $e^-/\pi^+$、10\,GeV $\pi^0$ 及独立验证样本。
+\item $z=0$ 在几何中心；束流中心 $(0,0)$ 落在中央 4 个 cell 的公共角。
 \end{itemize}
 \note{几何：SPD 15 mm + 真空 13 mm + Pb 15 mm + 真空 13 mm + PS 15 mm + ECAL 66×(2 mm Pb+4 mm 闪烁体)=396 mm，总长 467 mm。探测器中心 z=0，SPD 前表面 −233.5 mm，ECAL 前表面 −162.5 mm；源在 (0,0,−5233.5) mm，距前表面 5 m。光子、电子、π+ 在 0.01 rad 半角内按立体角均匀产生，π0 垂直入射；物理列表 FTFP\_BERT，World 为 G4\_AIR。样本：8 个 γ 能点×2000，50 GeV e/π 各 2000，10 GeV π0 10000，另有独立 PID 验证 3×2000。}
 \end{frame}
@@ -41,13 +42,13 @@
 \begin{block}{重建定义}
 \small
 $e_i=e_i^{\rm PS}+e_i^{\rm ECAL}$，seed $=\max_i e_i$；\\[1mm]
-$E=\sum_i e_i$，$\displaystyle \vec r=\frac{\sum_i e_i\vec r_i}{\sum_i e_i}$。
+$E=\sum_{i\in 3\times3} e_i$，$\displaystyle \vec r=\frac{\sum_i e_i\vec r_i}{\sum_i e_i}$；\\[1mm]
+$3\times3$ = seed 周围 $R=50$\,mm 圆与格相交区。
 \end{block}
-\vspace{1mm}
 \begin{itemize}\small
 \item 10\,GeV 单光子事例：红框 3$\times$3 给出 1.70\,GeV，占可见能量的 95\%。
 \item SPD 不进入能量求和，只提供 PID 所需的 1-bit 信息。
-\item 纵向深度 $\bar z$ 由 ECAL 各层能量加权给出。
+\item 逐层 $\bar z$ 只作 MC 标定 $L(E)$，不是真实 Shashlik 单事例在线输入。
 \end{itemize}
 \column{0.49\textwidth}
 \centering
@@ -79,6 +80,22 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \note{每个能点先用 Q50±2.5w68 取核心，再做高斯拟合得到 μ、σ；w68=(Q84−Q16)/2。线性拟合 Etrue=aμ+b 的 χ²/ndf=39.75/6；逐点 pull 最大绝对值 8.36（300 GeV），50 GeV 约 −8.2，并不是数据错误，而是 μ 的统计误差极小（300 GeV 约 0.017\%）。改用二次多项式 χ²/ndf 会降到约 5.0，但正式仍按作业用线性刻度。完整的 8 个峰位与残差表在 docs/results.md 与书面报告中。}
 \end{frame}
 
+\begin{frame}{10 GeV 能谱在核心区做高斯拟合}
+\begin{columns}[T,onlytextwidth]
+\column{0.60\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/energy_10GeV.png}
+\column{0.37\textwidth}
+\begin{itemize}\small
+\item 原始 3$\times$3 能量 $E=\mathrm{PS}+\mathrm{ECAL}$，每个能点取 $Q_{50}\pm2.5w_{68}$ 核心区。
+\item 10\,GeV：$\mu=1658.99$\,MeV，$\sigma=44.26$\,MeV。
+\item 原始 $\sigma/\mu=2.67\%$，刻度后 $\sigma/E=2.66\%$。
+\item 低能长尾在核心区外，不参与 $\mu,\sigma$ 的提取。
+\end{itemize}
+\end{columns}
+\note{10 GeV 的 2000 个单光子，100 箱直方图在 Q50±2.5w68 内做高斯拟合；图上的拟合给出 μ=1659±1.1 MeV、σ=44.26±0.92 MeV、χ²/ndf=103.1/91。重构成的能量是原始沉积能量；乘以刻度斜率并除以刻度均值后才是 2.66\% 的 calibrated σ/E。}
+\end{frame}
+
 \begin{frame}{三项拟合描述分辨率，1\,GeV 约 10\%}
 \begin{columns}[T,onlytextwidth]
 \column{0.51\textwidth}
@@ -90,7 +107,7 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \item $\alpha=8.08\pm0.13\,\%\sqrt{\rm GeV}$
 \item $\beta=0.46\pm0.02\%$，$\gamma=59.4\pm3.8$\,MeV
 \item 1\,GeV $9.75\%$；300\,GeV $0.68\%$
-\item $\beta$ 管高能平台，$\gamma$ 管低能端；三项均显著非零。
+\item 无电子学噪声仍 $\gamma\ne0$：吸收转换深度/前段死物质涨落（1 GeV 早/晚 10.66\% 对 7.52\%）。
 \end{itemize}
 \column{0.47\textwidth}
 \includegraphics[width=\linewidth]{figures/resolution.png}
@@ -105,15 +122,12 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \item PS 必须计入：1\,GeV 的相对宽度从 16.0\% 降到 10.1\%。
 \item 高能端 PS 份额变小；转换深度涨落主要影响低能端。
 \end{itemize}
-\begin{block}{早/晚转换（conversion\_depth.C 节选）}
-\scriptsize\ttfamily
-std::sort(cz.begin(), cz.end());\\
-const double med = cz[cz.size()/2];\\
-for (size\_t i=0; i<cz.size(); ++i)\\
-\hspace*{2ex}if (cz[i] < med) hE.Fill(ev[i]);\\
-\hspace*{2ex}else hL.Fill(ev[i]);
+\begin{block}{转换深度（按 convZ 中位分早/晚）}
+\small
+早转换在铅层/前段非取样区的能量损失涨落更大。\\
+1\,GeV 的 $\sigma/\mu$：早转换 10.66\%，晚转换 7.52\%。
 \end{block}
-{\small 1\,GeV：早转换 10.66\%，晚转换 7.52\%。}
+{\footnotesize 口径：上一页 9.75\% 是刻度后、100 箱核心拟合的 $\sigma/E$；本图 10.07\% 是 PS 对照宏的 200 箱未刻度 $\sigma/\mu$。两者都是高斯核心 $\sigma$，不是 $w_{68}$。}
 \column{0.43\textwidth}
 \includegraphics[width=\linewidth]{figures/ps_effect.png}
 \end{columns}
@@ -122,24 +136,25 @@ for (size\_t i=0; i<cz.size(); ++i)\\
 
 \section{位置}
 
-\begin{frame}{质心在格内出现 S 形偏移}
+\begin{frame}{10\,GeV 光子的质心在格内出现 S 形偏移}
 \centering
 \includegraphics[width=0.93\textwidth,height=0.49\textheight,keepaspectratio]{figures/s_curve_10GeV.png}
-\begin{itemize}\small
-\item 横轴是入射点在 seed 格内的位置，纵轴是平均位置残差。
-\item 质心被拉向格心；峰幅约 $\pm7$\,mm。这是系统偏差，不是分辨率。
-\item 0.01\,rad 束流只照亮中央格，不涉及阵列边缘漏能。
+\begin{itemize}\footnotesize
+\item 横轴 $u=(x_{\rm true}-x_{\rm seed})/40.4$，纵轴平均残差；$x_{\rm true}$ 投影到 SPD 前表面 $z=-233.5$\,mm，10\,GeV。
+\item 原始 x/y 残差呈双峰：$w_{68}$ 6.39/6.34\,mm，RMS 5.70/5.54\,mm；S 形均值偏差峰幅约 $\pm7$\,mm。
+\item 这是格内质心偏差，不是分辨率；0.01\,rad 束流只照中央格。
 \end{itemize}
 \note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。}
 \end{frame}
 
 \begin{frame}{S 曲线与有效深度把位置分辨率降到约 1.7\,mm}
 \centering
-\includegraphics[width=0.95\textwidth,height=0.55\textheight,keepaspectratio]{figures/position_s_curve.png}
-\begin{itemize}\small
-\item asinh S 曲线修正格内偏移；按能点 $L(E)$ 把簇心放到有效深度。
-\item 10\,GeV 的 68\% 半宽由约 6.4\,mm 降到 1.7\,mm。
-\item 注意：1--50\,GeV 同批拟合与评估，100--300\,GeV 为外推。
+\includegraphics[width=0.95\textwidth,height=0.44\textheight,keepaspectratio]{figures/position_s_curve.png}
+\begin{itemize}\footnotesize
+\item $q_s=b\,{\rm asinh}[2q\sinh(1/2b)]$，$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$\,mm，$L(10)=102.5$\,mm。
+\item 10\,GeV 的 68\% 半宽由 6.4\,mm 降到 1.7\,mm；格内均值残差由 $\pm7$\,mm 降到 $\le1.3$\,mm，尚未完全消除。
+\item x 的 RMS 2.10 对 y 1.72\,mm：1 个 51\,mm 尾事例抬高 x，去掉后为 1.77/1.72\,mm。
+\item 1--50\,GeV 同批拟合/评估，100--300\,GeV 为外推。
 \end{itemize}
 \note{$q_s=b\,\mathrm{asinh}[2q\sinh(1/2b)]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 asinh + $L(E)$。}
 \end{frame}
@@ -148,37 +163,35 @@ for (size\_t i=0; i<cz.size(); ++i)\\
 
 \begin{frame}{5×5 略有改善，正式仍用 3×3}
 \centering
-\includegraphics[width=0.95\textwidth,height=0.60\textheight,keepaspectratio]{figures/window_compare.png}
-\begin{itemize}\small
+\includegraphics[width=0.95\textwidth,height=0.55\textheight,keepaspectratio]{figures/window_compare.png}
+\begin{itemize}\footnotesize
 \item 5×5 只让 $\sigma/E$ 好几个百分点，且更容易受邻簇和噪声影响；正式仍用 3×3。
-\item $M_2$ 中 $\gamma$ 与 $e^-$ 几乎相同，$\pi^+$ 更宽；它只能辅助分电磁/强子。
+\item $M_2=\sum_i E_i|\vec r_i-\bar{\vec r}|^2/\sum_i E_i$（3×3）：50\,GeV 中位 $\gamma$ 527、$e^-$ 533、$\pi^+$ 651\,mm$^2$。
+\item $M_2\in[340,740)$\,mm$^2$：EM 接受 94\%、$\pi^+$ 拒绝 78.6\%；只能辅助分 EM/强子。
 \end{itemize}
 \note{5×5 相对 3×3 的 $\sigma/E$ 改善约 3--9\%（1 GeV 10.07\%→9.58\%，10 GeV 2.65\%→2.54\%，300 GeV 0.69\%→0.64\%）；包含比从 94--95\% 提高到 98.0--98.4\%，10 GeV 的位置 RMS 从 5.70 mm 降到 5.15 mm。50 GeV 的 $M_2$ 中位数：γ 527、e 533、π+ 651 mm²；单用窗口 [340,740) 时电磁接受 94\%、π 拒绝 78.6\%。}
 \end{frame}
 
 \section{粒子鉴别}
 
-\begin{frame}{能量与 SPD 阈值分开三类粒子}
+\begin{frame}{50\,GeV 单能样本的未刻度可见能量与 SPD 阈值}
 \begin{columns}[T,onlytextwidth]
-\column{0.50\textwidth}
-\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{figures/pid_spd_scan.png}
 \column{0.46\textwidth}
-\begin{itemize}\small
-\item $E$ 判 $\pi^+$，seed cell 的 SPD 阈值判 $\gamma/e^-$；在训练集上联合扫描两者。
+\includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{figures/pid_spd_scan.png}
+\vspace{-1.5mm}
+{\scriptsize\ttfamily\raggedright
+pid.C: for (Ec=3; Ec<=9; Ec+=0.25)\\
+\hspace*{1em}for (T=0; T<=5; T+=0.25)\\
+\hspace*{2em}score=(pi+ga+el)/3;\par}
+\column{0.50\textwidth}
+\begin{itemize}\footnotesize
+\item $E_{\rm vis}=\mathrm{PS}+\mathrm{ECAL}$ 是未刻度可见能量；$E_{\rm vis}<7.75$\,GeV 判 $\pi^+$。
+\item 其余用 seed cell 的 SPD 阈值 $T=2.25$\,MeV 分 $\gamma/e^-$；它在 1\,MIP（约 2.6\,MeV）左侧。
+\item PS-only 对照：PS 3$\times$3/MIP $<20$ 时 $\pi^+$ 90.2\%，$\gamma/e^-$ 误判 32.2\%/1.6\%；PS+ECAL 的 E 切分为 99.8\%/0.4\%/0.1\%。
+\item $E_{\rm cut}$ 上界扩到 9\,GeV：最优 7.75\,GeV 不在边界；8.25\,GeV 时三类平均正确率降到 76.2\%。
 \end{itemize}
-\begin{block}{联合扫描（pid.C 节选）}
-\scriptsize\ttfamily
-for (Ec=3.0; Ec<=7.5; Ec+=0.25)\\
-\hspace*{1em}for (T=0; T<=5.0; T+=0.25) \{\\
-\hspace*{2em}pi = n(E<Ec) / nPi;\\
-\hspace*{2em}ga = n(E>=Ec \&\& spd<=T) / nG;\\
-\hspace*{2em}el = n(E>=Ec \&\& spd>T) / nE;\\
-\hspace*{2em}score = (pi + ga + el) / 3.;\\
-\}
-\end{block}
-{\small 最优仍是 $(E_{\rm cut},T)=(7.5\,{\rm GeV},2.25\,{\rm MeV})$；只在训练集上选。}
 \end{columns}
-\note{50 GeV 下 π+ 的平均可见能量约 2.1 GeV，γ/e 约 8.3 GeV，取 Ecut=7.5 GeV；取 7.0 GeV 时 π+ 效率 99.3\%、电磁误判 0.1--0.2\%，取 8.0 GeV 时 π+ 99.9\% 但 γ 误判升到 1.1\%。以 e 效率减 γ fake 最大来选 SPD 阈值，扫描给出 T=2.25 MeV；联合扫描 (Ecut,T) 也回到同一组值；它是我们在固定 Ecut 的基线之外补的联合扫描。}
+\note{50 GeV 单能训练样本，每类 2000 例。E_cut 切的是未刻度的 3×3 可见能量 E=PS+ECAL，不是刻度后的能量。单扫 E_cut（只用能量，不含 SPD）：7.5 GeV 时 π+ 99.6\%、γ/e 误判 0.2\%/0.1\%；7.75 GeV 时 π+ 99.8\%、0.4\%/0.1\%；8.25 GeV 时 γ/e 误判升到 32.4\%/34.2\%。PS-only 表（training）：PScut=5/10/15/20/25/30 MIP 时 π+ 效率 83.2/87.4/89.5/90.2/91.0/91.8\%，γ 误判 17.0/22.5/27.3/32.2/35.9/40.2\%。联合 (Ecut,T) 扫描上界放宽到 9 GeV 后，最优为 Ecut=7750 MeV、T=2.25 MeV（训练 97.18\%）；7.5 GeV 时 97.17\%，8.25 GeV 时降到 76.20\%。SPD 阈值 2.25 MeV 位于作业给出的 1 MIP≈2.6 MeV 左侧。}
 \end{frame}
 
 \begin{frame}{独立验证三类平均正确率 97.2\%}
@@ -188,12 +201,12 @@ for (Ec=3.0; Ec<=7.5; Ec+=0.25)\\
 \includegraphics[width=\linewidth]{figures/pid_confusion.png}
 \column{0.38\textwidth}
 \begin{itemize}\small
-\item 验证效率：$\gamma$ 95.6\%，$e^-$ 96.3\%，$\pi^+$ 99.65\%。
-\item 训练与验证一致，阈值没有过拟合。
-\item $\gamma$ 的假信号主要来自空气段和 SPD 内转换。
+\item 验证效率：$\gamma$ 95.5\%，$e^-$ 96.3\%，$\pi^+$ 99.8\%。
+\item 训练与验证一致（97.18\% / 97.20\%），阈值没有过拟合。
+\item $\gamma$ 的误判主要来自空气段和 SPD 内转换；$e^-$ 约 3.5\% 被误判为 $\gamma$，源于 SPD 沉积低于阈值或 seed cell 偏移。
 \end{itemize}
 \end{columns}
-\note{训练样本平均正确率 97.17\%，独立验证 97.18\%；每类 2000 例。γ 的 fake 4.15\% 可分解为空气 1.30 + SPD 2.00 + Pb 反散射 0.85 + ECAL 0.05（取整前合计有 0.05 的舍入差）。3×3 内取 SPD 最大值虽然 e 效率 99.8\%，但 γ fake 升到 8.95\%；seed cell 的验证值为 96.55\% 与 4.2\%，平衡准确率更高。}
+\note{训练样本平均正确率 97.18\%，独立验证 97.20\%；每类 2000 例。Ecut=7.75 GeV、T=2.25 MeV。验证的 γ→e 为 4.1\%、γ→π 为 0.35\%；e→γ 为 3.45\%，主要来自 SPD seed cell 的 Landau 涨落低于阈值或能量最大格偏离电子入射格。spd_fake_breakdown 在 T=2.25 MeV 下把 SPD 过阈 fake 4.15\% 分解为空气 1.30 + SPD 2.00 + Pb 反散射 0.85 + ECAL 0.05（0.05 个百分点的舍入差）；3×3 内取 SPD 最大值虽然 e 效率 99.8\%，但 γ fake 升到 8.95\%，seed cell 的验证值为 96.55\% 与 4.2\%，平衡准确率更高。}
 \end{frame}
 
 \section{$\pi^0\to\gamma\gamma$}
@@ -205,9 +218,10 @@ for (Ec=3.0; Ec<=7.5; Ec+=0.25)\\
 \includegraphics[width=\linewidth]{figures/pi0_event_display.png}
 \column{0.48\textwidth}
 \begin{itemize}\small
-\item 在 PS+ECAL 图上取两个局域极大值作 seed，各取 3×3；共享格按距离分配。
+\item 在 PS+ECAL 图上取两个局域极大值为 seed，各取 3×3；共享格归距离更近的 seed，等距按峰高比例分配。
 \item 两簇 raw 能量均要求 $\ge100$\,MeV。
-\item 候选效率约 82\%；2000 个单光子中仅 3 个被误判成双簇。
+\item 10000 个 $\pi^0$ 中 8176 个通过（81.8\%）；2000 个单光子中仅 3 个（0.15\%）被误判成双簇。
+\item 未通过 1824 例：1814 例第二簇 raw $<100$\,MeV，仅 10 例找不到第二个局域极大值。
 \end{itemize}
 \end{columns}
 \note{10000 个 10 GeV π0 中 8176 个通过筛选，候选效率 81.76±0.39\%，其中 8072 个末态确为两光子。相同算法用于 2000 个单光子只得到 3 个假候选（0.15\%）。局域极大值要求能量为正且不低于 8 邻域；平台取一个代表，共享格按距离或峰高分配，每格只计一次。}
@@ -215,26 +229,32 @@ for (Ec=3.0; Ec<=7.5; Ec+=0.25)\\
 
 \begin{frame}{$\pi^0$ 质量峰回到 135\,MeV，但候选不等于正确}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
+\column{0.46\textwidth}
 \centering
 \includegraphics[width=\linewidth]{figures/pi0_mass.png}
-\column{0.50\textwidth}
-\begin{itemize}\small
-\item 质量峰 $\mu=134.95$\,MeV，$\sigma=5.72$\,MeV，相对宽度 4.24\%（S 曲线加 $L(E)$）。
-\item 候选 8176/10000，但两光子真值匹配后只有 70.5\% 通过严格 $<10\%$ 检验。
+\par\vspace{1mm}
+{\footnotesize $m_{\gamma\gamma}=\sqrt{2E_1E_2(1-\cos\theta)}$；衰变顶点取源点 $(0,0,-5233.5)$\,mm。}
+\column{0.52\textwidth}
+{\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+位置/深度处理 & $\mu$ [MeV] & $\sigma$ [MeV] \\
+\midrule
+SPD 前表面（$z=-233.5$） & 138.43 & 9.41 \\
+几何中心（$z=0$） & 132.28 & 9.01 \\
+raw 质心 + 事件 $\bar z$ & 134.02 & 9.16 \\
+S 曲线 + $L(E)$ & \textbf{134.95} & \textbf{5.72} \\
+\bottomrule
+\end{tabular}\par\vspace{1mm}
+}
+{\footnotesize 同一批 8176 个候选；真实 $\pi^0$ 质量 134.98\,MeV。}
+\begin{itemize}\footnotesize
+\item 真值匹配：把两个重建簇能量与两个真值 $\gamma$ 能量按大小配对，要求两者相对偏差都 $<10\%$。
+\item 严格匹配 $7047/10000=70.5\%$ 的全部 $\pi^0$（候选的 86.2\%）。
 \end{itemize}
-\begin{block}{真值匹配（pi0\_truth.C 节选）}
-\scriptsize\ttfamily
-// a,b: reco; ta,tb: truth\\
-if (a < b) swap(a, b);\\
-if (ta < tb) swap(ta, tb);\\
-double ra = a/ta, rb = b/tb;\\
-bool ok = fabs(ra - 1) < 0.10\\
-\hspace*{7ex}\&\& fabs(rb - 1) < 0.10;
-\end{block}
-{\scriptsize 真值列 \texttt{ngamma/gE1/gE2/gCos} 由我们写入 ntuple。}
 \end{columns}
-\note{质量拟合区间 119.846--149.686 MeV，χ²/ndf=1.91；误差分别为 ±0.07 与 ±0.06 MeV。raw 质心加事件 zbar 的 μ=134.02 MeV、σ=9.16 MeV；S 曲线加 L(E) 后峰宽从 9.16 降到 5.72 MeV。若把簇心误放在 SPD 前表面，质量峰会到 138.4 MeV；用全局 z=0 则约 132.3 MeV。我们在 Geant4 的 TrackingAction、EventAction 中加入 ngamma/gE1/gE2/gCos 四个 truth 列，才让“候选”和“正确”可以分开：8176 个候选中 7047 个满足两个光子能量偏差都小于 10\%，占全部 10000 例的 70.5\%；<30\% 时总效率 80.3\%。}
+\note{质量拟合区间 119.846--149.686 MeV，χ²/ndf=1.91；误差分别为 ±0.07 与 ±0.06 MeV。同一批 8176 个候选下，前表面假设给出 138.43±0.12 MeV / σ=9.41 MeV，几何中心 z=0 给出 132.28±0.11 / 9.01，raw 质心加事件 zbar 给出 134.02±0.11 / 9.16，S 曲线加 L(E) 给出 134.95±0.07 / 5.72 MeV。若把簇心误放在 SPD 前表面，质量峰比真值高约 3.5 MeV。truth 匹配用两光子能量同时落在真值 ±10\% 内（按大小配对）：7047/10000=70.5\% of all，占候选 86.2\%；<30\% 为 80.3\% of all。真值列 ngamma/gE1/gE2/gCos 是我们加在 Geant4 输出中的。}
 \end{frame}
 
 \section{总结}
@@ -246,7 +266,7 @@ bool ok = fabs(ra - 1) < 0.10\\
 \item 选做：S 曲线加 $L(E)$，把 10\,GeV 位置分辨率从约 6.4\,mm 降到 1.7\,mm。
 \item 独立验证的 PID 正确率 97.2\%；$\pi^0$ 候选效率约 82\%，质量峰约 135\,MeV。
 \item 我们的增量：$\pi^0$ 真值列与匹配、5×5 与 $M_2$ 对照、$\chi^2$ 审查、转换深度、联合阈值扫描。
-\item 局限：线性刻度 $\chi^2$ 偏大；位置刻度同批拟合/评估；坐标约定需说明。
+\item 局限：线性刻度 $\chi^2$ 偏大；位置刻度同批拟合/评估。
 \end{itemize}
 \note{补充检查支持主结论：π0 truth 匹配显示 70.5\% 的全部 π0 在两个光子能量都小于 10\% 偏差的严格意义上被正确重建；5×5 的改善只有几个百分点，且受邻簇影响；M2 与转换深度作为机制检查，不能替代表达式定义的主要结果。}
 \end{frame}

@@ -10,7 +10,7 @@ Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能�
 **结果报告**：[docs/results.md](docs/results.md)
 
 **最终答辩 PPT**：[presentation/Shashlik_calo_defense.pdf](presentation/Shashlik_calo_defense.pdf)
-（15 页，16:9，thubeamer）
+（16 页，16:9，thubeamer）
 
 **几何/重建/刻度约定**：[docs/spec.md](docs/spec.md)
 
@@ -81,7 +81,7 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 ├── analysis/             # ROOT 分析宏
 ├── scripts/              # hepfarm40 同步/生产脚本
 ├── docs/                 # spec.md（约定）、results.md（结果报告）
-├── presentation/         # 最终 15 页 thubeamer 答辩 PDF 与源
+├── presentation/         # 最终 16 页 thubeamer 答辩 PDF 与源
 ├── geant4-setup/         # 环境搭建记录
 └── README.md
 ```
@@ -99,6 +99,7 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 | `position_plots.C` | 位置分布/残差图 |
 | `position_s_curve.C` | 正式选做位置刻度：asinh S 曲线 + 按能点 L(E) |
 | `position_extra.C` | 对半训练/检验、对数加权、束流覆盖（结论：对数加权 1.98 mm；照不到阵列边缘） |
+| `position_residual_check.C` | 10 GeV 修正后格内残余 profile 与 x/y RMS 尾事例检查 |
 | `depth.C` / `profile_plot.C` | 纵向剖面、⟨z⟩、最强层 |
 | `ps_effect.C` | 含/不含 PS 的分辨率对照 |
 | `window_compare.C` | 3×3 vs 5×5 的能量/位置/包含比 |
@@ -106,6 +107,7 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 | `conversion_check.C` | 用 convZ 的真转换位置分类；PS>1 MeV 代理的污染 |
 | `conversion_depth.C` | 按 convZ 分早/晚转换，比较能量分辨率（解释低能端） |
 | `audit_conversion.C` | 束斑 RMS 与 PS 代理比例 |
+| `make_summary_figs.py` | 从结果文本生成 PID 混淆矩阵、PS 对照、刻度残差图 |
 
 ## 数据结构（`calo` 树，每事例一行）
 
@@ -154,7 +156,7 @@ SPD/PS/ECAL 的闪烁体做 `AddEnergy(layer, cell, edep)` → 累加到内存�
   出错的问题（`_scan_remote.sh` 的 `tagfile`）。
 - **在 hepfarm40 上重新生产 + 重跑**（同种子/同几何，逐项对上原 huashan 数字：a=6.039081,
   b=20.07298, 线性 χ²/ndf=39.75；α=0.08078, β=0.004624, γ=59.43 MeV, χ²/ndf=3.935；
-  π⁰ 8176/10000, μ=134.947, σ=5.721；PID 验证 95.6/96.3/99.7%）。
+  π⁰ 8176/10000, μ=134.947, σ=5.721；PID 验证 95.55/96.30/99.75%）。
 
 hepfarm40 流程（合并版）：
 

@@ -24,33 +24,72 @@ SPD readout comparison at T=2.25 MeV:
 Hadron/EM separation: E = PS+ECAL (E<cut -> pi+), training:
     Ecut       pi eff      gamma mis      e mis
     3000        62.7%           0.0%       0.0%
+    3250        67.0%           0.0%       0.0%
     3500        70.2%           0.1%       0.0%
+    3750        73.8%           0.1%       0.0%
     4000        77.2%           0.1%       0.0%
+    4250        80.8%           0.1%       0.0%
     4500        84.6%           0.1%       0.0%
+    4750        87.2%           0.1%       0.0%
     5000        89.7%           0.1%       0.0%
+    5250        91.6%           0.1%       0.0%
     5500        93.7%           0.1%       0.1%
+    5750        95.2%           0.1%       0.1%
     6000        96.2%           0.1%       0.1%
+    6250        97.5%           0.1%       0.1%
     6500        98.5%           0.1%       0.1%
+    6750        98.9%           0.2%       0.1%
     7000        99.3%           0.2%       0.1%
+    7250        99.5%           0.2%       0.1%
     7500        99.6%           0.2%       0.1%
+    7750        99.8%           0.4%       0.1%
     8000        99.9%           1.1%       0.5%
+    8250       100.0%          32.4%      34.2%
+    8500       100.0%          97.0%      98.0%
+    8750       100.0%         100.0%     100.0%
+    9000       100.0%         100.0%     100.0%
+  joint scan: Ec= 3000 MeV  T*=2.25 MeV  acc=84.95%
+  joint scan: Ec= 3250 MeV  T*=2.25 MeV  acc=86.37%
+  joint scan: Ec= 3500 MeV  T*=2.25 MeV  acc=87.43%
+  joint scan: Ec= 3750 MeV  T*=2.25 MeV  acc=88.63%
+  joint scan: Ec= 4000 MeV  T*=2.25 MeV  acc=89.77%
+  joint scan: Ec= 4250 MeV  T*=2.25 MeV  acc=90.97%
+  joint scan: Ec= 4500 MeV  T*=2.25 MeV  acc=92.23%
+  joint scan: Ec= 4750 MeV  T*=2.25 MeV  acc=93.10%
+  joint scan: Ec= 5000 MeV  T*=2.25 MeV  acc=93.93%
+  joint scan: Ec= 5250 MeV  T*=2.25 MeV  acc=94.58%
+  joint scan: Ec= 5500 MeV  T*=2.25 MeV  acc=95.23%
+  joint scan: Ec= 5750 MeV  T*=2.25 MeV  acc=95.75%
+  joint scan: Ec= 6000 MeV  T*=2.25 MeV  acc=96.08%
+  joint scan: Ec= 6250 MeV  T*=2.25 MeV  acc=96.50%
+  joint scan: Ec= 6500 MeV  T*=2.25 MeV  acc=96.82%
+  joint scan: Ec= 6750 MeV  T*=2.25 MeV  acc=96.95%
+  joint scan: Ec= 7000 MeV  T*=2.25 MeV  acc=97.07%
+  joint scan: Ec= 7250 MeV  T*=2.25 MeV  acc=97.13%
+  joint scan: Ec= 7500 MeV  T*=2.25 MeV  acc=97.17%
+  joint scan: Ec= 7750 MeV  T*=2.25 MeV  acc=97.18%
+  joint scan: Ec= 8000 MeV  T*=2.25 MeV  acc=96.87%
+  joint scan: Ec= 8250 MeV  T*=2.00 MeV  acc=76.20%
+  joint scan: Ec= 8500 MeV  T*=1.75 MeV  acc=34.95%
+  joint scan: Ec= 8750 MeV  T*=0.00 MeV  acc=33.33%
+  joint scan: Ec= 9000 MeV  T*=0.00 MeV  acc=33.33%
 
-Joint (Ecut,T) optimum (training, 3-class balanced accuracy): Ecut=7500 MeV T=2.25 MeV -> 97.17% (gamma 95.7%, e 96.2%, pi 99.6%)
-  validation at joint optimum: gamma 95.6%, e 96.3%, pi 99.7% -> avg 97.18%
+Joint (Ecut,T) optimum (training, 3-class balanced accuracy): Ecut=7750 MeV T=2.25 MeV -> 97.18% (gamma 95.5%, e 96.2%, pi 99.8%)
+  validation at joint optimum: gamma 95.5%, e 96.3%, pi 99.8% -> avg 97.20%
 
-Confusion matrix [training] (E<7500 MeV -> pi; otherwise SPD seed > 2.25 MeV -> e):
+Confusion matrix [training] (E<7750 MeV -> pi; otherwise SPD seed > 2.25 MeV -> e):
       true      gamma          e         pi   efficiency
-     gamma      95.7%       4.1%       0.2%    95.7% +- 0.5%
+     gamma      95.5%       4.1%       0.3%    95.5% +- 0.5%
          e       3.7%      96.2%       0.1%    96.2% +- 0.4%
-        pi       0.1%       0.3%      99.6%    99.6% +- 0.1%
-average correct = 97.17% +- 0.21%
-
-Confusion matrix [validation] (E<7500 MeV -> pi; otherwise SPD seed > 2.25 MeV -> e):
-      true      gamma          e         pi   efficiency
-     gamma      95.6%       4.2%       0.2%    95.6% +- 0.5%
-         e       3.5%      96.3%       0.2%    96.3% +- 0.4%
-        pi       0.1%       0.3%      99.7%    99.7% +- 0.1%
+        pi       0.1%       0.1%      99.8%    99.8% +- 0.1%
 average correct = 97.18% +- 0.21%
+
+Confusion matrix [validation] (E<7750 MeV -> pi; otherwise SPD seed > 2.25 MeV -> e):
+      true      gamma          e         pi   efficiency
+     gamma      95.5%       4.1%       0.3%    95.5% +- 0.5%
+         e       3.5%      96.3%       0.2%    96.3% +- 0.4%
+        pi       0.1%       0.2%      99.8%    99.8% +- 0.1%
+average correct = 97.20% +- 0.21%
 
 PS-only hadron/EM test (PS 3x3/MIP < cut -> pi+), training:
    PScut       pi eff      gamma mis      e mis

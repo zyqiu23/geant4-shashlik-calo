@@ -95,8 +95,9 @@ void addCell(Cluster& c, int ix, int iy, double e)
   c.y += e * y;
 }
 
-bool findTwoClusters(const double e[kN][kN], Cluster& c1, Cluster& c2)
+bool findTwoClusters(const double e[kN][kN], Cluster& c1, Cluster& c2, int* failReason = nullptr)
 {
+  if (failReason) *failReason = 0;
   std::vector<Peak> peaks;
   for (int iy = 0; iy < kN; ++iy) {
     for (int ix = 0; ix < kN; ++ix) {
@@ -118,7 +119,7 @@ bool findTwoClusters(const double e[kN][kN], Cluster& c1, Cluster& c2)
       if (isPeak) peaks.push_back({ix, iy, v});
     }
   }
-  if (peaks.size() < 2) return false;
+  if (peaks.size() < 2) { if (failReason) *failReason = 1; return false; }
 
   std::sort(peaks.begin(), peaks.end(), [](const Peak& a, const Peak& b) {
     if (a.e != b.e) return a.e > b.e;
@@ -163,7 +164,7 @@ bool findTwoClusters(const double e[kN][kN], Cluster& c1, Cluster& c2)
 
   c1.ok = c1.raw >= kMinClusterMeV;
   c2.ok = c2.raw >= kMinClusterMeV;
-  if (!c1.ok || !c2.ok) return false;
+  if (!c1.ok || !c2.ok) { if (failReason) *failReason = 2; return false; }
 
   c1.x /= c1.raw;
   c1.y /= c1.raw;
@@ -366,9 +367,12 @@ void pi0(const char* dir, const char* outDir = "plots",
 
   TH1D hMassRaw("hMassRaw", ";#it{m}_{#gamma#gamma} [MeV];events", 120, 80.0, 200.0);
   TH1D hMassCal("hMassCal", ";#it{m}_{#gamma#gamma} [MeV];events", 120, 80.0, 200.0);
+  TH1D hMassFront("hMassFront", ";#it{m}_{#gamma#gamma} [MeV];events", 120, 80.0, 200.0);
+  TH1D hMassCenter("hMassCenter", ";#it{m}_{#gamma#gamma} [MeV];events", 120, 80.0, 200.0);
   const Long64_t nTot = t->GetEntries();
   Long64_t nPass = 0;
   Long64_t nZBad = 0;
+  Long64_t nFailPeak = 0, nFailClusterE = 0;
   bool exFound = false;
   double exMap[kN][kN] = {{0}};
   Cluster exC1, exC2;
@@ -388,7 +392,12 @@ void pi0(const char* dir, const char* outDir = "plots",
     }
 
     Cluster c1, c2;
-    if (!findTwoClusters(e, c1, c2)) continue;
+    int failReason = 0;
+    if (!findTwoClusters(e, c1, c2, &failReason)) {
+      if (failReason == 1) ++nFailPeak;
+      else if (failReason == 2) ++nFailClusterE;
+      continue;
+    }
 
     double sw = 0.0, swz = 0.0;
     for (int l = 0; l < kNLayer; ++l) {
@@ -417,6 +426,23 @@ void pi0(const char* dir, const char* outDir = "plots",
         hMassRaw.Fill(massRaw * 1000.0);
       }
     }
+
+    // Depth-assumption cross-check: same raw centroid, but place it on
+    // the SPD front face (z=-233.5 mm) or the geometric centre (z=0).
+    auto massAtZ = [&](double zplane) {
+      const double qx1 = c1.x - vx, qy1 = c1.y - vy, qz1 = zplane - kSourceZ;
+      const double qx2 = c2.x - vx, qy2 = c2.y - vy, qz2 = zplane - kSourceZ;
+      const double r1 = std::sqrt(qx1*qx1 + qy1*qy1 + qz1*qz1);
+      const double r2 = std::sqrt(qx2*qx2 + qy2*qy2 + qz2*qz2);
+      if (r1 <= 0.0 || r2 <= 0.0) return -1.0;
+      double ct = (qx1*qx2 + qy1*qy2 + qz1*qz2) / (r1 * r2);
+      ct = std::min(1.0, std::max(-1.0, ct));
+      return std::sqrt(std::max(0.0, 2.0 * E1 * E2 * (1.0 - ct)));
+    };
+    const double massFront = massAtZ(-233.5);
+    const double massCenter = massAtZ(0.0);
+    if (massFront > 0.0) hMassFront.Fill(massFront * 1000.0);
+    if (massCenter > 0.0) hMassCenter.Fill(massCenter * 1000.0);
 
     // (2) Optional S-curve + energy-dependent effective-depth calibration.
     double massCal = -1.0;
@@ -490,8 +516,11 @@ void pi0(const char* dir, const char* outDir = "plots",
     }
   }
 
+  printf("[pi0] efficiency loss: no second local maximum = %lld, second cluster < 100 MeV = %lld\n", nFailPeak, nFailClusterE);
   MassFit fitRaw = fitMass(hMassRaw);
   MassFit fitCal = havePos ? fitMass(hMassCal) : MassFit();
+  MassFit fitFront = fitMass(hMassFront);
+  MassFit fitCenter = fitMass(hMassCenter);
 
   if (fitRaw.ok) {
     printf("[pi0] raw mass fit [%.1f, %.1f] MeV: mu=%.2f +- %.2f MeV, sigma=%.2f +- %.2f MeV, "
@@ -507,6 +536,14 @@ void pi0(const char* dir, const char* outDir = "plots",
            fitCal.sigma, fitCal.sigmaErr, fitCal.chi2ndf,
            fitCal.med, fitCal.w68);
   }
+  if (fitFront.ok) {
+    printf("[pi0] front-face raw centroid fit: mu=%.2f +- %.2f MeV, sigma=%.2f +- %.2f MeV\n",
+           fitFront.mu, fitFront.muErr, fitFront.sigma, fitFront.sigmaErr);
+  }
+  if (fitCenter.ok) {
+    printf("[pi0] centre-z raw centroid fit: mu=%.2f +- %.2f MeV, sigma=%.2f +- %.2f MeV\n",
+           fitCenter.mu, fitCenter.muErr, fitCenter.sigma, fitCenter.sigmaErr);
+  }
 
   const bool mainCal = havePos && fitCal.ok;
   drawMass(mainCal ? hMassCal : hMassRaw, mainCal ? fitCal : fitRaw,
@@ -519,7 +556,8 @@ void pi0(const char* dir, const char* outDir = "plots",
 
   if (exFound) {
     TCanvas cEv("cPi0Event", "example pi0 event", 850, 750);
-    cEv.SetRightMargin(0.16);
+    cEv.SetLeftMargin(0.10); cEv.SetRightMargin(0.20);
+    cEv.SetBottomMargin(0.12); cEv.SetTopMargin(0.12);
     gStyle->SetOptStat(0);
     TH2D hMap("hMap",
               TString::Format("Example 10 GeV #pi^{0} event (m_{#gamma#gamma} = %.1f MeV);x [mm];y [mm]",
@@ -553,10 +591,10 @@ void pi0(const char* dir, const char* outDir = "plots",
     txt.SetNDC();
     txt.SetTextSize(0.032);
     txt.SetTextColor(kBlack);
-    txt.DrawLatex(0.16, 0.88,
+    txt.DrawLatex(0.14, 0.84,
                   TString::Format("#gamma_{1}: E = %.2f GeV, #gamma_{2}: E = %.2f GeV",
                                   exE1, exE2));
-    txt.DrawLatex(0.16, 0.83,
+    txt.DrawLatex(0.14, 0.79,
                   TString::Format("m_{#gamma#gamma} = %.1f MeV", exMass * 1000.0));
     cEv.Print(TString::Format("%s/pi0_event_display.png", outDir));
   }
@@ -570,6 +608,8 @@ void pi0(const char* dir, const char* outDir = "plots",
     fprintf(fp, "single_photon_events %d\n", singleN);
     fprintf(fp, "single_photon_fake %d\n", singleFake);
     fprintf(fp, "position_calibration %d\n", mainCal ? 1 : 0);
+    fprintf(fp, "fail_no_second_peak %lld\n", nFailPeak);
+    fprintf(fp, "fail_second_cluster_energy %lld\n", nFailClusterE);
     const MassFit& fm = mainCal ? fitCal : fitRaw;
     fprintf(fp, "mass_fit_lo_MeV %.8g\n", fm.lo);
     fprintf(fp, "mass_fit_hi_MeV %.8g\n", fm.hi);
@@ -596,6 +636,16 @@ void pi0(const char* dir, const char* outDir = "plots",
       fprintf(fp, "cal_mass_sigma_err_MeV %.8g\n", fitCal.sigmaErr);
       fprintf(fp, "cal_mass_w68_MeV %.8g\n", fitCal.w68);
       fprintf(fp, "cal_mass_chi2ndf %.8g\n", fitCal.chi2ndf);
+    }
+    if (fitFront.ok) {
+      fprintf(fp, "# front-face (z=-233.5 mm) raw-centroid fit\n");
+      fprintf(fp, "front_mass_mean_MeV %.8g\n", fitFront.mu);
+      fprintf(fp, "front_mass_sigma_MeV %.8g\n", fitFront.sigma);
+    }
+    if (fitCenter.ok) {
+      fprintf(fp, "# geometric-centre (z=0) raw-centroid fit\n");
+      fprintf(fp, "center_mass_mean_MeV %.8g\n", fitCenter.mu);
+      fprintf(fp, "center_mass_sigma_MeV %.8g\n", fitCenter.sigma);
     }
     fclose(fp);
   }

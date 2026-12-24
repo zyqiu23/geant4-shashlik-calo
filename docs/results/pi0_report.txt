@@ -4,8 +4,11 @@ Processing analysis/pi0.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhou
 [pi0] first candidate: E_raw=(1407.9, 258.1) MeV, E=(8.523, 1.579) GeV, pos=(-16.38,-21.52), zbar=-70.66, mass raw=132.07 MeV, mass calibrated=135.90 MeV
 [pi0] events=10000 pass=8176 efficiency=81.76% +- 0.39% (z-invalid=0)
 [pi0] single-photon cross-check: 3 / 2000 (0.150%) fake two-cluster events
+[pi0] efficiency loss: no second local maximum = 10, second cluster < 100 MeV = 1814
 [pi0] raw mass fit [110.0, 156.7] MeV: mu=134.02 +- 0.11 MeV, sigma=9.16 +- 0.09 MeV, chi2/ndf=4.59, median=133.31, w68=9.34 MeV
 [pi0] calibrated mass fit [119.8, 149.7] MeV: mu=134.95 +- 0.07 MeV, sigma=5.72 +- 0.06 MeV, chi2/ndf=1.91, median=134.77, w68=5.97 MeV
+[pi0] front-face raw centroid fit: mu=138.43 +- 0.12 MeV, sigma=9.41 +- 0.09 MeV
+[pi0] centre-z raw centroid fit: mu=132.28 +- 0.11 MeV, sigma=9.01 +- 0.09 MeV
 Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/pi0_mass.png has been created
 Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/pi0_mass_raw.png has been created
 Info in <TCanvas::Print>: png file /nishome/zhouyang/g4work/data/geom467/plots/pi0_event_display.png has been created

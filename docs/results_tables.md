@@ -70,25 +70,25 @@ Resolution fit: alpha = 8.078 ± 0.128 % sqrt(GeV), beta = 0.462 ± 0.019 %, gam
 ## PID confusion matrices
 
 
-**Training**
+**Training**（Ecut=7.75 GeV, T=2.25 MeV）
 
 | true \ reco | gamma | e | pi | efficiency |
 |---|---:|---:|---:|---:|
-| gamma | 95.7% | 4.1% | 0.2% | 95.7% |
-| e | 3.7% | 96.2% | 0.1% | 96.2% |
-| pi | 0.1% | 0.4% | 99.6% | 99.6% |
-
-Average correct: 97.17%.
-
-**Validation**
-
-| true \ reco | gamma | e | pi | efficiency |
-|---|---:|---:|---:|---:|
-| gamma | 95.6% | 4.2% | 0.2% | 95.6% |
-| e | 3.5% | 96.3% | 0.2% | 96.3% |
-| pi | 0.1% | 0.3% | 99.7% | 99.7% |
+| gamma | 95.55% | 4.10% | 0.35% | 95.55% |
+| e | 3.70% | 96.20% | 0.10% | 96.20% |
+| pi | 0.05% | 0.15% | 99.80% | 99.80% |
 
 Average correct: 97.18%.
+
+**Validation**（Ecut=7.75 GeV, T=2.25 MeV）
+
+| true \ reco | gamma | e | pi | efficiency |
+|---|---:|---:|---:|---:|
+| gamma | 95.55% | 4.10% | 0.35% | 95.55% |
+| e | 3.45% | 96.30% | 0.25% | 96.30% |
+| pi | 0.05% | 0.20% | 99.75% | 99.75% |
+
+Average correct: 97.20%.
 
 ## pi0 summary
 

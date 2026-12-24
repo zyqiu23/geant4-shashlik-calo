@@ -6,36 +6,62 @@ spdSeed_train_e_eff 0.96300000
 spdSeed_train_gamma_fake 0.04150000
 spdSeed_valid_e_eff 0.96550000
 spdSeed_valid_gamma_fake 0.04200000
+# joint_scan: Ecut[MeV] Tbest[MeV] three-class accuracy
+joint_scan   3000  2.25 0.84950000
+joint_scan   3250  2.25 0.86366667
+joint_scan   3500  2.25 0.87433333
+joint_scan   3750  2.25 0.88633333
+joint_scan   4000  2.25 0.89766667
+joint_scan   4250  2.25 0.90966667
+joint_scan   4500  2.25 0.92233333
+joint_scan   4750  2.25 0.93100000
+joint_scan   5000  2.25 0.93933333
+joint_scan   5250  2.25 0.94583333
+joint_scan   5500  2.25 0.95233333
+joint_scan   5750  2.25 0.95750000
+joint_scan   6000  2.25 0.96083333
+joint_scan   6250  2.25 0.96500000
+joint_scan   6500  2.25 0.96816667
+joint_scan   6750  2.25 0.96950000
+joint_scan   7000  2.25 0.97066667
+joint_scan   7250  2.25 0.97133333
+joint_scan   7500  2.25 0.97166667
+joint_scan   7750  2.25 0.97183333
+joint_scan   8000  2.25 0.96866667
+joint_scan   8250  2.00 0.76200000
+joint_scan   8500  1.75 0.34950000
+joint_scan   8750  0.00 0.33333333
+joint_scan   9000  0.00 0.33333333
 # our added joint (Ecut,T) scan
-joint_Ecut_MeV 7500
+joint_Ecut_MeV 7750
 joint_T_MeV 2.25
-joint_train_accuracy 0.97166667
+joint_train_accuracy 0.97183333
 # PID: 50 GeV gamma / e / pi; E = PS+ECAL; SPD readout = seed cell
 spd_threshold_MeV 2.25
-energy_cut_MeV 7500
-training_gamma_eff 0.95650000
-training_gamma_to_gamma 0.95650000
+energy_cut_MeV 7750
+training_gamma_eff 0.95550000
+training_gamma_to_gamma 0.95550000
 training_gamma_to_e 0.04100000
-training_gamma_to_pi 0.00250000
-training_e_eff 0.96250000
+training_gamma_to_pi 0.00350000
+training_e_eff 0.96200000
 training_e_to_gamma 0.03700000
-training_e_to_e 0.96250000
-training_e_to_pi 0.00050000
-training_pi_eff 0.99600000
+training_e_to_e 0.96200000
+training_e_to_pi 0.00100000
+training_pi_eff 0.99800000
 training_pi_to_gamma 0.00050000
-training_pi_to_e 0.00350000
-training_pi_to_pi 0.99600000
-training_overall_accuracy 0.97166667
-validation_gamma_eff 0.95600000
-validation_gamma_to_gamma 0.95600000
-validation_gamma_to_e 0.04150000
-validation_gamma_to_pi 0.00250000
+training_pi_to_e 0.00150000
+training_pi_to_pi 0.99800000
+training_overall_accuracy 0.97183333
+validation_gamma_eff 0.95550000
+validation_gamma_to_gamma 0.95550000
+validation_gamma_to_e 0.04100000
+validation_gamma_to_pi 0.00350000
 validation_e_eff 0.96300000
 validation_e_to_gamma 0.03450000
 validation_e_to_e 0.96300000
 validation_e_to_pi 0.00250000
-validation_pi_eff 0.99650000
+validation_pi_eff 0.99750000
 validation_pi_to_gamma 0.00050000
-validation_pi_to_e 0.00300000
-validation_pi_to_pi 0.99650000
-validation_overall_accuracy 0.97183333
+validation_pi_to_e 0.00200000
+validation_pi_to_pi 0.99750000
+validation_overall_accuracy 0.97200000

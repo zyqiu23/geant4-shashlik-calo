@@ -1,0 +1,19 @@
+Processing analysis/position_residual_check.C("/nishome/zhouyang/g4work/data/geom467","/nishome/zhouyang/g4work/data/geom467/plots")...
+N 2000  L(10GeV) 102.4659 mm  fs 0.966470
+corrected RMS x 2.104 mm  y 1.718 mm
+bin 0 n 204 qmean -0.447 rawmean +5.61 correctedmean +1.25
+bin 1 n 223 qmean -0.352 rawmean +7.33 correctedmean +1.33
+bin 2 n 170 qmean -0.248 rawmean +6.01 correctedmean +0.76
+bin 3 n 192 qmean -0.153 rawmean +4.05 correctedmean +0.40
+bin 4 n 186 qmean -0.051 rawmean +1.41 correctedmean +0.07
+bin 5 n 213 qmean +0.049 rawmean -1.37 correctedmean -0.15
+bin 6 n 184 qmean +0.150 rawmean -3.85 correctedmean -0.12
+bin 7 n 174 qmean +0.249 rawmean -6.09 correctedmean -0.79
+bin 8 n 231 qmean +0.347 rawmean -7.24 correctedmean -1.21
+bin 9 n 186 qmean +0.451 rawmean -5.54 correctedmean -1.21
+abs residual <= 3 mm: x 1.419 (92.15%)  y 1.422 (93.10%)
+abs residual <= 4 mm: x 1.605 (97.80%)  y 1.571 (97.75%)
+abs residual <= 5 mm: x 1.684 (99.35%)  y 1.659 (99.35%)
+abs residual <= 8 mm: x 1.738 (99.90%)  y 1.718 (100.00%)
+largest |x residual| 51.2 mm (event 1992, seed 56); after removing it RMS x 1.765 mm, y 1.717 mm
+largest |y residual| 7.9 mm; after removing it RMS y 1.709 mm

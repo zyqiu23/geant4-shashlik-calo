@@ -166,7 +166,7 @@ shashlik-calo/
 ├── analysis/              # ROOT 分析宏
 ├── scripts/               # hepfarm40 同步/生产脚本
 ├── docs/                  # spec.md / results.md
-└── presentation/          # 15 页答辩 PDF
+└── presentation/          # 16 页答辩 PDF
 ```
 
 - 生产输出放在源码树外（hepfarm40：`~/g4work/data/geom467`）；`analysis/` 中的宏只读数据目录并写入 `plots/`

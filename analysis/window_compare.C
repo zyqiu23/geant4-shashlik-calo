@@ -164,18 +164,31 @@ void window_compare(const char* dir = ".", const char* outDir = ".")
   }
   fclose(fp);
 
-  TCanvas c("c", "window comparison", 1100, 450);
+  TCanvas c("c", "window comparison", 1100, 470);
   c.Divide(2, 1);
-  c.cd(1); gPad->SetLogx();
-  gRes3->SetTitle("relative energy width (before calibration scale: sigma/mu);E [GeV];sigma/mu");
-  gRes3->SetMarkerStyle(20); gRes3->Draw("APL");
-  gRes5->SetMarkerStyle(24); gRes5->SetMarkerColor(kRed); gRes5->Draw("PL same");
-  gRes5->SetLineColor(kRed);
-  c.cd(2); gPad->SetLogx();
-  gFrac3->SetTitle("window / total visible energy;E [GeV];fraction");
-  gFrac3->SetMarkerStyle(20); gFrac3->Draw("APL");
-  gFrac5->SetMarkerStyle(24); gFrac5->SetMarkerColor(kRed); gFrac5->Draw("PL same");
-  gFrac5->SetLineColor(kRed);
+  c.cd(1);
+  gPad->SetLogx();
+  gPad->SetLeftMargin(0.13); gPad->SetRightMargin(0.05);
+  gPad->SetTopMargin(0.16); gPad->SetBottomMargin(0.17);
+  gRes3->SetTitle("relative energy width (sigma/mu, raw);E [GeV];sigma/mu");
+  gRes3->SetMarkerStyle(20); gRes3->SetLineColor(kBlack);
+  gRes3->SetMarkerColor(kBlack); gRes3->SetMaximum(0.11);
+  gRes3->Draw("APL");
+  gRes5->SetMarkerStyle(24); gRes5->SetMarkerColor(kRed); gRes5->SetLineColor(kRed);
+  gRes5->Draw("PL same");
+  auto* legWin = new TLegend(0.60, 0.64, 0.88, 0.86);
+  legWin->SetBorderSize(0);
+  legWin->AddEntry(gRes3, "3#times3", "lp");
+  legWin->AddEntry(gRes5, "5#times5", "lp");
+  legWin->Draw();
+  c.cd(2);
+  gPad->SetLogx();
+  gPad->SetLeftMargin(0.14); gPad->SetRightMargin(0.05);
+  gPad->SetTopMargin(0.16); gPad->SetBottomMargin(0.17);
+  gFrac3->SetTitle("3#times3 window / total visible energy;E [GeV];fraction");
+  gFrac3->SetMarkerStyle(20); gFrac3->SetLineColor(kBlack);
+  gFrac3->SetMinimum(0.938); gFrac3->SetMaximum(0.954);
+  gFrac3->Draw("APL");
   c.Print(TString::Format("%s/window_compare.png", outDir));
   printf("[win] written %s/window_compare.txt\n", outDir);
 }

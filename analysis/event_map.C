@@ -57,6 +57,8 @@ void event_map(const char* dir = ".", const char* outDir = ".")
 
   gStyle->SetOptStat(0);
   TCanvas c("c", "3x3 event display", 620, 620);
+  c.SetLeftMargin(0.11); c.SetRightMargin(0.18);
+  c.SetBottomMargin(0.12); c.SetTopMargin(0.12);
   c.SetLogz();
   h.SetMinimum(std::max(0.1, 1e-4 * h.GetMaximum()));
   h.GetZaxis()->SetTitle("E [MeV]");

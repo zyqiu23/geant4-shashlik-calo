@@ -31,7 +31,7 @@
 
 namespace {
 constexpr double kMIP = 2.53;       // MeV, measured SPD MIP
-constexpr double kEcut = 7500.0;    // MeV, pi+/EM boundary (plateau 7.4-7.8 GeV)
+constexpr double kEcut = 7750.0;    // MeV, joint-scan optimum (Ec scan up to 9 GeV)
 constexpr int    kNCutScan = 9;
 }
 
@@ -136,6 +136,8 @@ void pid(const char* dir, const char* outDir = "plots")
          bestT, 100 * bestDiff);
 
   auto* cScan = new TCanvas("cScan", "SPD threshold scan", 850, 650);
+  cScan->SetLeftMargin(0.12); cScan->SetRightMargin(0.05);
+  cScan->SetTopMargin(0.15); cScan->SetBottomMargin(0.15);
   gEff->SetTitle("SPD threshold optimisation (training);T [MeV];fraction");
   gEff->SetLineColor(kRed); gEff->SetLineWidth(2); gEff->SetMarkerStyle(20); gEff->SetMarkerColor(kRed);
   gFake->SetLineColor(kBlue); gFake->SetLineWidth(2); gFake->SetMarkerStyle(24); gFake->SetMarkerColor(kBlue);
@@ -197,7 +199,7 @@ void pid(const char* dir, const char* outDir = "plots")
   // ── 3. Hadron/EM separation: total PS+ECAL visible energy ──────────────
   printf("\nHadron/EM separation: E = PS+ECAL (E<cut -> pi+), training:\n%8s %12s %14s %10s\n",
          "Ecut", "pi eff", "gamma mis", "e mis");
-  for (double cut = 3000; cut <= 8000; cut += 500) {
+  for (double cut = 3000; cut <= 9000; cut += 250) {
     const double pi = tr[2]->GetEntries(TString::Format("E<%g", cut)) / nTr[2];
     const double ga = tr[0]->GetEntries(TString::Format("E<%g", cut)) / nTr[0];
     const double el = tr[1]->GetEntries(TString::Format("E<%g", cut)) / nTr[1];
@@ -206,17 +208,22 @@ void pid(const char* dir, const char* outDir = "plots")
 
   // ── 3b. Joint (Ecut, T) scan: maximise three-class balanced accuracy on
   //        the training sample only (our addition; the nominal criterion above
-  //        fixes Ecut=7.5 GeV and optimises T by Youden).
+  //        fixes Ecut=7.75 GeV and optimises T by Youden).
   {
     double jE = 0, jT = 0, jScore = -1, jG = 0, jEl = 0, jPi = 0;
-    for (double Ec = 3000; Ec <= 7500; Ec += 250) {
+    if (fout) fprintf(fout, "# joint_scan: Ecut[MeV] Tbest[MeV] three-class accuracy\n");
+    for (double Ec = 3000; Ec <= 9000; Ec += 250) {
+      double ecBest = -1.0, ecT = 0.0;
       for (double T = 0.0; T <= 5.0; T += 0.25) {
         const double pi = tr[2]->GetEntries(TString::Format("E<%g", Ec)) / nTr[2];
         const double ga = tr[0]->GetEntries(TString::Format("E>=%g && spdSeed<=%g", Ec, T)) / nTr[0];
         const double el = tr[1]->GetEntries(TString::Format("E>=%g && spdSeed>%g", Ec, T)) / nTr[1];
         const double sc = (pi + ga + el) / 3.0;
+        if (sc > ecBest) { ecBest = sc; ecT = T; }
         if (sc > jScore) { jScore = sc; jE = Ec; jT = T; jG = ga; jEl = el; jPi = pi; }
       }
+      printf("  joint scan: Ec=%5.0f MeV  T*=%.2f MeV  acc=%.2f%%\n", Ec, ecT, 100 * ecBest);
+      if (fout) fprintf(fout, "joint_scan %6.0f %5.2f %.8f\n", Ec, ecT, ecBest);
     }
     printf("\nJoint (Ecut,T) optimum (training, 3-class balanced accuracy): "
            "Ecut=%.0f MeV T=%.2f MeV -> %.2f%% (gamma %.1f%%, e %.1f%%, pi %.1f%%)\n",
