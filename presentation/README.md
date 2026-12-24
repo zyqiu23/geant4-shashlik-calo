@@ -1,20 +1,21 @@
-# 答辩 slides（thubeamer 模板）
+# 答辩 slides（thubeamer 模板，12 分钟精简版）
 
 - 模板：`final-paper/thubeamer`（thubeamer v1.1.0，Jingxuan Yang），样式文件在 `thubeamer/`。
-- 源文件：`slides.tex`（26 页；包含 22 页正文 + 4 页附录）。
-- 最终 PDF：`Shashlik_calo_defense.pdf`（16:9，xslides.pdf 同内容）。
-- 图：`figures/`（来自 `shashlik-merged/report/figures/` 与 `shashlik-merged/docs/results/plots/`）。
+- 源文件：`slides.tex`（16 页，16:9）。
+- 最终 PDF：`Shashlik_calo_defense.pdf`（`slides.pdf` 同内容）。
+- 图：`figures/`（来自 `shashlik-merged/report/figures/` 与 `shashlik-merged/docs/results/plots/`；
+  其中 `s_curve_10GeV.png` 由 `shashlik-merged/analysis/s_curve_plot.C` 生成）。
 
 ## 编译
 
 ```bash
-./build.sh        # xelatex 两遍（第二遍为目录），输出 slides.pdf / Shashlik_calo_defense.pdf
+./build.sh        # xelatex 两遍，输出 slides.pdf / Shashlik_calo_defense.pdf
 ```
 
-## 内容
+## 页面顺序
 
-正文：概览 → 几何/样本/重建 → 能量刻度与三项分辨率 → PS/转换深度 → 3×3 vs 5×5 →
-M2 二阶矩 → 纵向簇射与 z=0 → 位置 S 曲线+S 曲线+L(E) → PID（扫描/ROC/混淆矩阵）→
-π⁰ 重建/质量/truth 匹配 → 要求对照与结论。
+一页结果 → 探测器与模拟 → 3×3 簇重建 → 能量刻度 → 能量分辨率 → 分辨率与 PS 的作用 →
+位置重建中的 S 曲线 → S 曲线与有效深度用于位置刻度 → 窗口对照与二阶矩 →
+粒子鉴别方法 → 粒子鉴别性能 → π⁰ 双簇重建 → π⁰ 质量与真值校验 → 总结 → 谢谢
 
-附录：χ²/ndf 逐点明细；哪里用了真值；高频问答；系统检查。
+（标题均不带冒号；26 页的详细版在 git 历史 1ad8196 里，可随时取回。）
