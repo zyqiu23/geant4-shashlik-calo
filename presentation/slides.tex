@@ -126,40 +126,25 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \end{frame}
 
 \begin{frame}{S 曲线与有效深度把位置分辨率降到约 1.7\,mm}
-\begin{columns}[T,onlytextwidth]
-\column{0.46\textwidth}
-\footnotesize
-\[
-  q_s=b\,\mathrm{asinh}\!\left[2q\sinh\frac{1}{2b}\right],\quad
-  q=\frac{X-x_{\rm seed}}{40.4\ {\rm mm}}
-\]
+\centering
+\includegraphics[width=0.95\textwidth,height=0.55\textheight,keepaspectratio]{figures/position_s_curve.png}
 \begin{itemize}\small
-\item 用 1--50\,GeV 单光子拟合 $b_x,b_y$ 与逐光子的 $L(E)$。
-\item 10\,GeV 的 68\% 半宽由约 6.4\,mm 降到 1.7\,mm；50\,GeV 到 1.25\,mm。
+\item asinh S 曲线修正格内偏移；逐光子 $L(E)$ 把簇心放到有效深度。
+\item 10\,GeV 的 68\% 半宽由约 6.4\,mm 降到 1.7\,mm。
 \item 注意：1--50\,GeV 同批拟合与评估，100--300\,GeV 为外推。
 \end{itemize}
-\column{0.51\textwidth}
-\includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{figures/position_s_curve.png}
-\end{columns}
-\note{$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 asinh + $L(E)$。}
+\note{$q_s=b\,\mathrm{asinh}[2q\sinh(1/2b)]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 asinh + $L(E)$。}
 \end{frame}
 
 \section{窗口与形状}
 
 \begin{frame}{5×5 略有改善，正式仍用 3×3}
-\begin{columns}[T,onlytextwidth]
-\column{0.62\textwidth}
-\includegraphics[width=\linewidth]{figures/window_compare.png}
-{\scriptsize 左：相对能量宽度；右：窗口内能量占可见能量的比例。}
-\column{0.35\textwidth}
-\footnotesize
-\textbf{5×5 的收益有限}\\[1mm]
-$\sigma/E$ 只改善几个百分点；5×5 也更容易受邻簇和噪声影响，正式结果仍按作业取 3×3。
-
-\vspace{2.5mm}
-\textbf{$M_2$ 只看横向形状}\\[1mm]
-$\gamma$ 与 $e^-$ 的分布几乎相同，$\pi^+$ 明显更宽；它只能辅助分电磁/强子，不能代替 $E$ 加 SPD 的 PID。
-\end{columns}
+\centering
+\includegraphics[width=0.95\textwidth,height=0.60\textheight,keepaspectratio]{figures/window_compare.png}
+\begin{itemize}\small
+\item 5×5 只让 $\sigma/E$ 好几个百分点，且更容易受邻簇和噪声影响；正式仍用 3×3。
+\item $M_2$ 中 $\gamma$ 与 $e^-$ 几乎相同，$\pi^+$ 更宽；它只能辅助分电磁/强子。
+\end{itemize}
 \note{5×5 相对 3×3 的 $\sigma/E$ 改善约 3--9\%（1 GeV 10.07\%→9.58\%，10 GeV 2.65\%→2.54\%，300 GeV 0.69\%→0.64\%）；包含比从 94--95\% 提高到 98.0--98.4\%，10 GeV 的位置 RMS 从 5.70 mm 降到 5.15 mm。50 GeV 的 $M_2$ 中位数：γ 527、e 533、π+ 651 mm²；单用窗口 [340,740) 时电磁接受 94\%、π 拒绝 78.6\%。}
 \end{frame}
 
