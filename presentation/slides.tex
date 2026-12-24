@@ -38,16 +38,21 @@
 \begin{frame}{3×3 窗口收住约 95\% 的可见能量}
 \begin{columns}[T,onlytextwidth]
 \column{0.50\textwidth}
-\begin{block}{重建定义}
-\small
-$e_i=e_i^{\rm PS}+e_i^{\rm ECAL}$，seed $=\max_i e_i$；\\[1mm]
-$E=\sum_i e_i$，$\displaystyle \vec r=\frac{\sum_i e_i\vec r_i}{\sum_i e_i}$。
+{\small seed 取最大 $e_i$；只累加它周围的 3$\times$3。}\par
+\begin{block}{3×3 核心循环（reco.C 节选）}
+\scriptsize\ttfamily
+for (int dy=-1; dy<=1; ++dy)\\
+\hspace*{2ex}for (int dx=-1; dx<=1; ++dx) \{\\
+\hspace*{4ex}int ix=ix0+dx, iy=iy0+dy, c=iy*10+ix;\\
+\hspace*{4ex}double w=(*ps)[c]+(*ecal)[c];\\
+\hspace*{4ex}rE+=w;\\
+\hspace*{4ex}rX+=w*(ix-4.5)*40.4;\\
+\hspace*{4ex}rY+=w*(iy-4.5)*40.4;\\
+\hspace*{2ex}\}\\
+if (rE>0) \{ rX/=rE; rY/=rE; \}
 \end{block}
-\vspace{1mm}
 \begin{itemize}\small
 \item 10\,GeV 单光子事例：红框 3$\times$3 给出 1.70\,GeV，占可见能量的 95\%。
-\item SPD 不进入能量求和，只提供 PID 所需的 1-bit 信息。
-\item 纵向深度 $\bar z$ 由 ECAL 各层能量加权给出。
 \end{itemize}
 \column{0.49\textwidth}
 \centering
@@ -55,7 +60,7 @@ $E=\sum_i e_i$，$\displaystyle \vec r=\frac{\sum_i e_i\vec r_i}{\sum_i e_i}$。
 \end{columns}
 \vspace{-1mm}
 \begin{center}{\footnotesize 对数色标；星号为 seed，$\times$ 为质心。}\end{center}
-\note{3×3 等价于作业里“以 seed 为圆心、半径 50 mm 的圆所相交的格子”。本例 seed 的 1×1 能量 1.234 GeV，3×3 能量 1.701 GeV，全阵列可见能量约 1.79 GeV，因此 3×3 占 95\%。PS 与 ECAL 同 cell 相加；SPD 不计入能量。}
+\note{3×3 等价于作业里“以 seed 为圆心、半径 50 mm 的圆所相交的格子”。本例 seed 的 1×1 能量 1.234 GeV，3×3 能量 1.701 GeV，全阵列可见能量约 1.79 GeV，因此 3×3 占 95\%。PS 与 ECAL 同 cell 相加；SPD 不计入能量。实现里略去了 ix/iy 的越界检查；纵向深度 zbar 由 ECAL 各层能量加权给出。}
 \end{frame}
 
 \section{能量刻度与分辨率}
