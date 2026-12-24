@@ -7,7 +7,6 @@
   `pid.C` 联合 `(Ecut,T)` 扫描、`pi0_truth.C` 真值匹配。第 13 页注明真值列
   `ngamma/gE1/gE2/gCos` 是我们加在 Geant4 输出中的增量。
 - 最终 PDF：`Shashlik_calo_defense.pdf`（`slides.pdf` 同内容）。
-- 配套书面报告（本地，不入 GitHub）：`../report/Shashlik_calo_report.pdf`（22 页）。
 - 图：`figures/`（来自 `docs/results/plots/` 与 `docs/results/` 的最终结果；`s_curve_10GeV.png` 由 `analysis/s_curve_plot.C` 生成）。
 
 ## 编译

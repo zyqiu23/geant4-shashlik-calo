@@ -2,7 +2,7 @@
 
 > 2026-12-24（合并版）· 数据分析大作业。代码见本仓库 `analysis/`、`calo/`；
 > 数据标签 `geom467`（合并分支 `merge/geom467`，在 hepfarm40 上重生产）；
-> 最终 15 页 thubeamer 答辩在 `presentation/`；22 页书面报告在本地 `report/`（不入 GitHub）。
+> 最终 15 页 thubeamer 答辩在 `presentation/`。
 > 所有数值由本仓库分析宏在本次生产样本上产生；数值表在文末/各节给出。
 
 ## 1. 概览
@@ -16,7 +16,7 @@
 | 位置 | 能量加权质心；选做 S 曲线 + L(E) 刻度（见 §5） |
 | PID | E=PS+ECAL 判 π⁺；SPD seed cell 1-bit 阈值 T 判 γ/e⁻；独立验证见 §6 |
 | π⁰ | 局域极大值 + 3×3 窗口 + 共享格分配；质量、效率、单光子误重建率、事件图（见 §7） |
-| 答辩与书面报告 | `presentation/Shashlik_calo_defense.pdf`（15 页）；书面报告为本地 `report/`（22 页，不入 GitHub） |
+| 答辩 | `presentation/Shashlik_calo_defense.pdf`（15 页） |
 
 必做项全部完成；选做位置刻度完成。数值与参考文献（R70/P48/P22/PW 等）在统计和
 拟合区间范围内一致（对比见各节）。
@@ -354,7 +354,7 @@ bash analysis/run_all.sh
 
 关键代码：模拟在 `calo/`；重建 `analysis/reco.C`；能量 `calib.C`、`resolution_audit.C`；位置 `position_s_curve.C`、`position_extra.C`、`s_curve_plot.C`；PID `pid.C`、`spd_fake_breakdown.C`；π⁰ `pi0.C`、`pi0_truth.C`；系统检查 `window_compare.C`、`shower_shape.C`、`conversion_depth.C`、`conversion_check.C`、`ps_effect.C`。全部由 `run_all.sh` 覆盖。
 
-最终交付：书面报告 `report/Shashlik_calo_report.pdf`（本地，不入 GitHub），答辩 `presentation/Shashlik_calo_defense.pdf`（15 页）。
+最终交付：答辩 `presentation/Shashlik_calo_defense.pdf`（15 页）。
 
 ---
 
