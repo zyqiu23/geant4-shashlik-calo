@@ -38,21 +38,16 @@
 \begin{frame}{3×3 窗口收住约 95\% 的可见能量}
 \begin{columns}[T,onlytextwidth]
 \column{0.50\textwidth}
-{\small seed 取最大 $e_i$；只累加它周围的 3$\times$3。}\par
-\begin{block}{3×3 核心循环（reco.C 节选）}
-\scriptsize\ttfamily
-for (int dy=-1; dy<=1; ++dy)\\
-\hspace*{2ex}for (int dx=-1; dx<=1; ++dx) \{\\
-\hspace*{4ex}int ix=ix0+dx, iy=iy0+dy, c=iy*10+ix;\\
-\hspace*{4ex}double w=(*ps)[c]+(*ecal)[c];\\
-\hspace*{4ex}rE+=w;\\
-\hspace*{4ex}rX+=w*(ix-4.5)*40.4;\\
-\hspace*{4ex}rY+=w*(iy-4.5)*40.4;\\
-\hspace*{2ex}\}\\
-if (rE>0) \{ rX/=rE; rY/=rE; \}
+\begin{block}{重建定义}
+\small
+$e_i=e_i^{\rm PS}+e_i^{\rm ECAL}$，seed $=\max_i e_i$；\\[1mm]
+$E=\sum_i e_i$，$\displaystyle \vec r=\frac{\sum_i e_i\vec r_i}{\sum_i e_i}$。
 \end{block}
+\vspace{1mm}
 \begin{itemize}\small
 \item 10\,GeV 单光子事例：红框 3$\times$3 给出 1.70\,GeV，占可见能量的 95\%。
+\item SPD 不进入能量求和，只提供 PID 所需的 1-bit 信息。
+\item 纵向深度 $\bar z$ 由 ECAL 各层能量加权给出。
 \end{itemize}
 \column{0.49\textwidth}
 \centering
@@ -60,7 +55,7 @@ if (rE>0) \{ rX/=rE; rY/=rE; \}
 \end{columns}
 \vspace{-1mm}
 \begin{center}{\footnotesize 对数色标；星号为 seed，$\times$ 为质心。}\end{center}
-\note{3×3 等价于作业里“以 seed 为圆心、半径 50 mm 的圆所相交的格子”。本例 seed 的 1×1 能量 1.234 GeV，3×3 能量 1.701 GeV，全阵列可见能量约 1.79 GeV，因此 3×3 占 95\%。PS 与 ECAL 同 cell 相加；SPD 不计入能量。实现里略去了 ix/iy 的越界检查；纵向深度 zbar 由 ECAL 各层能量加权给出。}
+\note{3×3 等价于作业里“以 seed 为圆心、半径 50 mm 的圆所相交的格子”。本例 seed 的 1×1 能量 1.234 GeV，3×3 能量 1.701 GeV，全阵列可见能量约 1.79 GeV，因此 3×3 占 95\%。PS 与 ECAL 同 cell 相加；SPD 不计入能量。}
 \end{frame}
 
 \section{能量刻度与分辨率}
@@ -201,19 +196,28 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \note{10000 个 10 GeV π0 中 8176 个通过筛选，候选效率 81.76±0.39\%，其中 8072 个末态确为两光子。相同算法用于 2000 个单光子只得到 3 个假候选（0.15\%）。局域极大值要求能量为正且不低于 8 邻域；平台取一个代表，共享格按距离或峰高分配，每格只计一次。}
 \end{frame}
 
-\begin{frame}{$\pi^0$ 质量峰回到 135\,MeV，候选效率约 82\%}
+\begin{frame}{$\pi^0$ 质量峰回到 135\,MeV，但候选不等于正确}
 \begin{columns}[T,onlytextwidth]
 \column{0.48\textwidth}
 \centering
 \includegraphics[width=\linewidth]{figures/pi0_mass.png}
 \column{0.50\textwidth}
 \begin{itemize}\small
-\item 质量峰 $\mu=134.95$\,MeV，$\sigma=5.72$\,MeV；相对宽度 4.24\%。
-\item 用 S 曲线加 $L(E)$ 后，峰宽由 9.2\,MeV 降到 5.7\,MeV。
-\item 真值匹配（两光子能量偏差 $<10\%$）：全部 $\pi^0$ 的 70.5\%。
+\item 质量峰 $\mu=134.95$\,MeV，$\sigma=5.72$\,MeV，相对宽度 4.24\%（S 曲线加 $L(E)$）。
+\item 候选 8176/10000，但两光子真值匹配后只有 70.5\% 通过严格 $<10\%$ 检验。
 \end{itemize}
+\begin{block}{真值匹配（pi0\_truth.C 节选）}
+\scriptsize\ttfamily
+// a,b: reco; ta,tb: truth\\
+if (a < b) swap(a, b);\\
+if (ta < tb) swap(ta, tb);\\
+double ra = a/ta, rb = b/tb;\\
+bool ok = fabs(ra - 1) < 0.10\\
+\hspace*{7ex}\&\& fabs(rb - 1) < 0.10;
+\end{block}
+{\scriptsize 真值列 \texttt{ngamma/gE1/gE2/gCos} 由我们写入 ntuple。}
 \end{columns}
-\note{质量拟合区间 119.846--149.686 MeV，χ²/ndf=1.91；误差分别为 ±0.07 与 ±0.06 MeV。raw 质心加事件 zbar 的 μ=134.02 MeV、σ=9.16 MeV。若把簇心误放在 SPD 前表面，质量峰会到 138.4 MeV；用全局 z=0 则约 132.3 MeV。真值匹配在 8176 个候选中有 7047 个满足 <10\%，占全部 10000 例的 70.5\%；<30\% 时总效率 80.3\%。}
+\note{质量拟合区间 119.846--149.686 MeV，χ²/ndf=1.91；误差分别为 ±0.07 与 ±0.06 MeV。raw 质心加事件 zbar 的 μ=134.02 MeV、σ=9.16 MeV；S 曲线加 L(E) 后峰宽从 9.16 降到 5.72 MeV。若把簇心误放在 SPD 前表面，质量峰会到 138.4 MeV；用全局 z=0 则约 132.3 MeV。我们在 Geant4 的 TrackingAction、EventAction 中加入 ngamma/gE1/gE2/gCos 四个 truth 列，才让“候选”和“正确”可以分开：8176 个候选中 7047 个满足两个光子能量偏差都小于 10\%，占全部 10000 例的 70.5\%；<30\% 时总效率 80.3\%。}
 \end{frame}
 
 \section{总结}
@@ -224,7 +228,7 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \item 必做：3×3 重建、能量刻度与三项分辨率、位置、PID、$\pi^0$ 全部完成。
 \item 选做：S 曲线加 $L(E)$，把 10\,GeV 位置分辨率从约 6.4\,mm 降到 1.7\,mm。
 \item 独立验证的 PID 正确率 97.2\%；$\pi^0$ 候选效率约 82\%，质量峰约 135\,MeV。
-\item 补充检查：$\pi^0$ 真值匹配、5×5 与 $M_2$ 对照、$\chi^2$ 审查、转换深度。
+\item 我们的增量：$\pi^0$ 真值列与匹配、5×5 与 $M_2$ 对照、$\chi^2$ 审查、转换深度、联合阈值扫描。
 \item 局限：线性刻度 $\chi^2$ 偏大；位置刻度同批拟合/评估；坐标约定需说明。
 \end{itemize}
 \note{补充检查支持主结论：π0 truth 匹配显示 70.5\% 的全部 π0 在两个光子能量都小于 10\% 偏差的严格意义上被正确重建；5×5 的改善只有几个百分点，且受邻簇影响；M2 与转换深度作为机制检查，不能替代表达式定义的主要结果。}
