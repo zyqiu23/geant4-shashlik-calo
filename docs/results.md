@@ -2,8 +2,7 @@
 
 > 2026-12-24（合并版）· 数据分析大作业。代码见本仓库 `analysis/`、`calo/`；
 > 数据标签 `geom467`（合并分支 `merge/geom467`，在 hepfarm40 上重生产）；
-> 本目录 `report/` 保留前期 16 页 PPT；最终 15 页 thubeamer 答辩与 22 页书面报告在主工作区
-> `shashlik-calo/presentation/` 和 `shashlik-calo/report/`。
+> 最终 15 页 thubeamer 答辩在 `presentation/`，22 页书面报告在 `report/`。
 > 所有数值由本仓库分析宏在本次生产样本上产生；数值表在文末/各节给出。
 
 ## 1. 概览
@@ -17,7 +16,7 @@
 | 位置 | 能量加权质心；选做 S 曲线 + L(E) 刻度（见 §5） |
 | PID | E=PS+ECAL 判 π⁺；SPD seed cell 1-bit 阈值 T 判 γ/e⁻；独立验证见 §6 |
 | π⁰ | 局域极大值 + 3×3 窗口 + 共享格分配；质量、效率、单光子误重建率、事件图（见 §7） |
-| 答辩与书面报告 | 主工作区 `presentation/`（15 页）；`report/Shashlik_calo_report.pdf`（22 页） |
+| 答辩与书面报告 | `presentation/Shashlik_calo_defense.pdf`（15 页）；`report/Shashlik_calo_report.pdf`（22 页） |
 
 必做项全部完成；选做位置刻度完成。数值与参考文献（R70/P48/P22/PW 等）在统计和
 拟合区间范围内一致（对比见各节）。
@@ -141,7 +140,7 @@ Resolution fit: alpha = 8.078 ± 0.128 % sqrt(GeV), beta = 0.462 ± 0.019 %, gam
 5.5–6.4 mm/轴（表见 `plots/position_results.txt`）。RMS 便于与参考组报告
 （5.5–6.0 mm）直接比较，68% 半宽对双峰残差更稳健；两者并列给出。
 原始残差呈双峰，因为质心被拉向 seed cell 中心；这是位置刻度要修正的 S 曲线效应。
-图 `report/figures/position_10GeV.png` 展示真实入射点、重建质心、二维分布与残差。
+图 `presentation/figures/position_10GeV.png` 展示真实入射点、重建质心、二维分布与残差。
 
 **选做位置刻度**（`position_s_curve.C`，方法参考 P48）：
 
@@ -311,7 +310,7 @@ seed 读法的 γ fake 主要来自到达 SPD 前的空气转换和 SPD 内转�
   +0.5%），与参考报告 P22 的 10.192 GeV 一致；这也是能量刻度/双光子重建的独立 sanity check。
 - **分辨率拟合**：α=8.08±0.13%√GeV、β=0.462±0.019%、γ=59.4±3.8 MeV，χ²/ndf=3.93；
   β、γ 均明显非零、约束良好（β≈24σ、γ≈16σ）。`resolution_check.C` 的 σ68 与拟合 σ
-  一致性检查见 `report/tables/resolution_check.txt`。
+  一致性检查见 `docs/results/resolution_check_report.txt`。
 - **训练/验证隔离**：PID 阈值在训练样本选、valid 独立评估；π⁰ 位置刻度只用单光子，
   不用 π⁰ 样本。位置刻度本身在单光子样本上拟合/评估，未做独立宽角验证（§5 注意）。
 - **能量/位置分辨率定义**：能量用核心高斯 σ/μ；位置同时给出 68% 中心半宽和 RMS
@@ -342,46 +341,20 @@ seed 读法的 γ fake 主要来自到达 SPD 前的空气转换和 SPD 内转�
 
 ## 10. 复现与文件
 
+最终数据标签为 `geom467`，在 hepfarm40 上重生产。最短复现：
+
 ```bash
-source /home/yubx/opt/g4setup/env.sh
-./scripts/local_build.sh
-./scripts/local_prod.sh       # 生成 geom467（约 40 分钟，14 进程）
-./scripts/local_analyze.sh    # 全部重建与分析
-bash report/finalize.sh       # 图/表/PPT（make_summary_figs + make_tables + fill_docs + build_slides）
+ssh hepfarm40
+source ~/g4setup/env.sh
+cd ~/g4work/calo
+bash analysis/run_all.sh
 ```
 
-PDF 版由最终 PPTX 经 DSH 的 `document_convert`（PowerPoint → PDF）导出到
-`report/Shashlik_calo_slides.pdf`。
+`run_all.sh` 依次完成逐事例重建、能量刻度与 χ² 审查、位置、PID、π⁰、纵向/PS/转换和窗口/形状检查，并生成单事例图与 S 曲线图；全套分析约 37 s（已在最终代码上重跑，退出码 0）。结果及图写到 `~/g4work/data/geom467/plots/`；本仓库 `docs/results/` 是该结果的快照。生产命令见 §11.8。
 
-关键文件：
+关键代码：模拟在 `calo/`；重建 `analysis/reco.C`；能量 `calib.C`、`resolution_audit.C`；位置 `position_s_curve.C`、`position_extra.C`、`s_curve_plot.C`；PID `pid.C`、`spd_fake_breakdown.C`；π⁰ `pi0.C`、`pi0_truth.C`；系统检查 `window_compare.C`、`shower_shape.C`、`conversion_depth.C`、`conversion_check.C`、`ps_effect.C`。全部由 `run_all.sh` 覆盖。
 
-- 模拟：`calo/include/CaloConstants.hh`、`calo/src/DetectorConstruction.cc`、
-  `calo/src/PrimaryGeneratorAction.cc`、`calo/src/EventAction.cc`、`calo/src/SteppingAction.cc`
-- 分析：`analysis/reco.C`、`calib.C`、`position.C`、`position_plots.C`、
-  `position_s_curve.C`、`pid.C`、`pi0.C`、`depth.C`、`ps_effect.C`、
-  `spd_fake_breakdown.C`、`conversion_check.C`
-- 结果：`g4work/data/geom467/plots/`（图与参数）、`report/figures/`（报告用图）
-- 答辩：`report/Shashlik_calo_slides.pptx` / `.pdf`
-
-### 本轮修复/新增的工程问题（摘要）
-
-- 几何补上两段 13 mm 真空层并居中，源位置按 `−5 m − 467/2 mm`；World 包住 5 m 飞行段。
-- `reco.C` 前表面入射点按 kCaloFrontZ 计算；ECAL 逐层深度采用闪烁体中心 +4 mm；
-  增加 seed/max SPD、ecalLayer、zbar 等分支。
-- `calib.C` 修复 `QN0` 下 `GetFunction` 返回空导致区间迭代失效的问题；改为稳健核心
-  区间 + 直接 `E_true=aμ+b` 拟合 + 三参数 α/β/γ 拟合；输出能量峰表和残差。
-- 新增 `position_s_curve.C`（S 曲线 + L(E) 位置刻度与分辨率评估）；修复
-  `position_calib.C` 在本环境 TProfile Fit 无法创建 minimizer 的问题。
-- `position_plots.C` 修正 2D 真值图轴变量 `yimp:ximp`，补画 hResY 与重建 2D 图。
-- 重写 `pid.C`：单 cell seed 读法、阈值扫描图、训练/验证混淆矩阵、spdMax 对照、
-  PS-only 对照、结果文件；修复缺文件崩溃/统计框遮挡。
-- 新增 `pi0.C`：双光子局域极大值/共享格算法、刻度与 S 曲线/L(E)、效率、单光子
-  误重建率、质量拟合与事件显示；质量分辨率与效率在 π⁰ 样本上验证。
-- 修复 `profile_plot.C` 图名、`audit_conversion.C` 函数名/头文件/真值变量、
-  `conversion_check.C` 输入文件名、`ps_effect.C`/`resolution_check.C` 核心区间，
-  以及 `scripts/run.sh` 默认主机不一致。
-- 新增本地构建/生产/分析脚本（`scripts/local_*.sh`），更新 `docs/spec.md` 与 README。
-
+最终交付：书面报告 `report/Shashlik_calo_report.pdf`（LaTeX 源同目录），答辩 `presentation/Shashlik_calo_defense.pdf`（15 页）。
 
 ---
 

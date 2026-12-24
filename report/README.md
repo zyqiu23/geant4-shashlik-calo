@@ -1,12 +1,11 @@
 # 书面报告
 
 - 源文件：`Shashlik_calo_report.tex`（ctexart，A4，中文）
-- 本目录另保留前期 16 页版 PPT（`Shashlik_calo_slides.*`、`build_slides.py`、`tables/` 等）；最终答辩用 `../presentation/Shashlik_calo_defense.pdf`。
+- 最终答辩用 `../presentation/Shashlik_calo_defense.pdf`。
 - 最终 PDF：`Shashlik_calo_report.pdf`（22 页，其中封面/摘要/目录为罗马页码，正文 19 页）
-- 图：`figures/`，来自 `shashlik-merged/docs/results/plots/` 与
-  `shashlik-merged/report/figures/`。其中 `geometry.png` 的底部箭头标注由
-  `L(10 GeV)` 改为 `event-mean zbar(10 GeV)`，避免把它（事件平均 101.3 mm）
-  与拟合参数化 `L(E)`（10 GeV 为 102.5 mm）混淆；原图仍在 merged 副本内。
+- 图：`figures/`，来自 `docs/results/plots/` 与 `presentation/figures/`；其中 `geometry.png`
+  的底部箭头标注由 `L(10 GeV)` 改为 `event-mean zbar(10 GeV)`，避免把它（事件平均 101.3 mm）
+  与拟合参数化 `L(E)`（10 GeV 为 102.5 mm）混淆。
 - 数据版本：`geom467`（合并分支 `merge/geom467`，中心 z=0 几何）。
 
 ## 编译

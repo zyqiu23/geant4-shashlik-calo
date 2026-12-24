@@ -5,36 +5,19 @@
 
 ---
 
-## 0. 环境（先做这一步，否则什么都跑不了）
+## 0. 环境
 
-本次最终生产与分析在 `huashan` 节点本地完成（`/home/yubx` 为来自 `lushan` 的只读
-NFS，可写工作区为 `/home/yubx/public`）。
-
-```bash
-source /home/yubx/opt/g4setup/env.sh     # 每个新 shell 都要执行一次
-```
-
-| 组件 | 位置 / 版本 |
-|---|---|
-| Geant4 | `/home/yubx/opt/geant4-11.4.2`（11.4.2） |
-| 数据 | `/cvmfs/geant4.cern.ch/share/data`（**只读挂载，不要复制**） |
-| 编译器 | `gcc 14.2.1`（`gcc-toolset-14`，由 env.sh 激活） |
-| CMake | 3.31.8 |
-| ROOT | 系统自带 `/usr/bin/root`，**6.40.04** |
-| 源码 | `/home/yubx/public/dataAnalysis_project/geant4-shashlik-calo` |
-| 构建目录 | `/home/yubx/public/dataAnalysis_project/g4build`（可执行 `calo`） |
-| 生产数据 | `/home/yubx/public/dataAnalysis_project/g4work/data/geom467` |
-
-构建与分析（本地）：
+最终结果在 hepfarm40 上重生产，数据标签 `geom467`（`~/g4work/data/geom467`）。
+每个新 shell 先执行：
 
 ```bash
-./scripts/local_build.sh      # cmake + make 到 ../g4build
-./scripts/local_prod.sh       # 重新生成 geom467 生产样本（约 40 分钟）
-./scripts/local_analyze.sh    # 全部重建与分析
+ssh hepfarm40
+source ~/g4setup/env.sh
 ```
 
-仓库里原有的 `scripts/build.sh`、`scripts/scan.sh`、`scripts/run.sh` 是早期在
-`hepfarm40` 上的远程驱动脚本，保留作历史参考；本次结果由 `local_*.sh` 产生。
+组件：Geant4 11.4.2（`~/g4setup`）、ROOT 6.40.04、GCC 14。生产/分析命令见 `README.md`
+的 hepfarm40 流程，分析链由 `analysis/run_all.sh` 一键重跑。此前 huashan 上的
+`local_*.sh` 已清理，可在 git 历史中查看。
 
 ---
 
@@ -178,18 +161,20 @@ m = sqrt( 2 E₁E₂ (1 − cosθ) )
 ## 7. 目录与协作约定
 
 ```
-/home/yubx/public/dataAnalysis_project/
-├── geant4-shashlik-calo/  # git 仓库：calo/ 源码、analysis/ 宏、scripts/、docs/
-├── g4build/               # 本地 Geant4 构建
-└── g4work/data/geom467/   # 生产数据、重建文件、plots/ 输出
+shashlik-calo/
+├── calo/                  # Geant4 工程
+├── analysis/              # ROOT 分析宏
+├── scripts/               # hepfarm40 同步/生产脚本
+├── docs/                  # spec.md / results.md
+├── report/                # 22 页书面报告
+└── presentation/          # 15 页答辩 PDF
 ```
 
-- 生产输出放在源码树外；`analysis/` 中的宏只读数据目录并写入 `plots/`
-- ntuple 要精简（只存聚合后的 cell 能量 + 真值），别存 step
-- 每个新 shell 先 `source /home/yubx/opt/g4setup/env.sh`
-- 改完代码必须能 `./scripts/local_build.sh` 通过；跑新逻辑先用 10–100 事例验证再上 2000
-- 不要下载 Geant4 数据集（CVMFS 已有，下载既慢又占盘）
-- 当前本地不需要远程登录；旧远程脚本仅作历史参考
+- 生产输出放在源码树外（hepfarm40：`~/g4work/data/geom467`）；`analysis/` 中的宏只读数据目录并写入 `plots/`
+- ntuple 只存聚合后的 cell 能量 + 真值，不存 step
+- 每个新 shell 先 `source ~/g4setup/env.sh`
+- 改完代码用 `./scripts/build.sh` 同步/编译；跑新逻辑先用 10–100 事例验证再上 2000
+- 更多流程见 `README.md`
 
 ---
 

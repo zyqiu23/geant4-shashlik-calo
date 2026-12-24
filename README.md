@@ -29,7 +29,7 @@ Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能�
 | PID | E=PS+ECAL 判 π⁺；SPD seed-cell 1-bit 阈值 T=2.25 MeV；独立验证平均正确率 97.2% |
 | π⁰ | 10 GeV π⁰：质量 μ≈134.9 MeV、σ≈5.7 MeV；候选重建效率 81.8%；单光子误重建 0.15% |
 
-（精确数值、拟合误差与表格见 [docs/results.md](docs/results.md) 和 `report/tables/`。）
+（精确数值、拟合误差与表格见 [docs/results.md](docs/results.md)。）
 
 ## 几何
 
@@ -52,15 +52,13 @@ SPD 前表面在 z=−233.5 mm，ECAL 前表面在 z=−162.5 mm；源在
 
 最终结果在 **hepfarm40** 上重生产，数据标签 `geom467`（`~/g4work/data/geom467`）；
 每个新 shell 先执行 `source ~/g4setup/env.sh`（Geant4 11.4.2、ROOT 6.40.04、GCC 14）。
-`huashan` 上的 `/home/yubx/...` 和 `scripts/local_*.sh` 是前期基线/本地流程，保留作历史记录；
-最终复现使用文末的 hepfarm40 流程。
+此前 huashan 上的旧本地流程已从最终仓库清理（可在 git 历史中查看）；最终复现见文末 hepfarm40 流程。
 
 ## 构建、生产与分析
 
 最终生产为 8 个 γ 能点×2000 + 50 GeV e⁻/π⁺ 各 2000 + 10 GeV π⁰ 10000，另有独立 PID
 验证样本 3×2000。复现命令与耗时见文末“hepfarm40 流程”；`analysis/run_all.sh` 可一键重跑
-重建、刻度、位置、PID、π⁰ 与各项交叉检查。早期 `huashan` 的 `scripts/local_*.sh` 和
-`report/` 中的 16 页旧 PPT/生成脚本是历史版本，不是最终答案。
+重建、刻度、位置、PID、π⁰ 与各项交叉检查。旧的 16 页 PPT/生成脚本和旧本地脚本已清理，最终交付为 `report/` 与 `presentation/`。
 
 ## 分析链
 
@@ -76,16 +74,16 @@ calo (Geant4) → calo/calo.root（100 SPD/PS/ECAL cell + 66 层 ECAL + 真值�
 辅助宏：`depth.C`/`profile_plot.C`（纵向剖面）、`ps_effect.C`（PS 作用）、
 `position.C`/`position_plots.C`（原始位置分辨率/分布）、`conversion_check.C`（转换与
 PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolution_check.C`、
-`audit_conversion.C`、`position_calib.C`（早期三次多项式位置刻度对照）。
+`audit_conversion.C`。
 
 ## 目录
 
 ```
 ├── calo/                 # Geant4 工程：几何、粒子源、能量记录、ROOT 输出
 ├── analysis/             # ROOT 分析宏
-├── scripts/              # 本地构建/生产/分析脚本（+ 旧远程脚本）
+├── scripts/              # hepfarm40 同步/生产脚本
 ├── docs/                 # spec.md（约定）、results.md（结果报告）
-├── report/               # 22 页书面报告（另保留前期 16 页 PPT 归档）
+├── report/               # 22 页书面报告与源稿
 ├── presentation/         # 最终 15 页 thubeamer 答辩 PDF 与源
 ├── geant4-setup/         # 环境搭建记录
 └── README.md
@@ -103,7 +101,6 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 | `position.C` | 位置残差（改 68% 区间半宽） |
 | `position_plots.C` | 位置分布/残差图 |
 | `position_s_curve.C` | 正式选做位置刻度：asinh S 曲线 + 按能点 L(E) |
-| `position_calib.C` | 早期三次多项式位置刻度对照 |
 | `position_extra.C` | 对半训练/检验、对数加权、束流覆盖（结论：对数加权 1.98 mm；照不到阵列边缘） |
 | `depth.C` / `profile_plot.C` | 纵向剖面、⟨z⟩、最强层 |
 | `ps_effect.C` | 含/不含 PS 的分辨率对照 |
@@ -112,7 +109,6 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 | `conversion_check.C` | 用 convZ 的真转换位置分类；PS>1 MeV 代理的污染 |
 | `conversion_depth.C` | 按 convZ 分早/晚转换，比较能量分辨率（解释低能端） |
 | `audit_conversion.C` | 束斑 RMS 与 PS 代理比例 |
-| `mip_check.C` | SPD MIP（需 μ⁻ 样本，暂无新几何样本） |
 
 ## 数据结构（`calo` 树，每事例一行）
 
