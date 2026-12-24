@@ -22,3 +22,8 @@ __pycache__/
 
 # 其他组答辩材料（只本地参考，不提交）
 reference/
+
+# 大作业本地材料（保留在工作区；不进 GitHub）
+defense-prep/
+pi0-local/
+shashlik-merged/

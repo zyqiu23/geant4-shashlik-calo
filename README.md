@@ -1,5 +1,13 @@
 # Shashlik 取样型量能器 — 能量/位置重建与粒子鉴别
 
+> **2026-12-24 整理**：所有大作业文件已收进本目录。
+> `presentation/` — thubeamer 版答辩 PDF；`shashlik-merged/` — 合并 boxunyu `fix/geometry-source` 后的
+> 独立副本（新几何 geom467、含 π⁰ truth 列、全部重跑结果；**推荐作为最终汇报口径**）；
+> `defense-prep/` — 材料对比、合并方案与质量评估；`pi0-local/` — π⁰ 本地脚本。
+> 这些本地材料（除 `presentation/`）已加入 `.gitignore`，未推 GitHub。
+> 本 main 分支仍是旧 c4216ef 几何的结果；合并后的数字见 `shashlik-merged/docs/results.md`。
+
+
 Geant4 模拟 + ROOT 分析。课程「数据分析」期末大作业。
 
 ## 目标
