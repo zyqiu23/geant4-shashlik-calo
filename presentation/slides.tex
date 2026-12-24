@@ -102,10 +102,18 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \begin{columns}[T,onlytextwidth]
 \column{0.54\textwidth}
 \begin{itemize}\small
-\item 只算 ECAL 会漏掉簇射前沿；加入 PS 后，1\,GeV 的相对宽度从 16.0\% 降到 10.1\%。
-\item 高能端 PS 的能量份额变小，改善有限。
-\item 光子在转换层中相互作用深度的涨落，同样贡献低能端的展宽。
+\item PS 必须计入：1\,GeV 的相对宽度从 16.0\% 降到 10.1\%。
+\item 高能端 PS 份额变小；转换深度涨落主要影响低能端。
 \end{itemize}
+\begin{block}{早/晚转换（conversion\_depth.C 节选）}
+\scriptsize\ttfamily
+std::sort(cz.begin(), cz.end());\\
+const double med = cz[cz.size()/2];\\
+for (size\_t i=0; i<cz.size(); ++i)\\
+\hspace*{2ex}if (cz[i] < med) hE.Fill(ev[i]);\\
+\hspace*{2ex}else hL.Fill(ev[i]);
+\end{block}
+{\small 1\,GeV：早转换 10.66\%，晚转换 7.52\%。}
 \column{0.43\textwidth}
 \includegraphics[width=\linewidth]{figures/ps_effect.png}
 \end{columns}
@@ -156,12 +164,21 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{figures/pid_spd_scan.png}
 \column{0.46\textwidth}
 \begin{itemize}\small
-\item 先用 $E={\rm PS}+{\rm ECAL}$ 的阈值分清强子与电磁。
-\item 余下用 seed cell 的 SPD 阈值 $T=2.25$\,MeV 分 $\gamma$ 与 $e^-$。
-\item $T$ 只在训练样本上扫描；独立验证样本不参与阈值选择。
+\item $E$ 判 $\pi^+$，seed cell 的 SPD 阈值判 $\gamma/e^-$；在训练集上联合扫描两者。
 \end{itemize}
+\begin{block}{联合扫描（pid.C 节选）}
+\scriptsize\ttfamily
+for (Ec=3.0; Ec<=7.5; Ec+=0.25)\\
+\hspace*{1em}for (T=0; T<=5.0; T+=0.25) \{\\
+\hspace*{2em}pi = n(E<Ec) / nPi;\\
+\hspace*{2em}ga = n(E>=Ec \&\& spd<=T) / nG;\\
+\hspace*{2em}el = n(E>=Ec \&\& spd>T) / nE;\\
+\hspace*{2em}score = (pi + ga + el) / 3.;\\
+\}
+\end{block}
+{\small 最优仍是 $(E_{\rm cut},T)=(7.5\,{\rm GeV},2.25\,{\rm MeV})$；只在训练集上选。}
 \end{columns}
-\note{50 GeV 下 π+ 的平均可见能量约 2.1 GeV，γ/e 约 8.3 GeV，取 Ecut=7.5 GeV；取 7.0 GeV 时 π+ 效率 99.3\%、电磁误判 0.1--0.2\%，取 8.0 GeV 时 π+ 99.9\% 但 γ 误判升到 1.1\%。以 e 效率减 γ fake 最大来选 SPD 阈值，扫描给出 T=2.25 MeV；联合扫描 (Ecut,T) 也回到同一组值。}
+\note{50 GeV 下 π+ 的平均可见能量约 2.1 GeV，γ/e 约 8.3 GeV，取 Ecut=7.5 GeV；取 7.0 GeV 时 π+ 效率 99.3\%、电磁误判 0.1--0.2\%，取 8.0 GeV 时 π+ 99.9\% 但 γ 误判升到 1.1\%。以 e 效率减 γ fake 最大来选 SPD 阈值，扫描给出 T=2.25 MeV；联合扫描 (Ecut,T) 也回到同一组值；它是我们在固定 Ecut 的基线之外补的联合扫描。}
 \end{frame}
 
 \begin{frame}{独立验证三类平均正确率 97.2\%}
