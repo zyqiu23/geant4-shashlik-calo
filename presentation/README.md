@@ -3,6 +3,7 @@
 - 模板：`final-paper/thubeamer`（thubeamer v1.1.0，Jingxuan Yang），样式文件在 `thubeamer/`。
 - 源文件：`slides.tex`（15 页，16:9）。
 - 最终 PDF：`Shashlik_calo_defense.pdf`（`slides.pdf` 同内容）。
+- 配套书面报告：`../report/Shashlik_calo_report.pdf`（22 页）。
 - 图：`figures/`（来自 `shashlik-merged/report/figures/` 与 `shashlik-merged/docs/results/plots/`；
   其中 `s_curve_10GeV.png` 由 `shashlik-merged/analysis/s_curve_plot.C` 生成）。
 

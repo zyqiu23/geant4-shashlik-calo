@@ -1,11 +1,14 @@
 # Shashlik 取样型量能器 — 能量/位置重建与粒子鉴别
 
 > **2026-12-24 整理**：所有大作业文件已收进本目录。
-> `presentation/` — thubeamer 版答辩 PDF；`shashlik-merged/` — 合并 boxunyu `fix/geometry-source` 后的
-> 独立副本（新几何 geom467、含 π⁰ truth 列、全部重跑结果；**推荐作为最终汇报口径**）；
+> `report/` — **书面报告**（22 页 PDF + LaTeX 源稿）；`presentation/` — 15 页 thubeamer 答辩 PDF；
+> `shashlik-merged/` — 合并 boxunyu `fix/geometry-source` 后的独立副本（新几何 geom467、含 π⁰ truth 列、
+> 全部重跑结果；**推荐作为最终汇报口径**）；
 > `defense-prep/` — 材料对比、合并方案与质量评估；`pi0-local/` — π⁰ 本地脚本。
-> 这些本地材料（除 `presentation/`）已加入 `.gitignore`，未推 GitHub。
-> 本 main 分支仍是旧 c4216ef 几何的结果；合并后的数字见 `shashlik-merged/docs/results.md`。
+> `defense-prep/`、`pi0-local/`、`shashlik-merged/`、`reference/` 已加入 `.gitignore`；
+> `report/` 与 `presentation/` 是提交物。未推 GitHub。
+> 本 main 分支的代码仍是旧 c4216ef 几何的结果；**最终数字以 `report/` 和
+> `shashlik-merged/docs/results.md` 为准**。
 
 
 Geant4 模拟 + ROOT 分析。课程「数据分析」期末大作业。
@@ -21,9 +24,12 @@ Geant4 模拟 + ROOT 分析。课程「数据分析」期末大作业。
 5. **π⁰ 质量重建**：由两个光子簇重建不变质量，给出分辨率与效率
 
 完整的几何、重建与刻度约定见 [docs/spec.md](docs/spec.md)；
-**全部最终数字、方法和误差讨论见 [docs/results.md](docs/results.md)**（原始文本报告在 `docs/results/`）。
+**最终的方法、数字和误差讨论见 [书面报告](report/Shashlik_calo_report.pdf)** 与
+[合并版结果报告](shashlik-merged/docs/results.md)（原始文本输出在 `shashlik-merged/docs/results/`）。
 
-## 结果速览（新几何 c4216ef）
+## 旧结果速览（c4216ef 几何，已废弃，仅存档）
+
+> ⚠ 以下数字来自 main 分支的旧几何，**不要**在报告或答辩中引用；最终结果见上面的书面报告。
 
 | 量 | 结果 |
 |---|---|
