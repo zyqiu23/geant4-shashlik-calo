@@ -168,7 +168,7 @@ y 同理。
 \begin{itemize}\footnotesize
 \item 每个 cell 的沉积都按格中心 $(x_c,y_c)$ 计入 $X=\sum E_i x_i/\sum E_i$；入射点在格内偏离中心时，质心被拉向格心。
 \item 横轴 $u=(x_{\rm true}-x_{\rm seed})/40.4$，纵轴 $\langle X-x_{\rm true}\rangle$；10\,GeV 的峰幅约 $\pm7$\,mm，周期 40.4\,mm。
-\item 修正：$q=(X-x_{\rm seed})/40.4$，$q_s=b\,{\rm asinh}[2q\sinh(1/2b)]$，$x_s=x_{\rm seed}+40.4q_s$；$b_x=0.1656$，$b_y=0.1652$。
+\item 修正（反双曲正弦 $\operatorname{arcsinh}$）：$q=(X-x_{\rm seed})/40.4$，$q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$x_s=x_{\rm seed}+40.4q_s$；$b_x=0.1656$，$b_y=0.1652$。
 \item 原始 x/y 残差呈双峰，$w_{68}$ 6.39/6.34\,mm、RMS 5.70/5.54\,mm；这是格内偏差，不是分辨率；0.01\,rad 只照中央格。
 \end{itemize}
 \note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。}
@@ -183,7 +183,7 @@ y 同理。
 \item x 的 RMS 2.10 对 y 1.72\,mm：1 个 51\,mm 尾事例抬高 x，去掉后为 1.77/1.72\,mm。
 \item 1--50\,GeV 同批拟合/评估，100--300\,GeV 为外推；0.01\,rad 样本只照中央格。
 \end{itemize}
-\note{$q_s=b\,\mathrm{asinh}[2q\sinh(1/2b)]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 asinh + $L(E)$。}
+\note{$\operatorname{arcsinh}$ 即反双曲正弦，$\operatorname{arcsinh}x=\ln(x+\sqrt{x^2+1})$；$q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 arcsinh + $L(E)$。}
 \end{frame}
 
 \section{粒子鉴别}

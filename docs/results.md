@@ -146,7 +146,7 @@ Resolution fit: alpha = 8.078 ± 0.128 % sqrt(GeV), beta = 0.462 ± 0.019 %, gam
 **选做位置刻度**（`position_s_curve.C`，方法参考 P48）：
 
 - 局部坐标 q=(X−x_seed)/40.4 mm；S 曲线
-  `q_s = b·asinh[2 q sinh(1/(2b))]`，x/y 分别拟合；
+  `q_s = b·arcsinh[2 q sinh(1/(2b))]`（asinh，即反双曲正弦），x/y 分别拟合；
 - 有效深度 `L(E)=L0+L1 ln(E/GeV)` mm（从 ECAL 前表面起），由单光子 ECAL 逐层能量
   加权质心拟合；
 - 对每个能量点，用该能点的 E 得到 L(E)，在有效平面点 (x_S,y_S,L(E)) 处计算方向；
