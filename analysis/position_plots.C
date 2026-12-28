@@ -37,11 +37,11 @@ void position_plots(const char* dir, int energy = 10)
   TH2D h2XY("h2XY", "reconstructed Y vs X;X [mm];Y [mm]", 60, -60, 60, 60, -60, 60);
   t->Draw("Y:X>>h2XY", "", "goff");
 
-  TH1D hResX("hResX", "residual;X - x_{imp} [mm];events", 100, -40, 40);
+  TH1D hResX("hResX", "residual;X - x_{imp} [mm];events", 400, -100, 100);
   t->Draw("X-ximp>>hResX", "", "goff");
   hResX.Fit("gaus", "Q0", "", -15, 15);
 
-  TH1D hResY("hResY", "residual;Y - y_{imp} [mm];events", 100, -40, 40);
+  TH1D hResY("hResY", "residual;Y - y_{imp} [mm];events", 400, -100, 100);
   t->Draw("Y-yimp>>hResY", "", "goff");
   hResY.Fit("gaus", "Q0", "", -15, 15);
 

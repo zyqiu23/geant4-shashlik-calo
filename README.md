@@ -9,8 +9,8 @@ Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能�
 
 **结果报告**：[docs/results.md](docs/results.md)
 
-**最终答辩 PPT**：[presentation/Shashlik_calo_defense.pdf](presentation/Shashlik_calo_defense.pdf)
-（16 页，16:9，thubeamer）
+**最终答辩 PPT**：[presentation/slides.pdf](presentation/slides.pdf)
+（14 页，16:9，thubeamer）
 
 **几何/重建/刻度约定**：[docs/spec.md](docs/spec.md)
 
@@ -81,7 +81,7 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 ├── analysis/             # ROOT 分析宏
 ├── scripts/              # hepfarm40 同步/生产脚本
 ├── docs/                 # spec.md（约定）、results.md（结果报告）
-├── presentation/         # 最终 16 页 thubeamer 答辩 PDF 与源
+├── presentation/         # 最终 14 页 thubeamer 答辩 PDF 与源
 ├── geant4-setup/         # 环境搭建记录
 └── README.md
 ```
@@ -150,7 +150,7 @@ SPD/PS/ECAL 的闪烁体做 `AddEnergy(layer, cell, edep)` → 累加到内存�
 - **新增分析宏**：`window_compare.C`（3×3 vs 5×5）、`shower_shape.C`（M2 二阶矩）、
   `resolution_audit.C`（读 calib.C 输出，χ²/ndf 残差表；三项拟合）、
   `position_extra.C`（对数加权/束流覆盖）、`conversion_depth.C`（早/晚转换）、`pi0_truth.C`。
-- `pid.C`：加 SPD ROC（`pid_roc.png`）和 (Ecut,T) 联合扫描（重跑后仍选 7500 MeV/2.25 MeV）；
+- `pid.C`：加 SPD ROC（`pid_roc.png`）和 (Ecut,T) 联合扫描（重跑后选 7750 MeV/2.25 MeV）；
   `pi0.C`：写出 `pi0_events.csv` 供 truth 匹配；`run_all.sh`：一键全链。
 - `scripts/scan.sh` 支持 `SAMPLES_FILE`；修了 `TAG` 带斜杠（geom467/valid）时 mac 临时文件名
   出错的问题（`_scan_remote.sh` 的 `tagfile`）。

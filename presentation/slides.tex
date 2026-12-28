@@ -6,6 +6,15 @@
 \AtBeginSection[]{}          % 模板默认每节插一页目录；这里不插
 \graphicspath{{figures/}}
 
+% 底色水印：THU 校徽，低不透明度，置于所有内容之后。
+\newcommand{\watermarkopacity}{0.07}
+\usebackgroundtemplate{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[opacity=\watermarkopacity] at (current page.center)
+      {\includegraphics[width=0.42\paperwidth]{figures/thulogo.pdf}};
+  \end{tikzpicture}%
+}
+
 \definecolor{keypurple}{RGB}{129,48,140}
 \newcommand{\hi}[1]{\textcolor{keypurple}{\bfseries #1}}
 
@@ -53,9 +62,9 @@ $3\times3$ = seed 周围 $R=50$\,mm 圆与格相交区。
 \column{0.49\textwidth}
 \centering
 \includegraphics[width=\linewidth,height=0.57\textheight,keepaspectratio]{figures/event_3x3_10GeV.png}
+\par\vspace{0.5mm}
+{\footnotesize 对数色标；星号为 seed，$\times$ 为质心。}
 \end{columns}
-\vspace{-1mm}
-\begin{center}{\footnotesize 对数色标；星号为 seed，$\times$ 为质心。}\end{center}
 \note{3×3 等价于作业里“以 seed 为圆心、半径 50 mm 的圆所相交的格子”。本例 seed 的 1×1 能量 1.234 GeV，3×3 能量 1.701 GeV，全阵列可见能量约 1.79 GeV，因此 3×3 占 95\%。PS 与 ECAL 同 cell 相加；SPD 不计入能量。}
 \end{frame}
 
@@ -75,7 +84,7 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \item 按作业保留线性模型；二次项检查的 $\chi^2/{\rm ndf}\approx5$。
 \end{itemize}
 \column{0.43\textwidth}
-\includegraphics[width=\linewidth]{figures/energy_residuals.png}
+\includegraphics[width=\linewidth]{figures/energy_calibration.png}
 \end{columns}
 \note{每个能点先用 Q50±2.5w68 取核心，再做高斯拟合得到 μ、σ；w68=(Q84−Q16)/2。线性拟合 Etrue=aμ+b 的 χ²/ndf=39.75/6；逐点 pull 最大绝对值 8.36（300 GeV），50 GeV 约 −8.2，并不是数据错误，而是 μ 的统计误差极小（300 GeV 约 0.017\%）。改用二次多项式 χ²/ndf 会降到约 5.0，但正式仍按作业用线性刻度。完整的 8 个峰位与残差表在 docs/results.md 与书面报告中。}
 \end{frame}
@@ -107,31 +116,12 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \item $\alpha=8.08\pm0.13\,\%\sqrt{\rm GeV}$
 \item $\beta=0.46\pm0.02\%$，$\gamma=59.4\pm3.8$\,MeV
 \item 1\,GeV $9.75\%$；300\,GeV $0.68\%$
-\item 无电子学噪声仍 $\gamma\ne0$：吸收转换深度/前段死物质涨落（1 GeV 早/晚 10.66\% 对 7.52\%）。
+\item 无电子学噪声仍 $\gamma\ne0$：$\gamma$ 是经验低能附加项；其行为与转换深度/前段死物质涨落相符，但不能唯一归因（1 GeV 早/晚 10.66\% 对 7.52\%）。
 \end{itemize}
 \column{0.47\textwidth}
 \includegraphics[width=\linewidth]{figures/resolution.png}
 \end{columns}
-\note{拟合使用刻度后的核心高斯宽度，而不是全样本 RMS。χ²/ndf=3.9347/5；逐点 pull 在 −2.65 到 +2.17 之间。1、10、300 GeV 的分辨率分别为 9.75\%、2.66\%、0.68\%。β=0.462±0.019\%，γ=59.43±3.79 MeV，显著性约为 24σ 和 16σ。}
-\end{frame}
-
-\begin{frame}{PS 与转换深度}
-\begin{columns}[T,onlytextwidth]
-\column{0.54\textwidth}
-\begin{itemize}\small
-\item PS 必须计入：1\,GeV 的相对宽度从 16.0\% 降到 10.1\%。
-\item 高能端 PS 份额变小；转换深度涨落主要影响低能端。
-\end{itemize}
-\begin{block}{转换深度（按 convZ 中位分早/晚）}
-\small
-早转换在铅层/前段非取样区的能量损失涨落更大。\\
-1\,GeV 的 $\sigma/\mu$：早转换 10.66\%，晚转换 7.52\%。
-\end{block}
-{\footnotesize 口径：上一页 9.75\% 是刻度后、100 箱核心拟合的 $\sigma/E$；本图 10.07\% 是 PS 对照宏的 200 箱未刻度 $\sigma/\mu$。两者都是高斯核心 $\sigma$，不是 $w_{68}$。}
-\column{0.43\textwidth}
-\includegraphics[width=\linewidth]{figures/ps_effect.png}
-\end{columns}
-\note{10 GeV 的相对宽度从 4.00\% 降到 2.61\%，50 GeV 从 1.60\% 降到 1.25\%；1 GeV 与 10 GeV 的相对改善约 35--37\%。按 convZ 中位数分早/晚转换，1 GeV 的 σ/μ 分别是 10.66\% 与 7.52\%，10 GeV 是 2.81\% 与 2.55\%。高能端的常数项 β≈0.46\%。}
+\note{拟合使用刻度后的核心高斯宽度，而不是全样本 RMS。χ²/ndf=3.9347/5；逐点 pull 在 −2.65 到 +2.17 之间。1、10、300 GeV 的分辨率分别为 9.75\%、2.66\%、0.68\%。β=0.462±0.019\%，γ=59.43±3.79 MeV，显著性约为 24σ 和 16σ。α 对应取样随机项，β 对应常数项；γ 在无电子学噪声的模拟中作为经验低能项，现有早/晚转换分层只支持其行为与转换深度/前段死物质涨落相符、可能有贡献，不能作唯一因果归因或方差分解。}
 \end{frame}
 
 \section{位置}
@@ -157,19 +147,6 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \item 1--50\,GeV 同批拟合/评估，100--300\,GeV 为外推。
 \end{itemize}
 \note{$q_s=b\,\mathrm{asinh}[2q\sinh(1/2b)]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 asinh + $L(E)$。}
-\end{frame}
-
-\section{窗口与形状}
-
-\begin{frame}{窗口对照}
-\centering
-\includegraphics[width=0.95\textwidth,height=0.55\textheight,keepaspectratio]{figures/window_compare.png}
-\begin{itemize}\footnotesize
-\item 5×5 只让 $\sigma/E$ 好几个百分点，且更容易受邻簇和噪声影响；正式仍用 3×3。
-\item $M_2=\sum_i E_i|\vec r_i-\bar{\vec r}|^2/\sum_i E_i$（3×3）：50\,GeV 中位 $\gamma$ 527、$e^-$ 533、$\pi^+$ 651\,mm$^2$。
-\item $M_2\in[340,740)$\,mm$^2$：EM 接受 94\%、$\pi^+$ 拒绝 78.6\%；只能辅助分 EM/强子。
-\end{itemize}
-\note{5×5 相对 3×3 的 $\sigma/E$ 改善约 3--9\%（1 GeV 10.07\%→9.58\%，10 GeV 2.65\%→2.54\%，300 GeV 0.69\%→0.64\%）；包含比从 94--95\% 提高到 98.0--98.4\%，10 GeV 的位置 RMS 从 5.70 mm 降到 5.15 mm。50 GeV 的 $M_2$ 中位数：γ 527、e 533、π+ 651 mm²；单用窗口 [340,740) 时电磁接受 94\%、π 拒绝 78.6\%。}
 \end{frame}
 
 \section{粒子鉴别}

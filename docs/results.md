@@ -2,7 +2,7 @@
 
 > 2026-12-24（合并版）· 数据分析大作业。代码见本仓库 `analysis/`、`calo/`；
 > 数据标签 `geom467`（合并分支 `merge/geom467`，在 hepfarm40 上重生产）；
-> 最终 16 页 thubeamer 答辩在 `presentation/`。
+> 最终 14 页 thubeamer 答辩在 `presentation/`。
 > 所有数值由本仓库分析宏在本次生产样本上产生；数值表在文末/各节给出。
 
 ## 1. 概览
@@ -16,7 +16,7 @@
 | 位置 | 能量加权质心；选做 S 曲线 + L(E) 刻度（见 §5） |
 | PID | E=PS+ECAL 判 π⁺；SPD seed cell 1-bit 阈值 T 判 γ/e⁻；独立验证见 §6 |
 | π⁰ | 局域极大值 + 3×3 窗口 + 共享格分配；质量、效率、单光子误重建率、事件图（见 §7） |
-| 答辩 | `presentation/Shashlik_calo_defense.pdf`（16 页） |
+| 答辩 | `presentation/slides.pdf`（14 页） |
 
 必做项全部完成；选做位置刻度完成。数值与参考文献（R70/P48/P22/PW 等）在统计和
 拟合区间范围内一致（对比见各节）。
@@ -376,7 +376,7 @@ bash analysis/run_all.sh
 
 关键代码：模拟在 `calo/`；重建 `analysis/reco.C`；能量 `calib.C`、`resolution_audit.C`；位置 `position_s_curve.C`、`position_extra.C`、`s_curve_plot.C`；PID `pid.C`、`spd_fake_breakdown.C`；π⁰ `pi0.C`、`pi0_truth.C`；系统检查 `window_compare.C`、`shower_shape.C`、`conversion_depth.C`、`conversion_check.C`、`ps_effect.C`。全部由 `run_all.sh` 覆盖。
 
-最终交付：答辩 `presentation/Shashlik_calo_defense.pdf`（16 页）。
+最终交付：答辩 `presentation/slides.pdf`（14 页）。
 
 ---
 
@@ -456,7 +456,7 @@ M2 中位随能量只有弱变化（577→527 mm²），不是强能量依赖。
 | 5 | 4.29% | 3.39% |
 | 10 | 2.81% | 2.55% |
 
-→ 低能端转换深度涨落是分辨率变差的重要原因；高能端相对小。
+→ 低能端的分辨率变差与转换深度涨落相符；现有分层结果只支持行为相符/可能有贡献，不能作唯一归因或方差分解，高能端差异相对小。
 
 ### 11.6 位置补充（position_extra.C，10 GeV，偶数训练/奇数检验）
 
@@ -502,4 +502,4 @@ ssh hepfarm40 'source ~/g4setup/env.sh && bash ~/g4work/calo/analysis/run_all.sh
 新生产用同种子、同几何、同物理表（多 truth 列不消耗随机数），逐项对上：
 a=6.039081, b=20.07298, linearity χ²/ndf=39.7459；α=0.080779, β=.004624,
 γ=0.059427, χ²/ndf=3.9347；π0 eff=0.8176, μ=134.9474, σ=5.7208, fake=3/2000；
-PID validation 0.956/0.963/0.9965 → 0.9718；pos 10 GeV 6.39→1.74。
+PID validation 0.9555/0.9630/0.9975 → 0.9720；pos 10 GeV 6.39→1.74。

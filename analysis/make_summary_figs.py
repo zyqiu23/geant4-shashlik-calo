@@ -120,6 +120,55 @@ def make_energy_residuals(plots, outdir):
     fig.savefig(os.path.join(outdir, "energy_residuals.png"), dpi=170, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
 
+def make_energy_calibration(plots, outdir):
+    """Combined linearity fit (top) and calibration residual (bottom)."""
+    cal = parse_kv(os.path.join(plots, "calib_params.txt"))
+    path = os.path.join(plots, "energy_peaks.txt")
+    if not os.path.exists(path) or not cal:
+        return
+    rows = []
+    for line in open(path):
+        if line.startswith("#") or not line.strip():
+            continue
+        p = line.split()
+        rows.append([float(x) for x in p[:6]])
+    if not rows:
+        return
+    a, b = cal.get("a", 0), cal.get("b", 0)
+    E = np.array([r[0] for r in rows])
+    mu = np.array([r[1] / 1000.0 for r in rows])
+    mu_err = np.array([r[2] / 1000.0 for r in rows])
+    resid = np.array([100.0 * (r[0] * 1000.0 - (a * r[1] + b)) / (r[0] * 1000.0) for r in rows])
+
+    fig, (ax1, ax2) = plt.subplots(
+        2, 1, figsize=(4.4, 4.7),
+        gridspec_kw={"height_ratios": [1.55, 1.0]})
+    ax1.errorbar(mu, E, xerr=mu_err, fmt="o", color=TEAL, ecolor=TEAL,
+                 markersize=4, linewidth=1, capsize=2)
+    xx = np.linspace(0.0, mu.max() * 1.03, 200)
+    ax1.plot(xx, a * xx + b / 1000.0, color=RED, lw=1.5)
+    ax1.set_xlim(0.0, 52.0)
+    ax1.set_ylim(0.0, 325.0)
+    ax1.set_xlabel(r"reconstructed peak $\mu$ [GeV]", fontsize=9)
+    ax1.set_ylabel(r"$E_{\rm true}$ [GeV]", fontsize=9)
+    ax1.tick_params(labelsize=8)
+    ax1.grid(True, alpha=0.25)
+    ax1.text(0.04, 0.90, r"$E_{\rm true}=a\mu+b$", transform=ax1.transAxes, fontsize=9)
+
+    ax2.axhline(0, color="gray", lw=1)
+    ax2.plot(E, resid, "o-", color=TEAL, markersize=3.5, lw=1.1)
+    ax2.set_xscale("log")
+    ax2.set_xlim(0.8, 420.0)
+    ax2.set_xlabel("photon energy [GeV]", fontsize=9)
+    ax2.set_ylabel(r"residual [%]", fontsize=9)
+    ax2.tick_params(labelsize=8)
+    ax2.grid(True, which="both", alpha=0.22)
+    fig.tight_layout(pad=0.35)
+    fig.savefig(os.path.join(outdir, "energy_calibration.png"),
+                dpi=200, bbox_inches="tight", pad_inches=0.06)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--plots", default="../g4work/data/geom467/plots")
@@ -129,4 +178,5 @@ if __name__ == "__main__":
     make_confusion(args.plots, args.outdir)
     make_ps_effect(args.plots, args.outdir)
     make_energy_residuals(args.plots, args.outdir)
+    make_energy_calibration(args.plots, args.outdir)
     print("summary figures written to", args.outdir)
