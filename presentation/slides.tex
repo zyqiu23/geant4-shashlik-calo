@@ -171,14 +171,14 @@ y 同理。
 \item 修正（反双曲正弦 $\operatorname{arcsinh}$）：$q=(X-x_{\rm seed})/40.4$，$q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$x_s=x_{\rm seed}+40.4q_s$；$b_x=0.1656$，$b_y=0.1652$。
 \item 原始 x/y 残差呈双峰，$w_{68}$ 6.39/6.34\,mm、RMS 5.70/5.54\,mm；这是格内偏差，不是分辨率；0.01\,rad 只照中央格。
 \end{itemize}
-\note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。}
+\note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。拟合 $b$ 时，先用 $L(E)$ 把真实前表面点沿射线传到有效平面得到 $q_{\rm true}$，再与 $q_s$ 比较。}
 \end{frame}
 
 \begin{frame}{位置刻度}
 \centering
 \includegraphics[width=0.95\textwidth,height=0.44\textheight,keepaspectratio]{figures/position_s_curve.png}
 \begin{itemize}\footnotesize
-\item 三步：格内 S 曲线 $\to$ 有效深度 $L(E)$ $\to$ 从源点投回 SPD 前表面。
+\item 对事例应用：格内 S 曲线 $\to$ 有效深度 $L(E)$ $\to$ 从源点投回 SPD 前表面。
 \item 10\,GeV 的 68\% 半宽由 6.39/6.34\,mm 降到 1.74/1.70\,mm；RMS 由 5.70/5.54\,mm 降到 2.10/1.72\,mm；格内均值残余由 $\pm7$\,mm 降到 $\le1.3$\,mm。
 \item x 的 RMS 2.10 对 y 1.72\,mm：1 个 51\,mm 尾事例抬高 x，去掉后为 1.77/1.72\,mm。
 \item 1--50\,GeV 同批拟合/评估，100--300\,GeV 为外推；0.01\,rad 样本只照中央格。
