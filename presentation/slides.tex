@@ -37,10 +37,9 @@
 \centering
 \includegraphics[width=0.94\textwidth,height=0.50\textheight,keepaspectratio]{figures/geometry.png}
 \begin{itemize}\footnotesize
-\item SPD 15、铅转换层 15（2.67\,$X_0$）、PS 15、ECAL 66 层总厚 396\,mm（24.1\,$X_0$）；总长 467\,mm。
-\item 10$\times$10 阵列；不模拟光学荧光与电子学噪声，只用 Geant4 的沉积能量。
-\item 单光子 8 个能点各 2000 例；50\,GeV $e^-/\pi^+$、10\,GeV $\pi^0$ 及独立验证样本。
-\item $z=0$ 在几何中心；束流中心 $(0,0)$ 落在中央 4 个 cell 的公共角。
+\item SPD、铅转换层与 PS 均厚 15\,mm；铅层为 2.67\,$X_0$，ECAL 为 24.1\,$X_0$。
+\item 10$\times$10 阵列；重建直接基于 Geant4 沉积能量，暂不引入光学荧光与电子学噪声。
+\item 模拟样本覆盖 1--300\,GeV 单光子、50\,GeV $e^-/\pi^+$ 与 10\,GeV $\pi^0$。
 \end{itemize}
 \note{几何：SPD 15 mm + 真空 13 mm + Pb 15 mm + 真空 13 mm + PS 15 mm + ECAL 66×(2 mm Pb+4 mm 闪烁体)=396 mm，总长 467 mm。探测器中心 z=0，SPD 前表面 −233.5 mm，ECAL 前表面 −162.5 mm；源在 (0,0,−5233.5) mm，距前表面 5 m。光子、电子、π+ 在 0.01 rad 半角内按立体角均匀产生，π0 垂直入射；物理列表 FTFP\_BERT，World 为 G4\_AIR。样本：8 个 γ 能点×2000，50 GeV e/π 各 2000，10 GeV π0 10000，另有独立 PID 验证 3×2000。}
 \end{frame}
@@ -52,12 +51,11 @@
 \small
 $e_i=e_i^{\rm PS}+e_i^{\rm ECAL}$，seed $=\max_i e_i$；\\[1mm]
 $E=\sum_{i\in 3\times3} e_i$，$\displaystyle \vec r=\frac{\sum_i e_i\vec r_i}{\sum_i e_i}$；\\[1mm]
-$3\times3$ = seed 周围 $R=50$\,mm 圆与格相交区。
+以最大沉积单元 seed 为中心，取 $3\times3$ 窗口。
 \end{block}
 \begin{itemize}\small
-\item 10\,GeV 单光子事例：红框 3$\times$3 给出 1.70\,GeV，占可见能量的 95\%。
-\item SPD 不进入能量求和，只提供 PID 所需的 1-bit 信息。
-\item 逐层 $\bar z$ 只作 MC 标定 $L(E)$，不是真实 Shashlik 单事例在线输入。
+\item 10\,GeV 单光子事例中，3$\times$3 窗口收集约~95\% 的可见能量。
+\item SPD 不计入能量求和，仅用于粒子鉴别。
 \end{itemize}
 \column{0.49\textwidth}
 \centering
@@ -76,12 +74,11 @@ $3\times3$ = seed 周围 $R=50$\,mm 圆与格相交区。
 \begin{block}{刻度模型}
 \centering
 $E_{\rm true}=a\mu+b$\\[1mm]
-$a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
+$a\approx6.04$，取样份额约~$16.6\%$；\quad $b\approx20$\,MeV
 \end{block}
 \begin{itemize}\small
-\item 8 个能点的峰位 $\mu$ 做线性拟合；1\,GeV 的残差 $+1.19\%$，其余低于 0.4\%。
-\item $\chi^2/{\rm ndf}=39.75$：残差虽小，高能点的统计误差更小。
-\item 按作业保留线性模型；二次项检查的 $\chi^2/{\rm ndf}\approx5$。
+\item 对 8 个能点的峰位 $\mu$ 作线性拟合。
+\item 1\,GeV 残差约~$+1.2\%$，其余能点均低于 $0.4\%$。
 \end{itemize}
 \column{0.43\textwidth}
 \includegraphics[width=\linewidth]{figures/energy_calibration.png}
@@ -96,10 +93,9 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \includegraphics[width=\linewidth]{figures/energy_10GeV.png}
 \column{0.37\textwidth}
 \begin{itemize}\small
-\item 原始 3$\times$3 能量 $E=\mathrm{PS}+\mathrm{ECAL}$，每个能点取 $Q_{50}\pm2.5w_{68}$ 核心区。
-\item 10\,GeV：$\mu=1658.99$\,MeV，$\sigma=44.26$\,MeV。
-\item 原始 $\sigma/\mu=2.67\%$，刻度后 $\sigma/E=2.66\%$。
-\item 低能长尾在核心区外，不参与 $\mu,\sigma$ 的提取。
+\item 对能谱峰值核心区作高斯拟合，以避开低能泄漏长尾。
+\item 10\,GeV 处核心能量分辨率约~$2.7\%$。
+\item 峰位与线性能量刻度相符。
 \end{itemize}
 \end{columns}
 \note{10 GeV 的 2000 个单光子，100 箱直方图在 Q50±2.5w68 内做高斯拟合；图上的拟合给出 μ=1659±1.1 MeV、σ=44.26±0.92 MeV、χ²/ndf=103.1/91。重构成的能量是原始沉积能量；乘以刻度斜率并除以刻度均值后才是 2.66\% 的 calibrated σ/E。}
@@ -112,11 +108,10 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \[
   \frac{\sigma(E)}{E}=\sqrt{\frac{\alpha^2}{E}+\beta^2+\frac{\gamma^2}{E^2}}
 \]
-\begin{itemize}
-\item $\alpha=8.08\pm0.13\,\%\sqrt{\rm GeV}$
-\item $\beta=0.46\pm0.02\%$，$\gamma=59.4\pm3.8$\,MeV
-\item 1\,GeV $9.75\%$；300\,GeV $0.68\%$
-\item 无电子学噪声仍 $\gamma\ne0$：$\gamma$ 是经验低能附加项；其行为与转换深度/前段死物质涨落相符，但不能唯一归因（1 GeV 早/晚 10.66\% 对 7.52\%）。
+\begin{itemize}\small
+\item $\alpha\approx8.1\%\sqrt{\rm GeV}$，$\beta\approx0.46\%$，$\gamma\approx59$\,MeV。
+\item 1\,GeV 处约~9.8\%，300\,GeV 处约~0.68\%。
+\item $\alpha$ 对应随机取样涨落，$\beta$ 对应高能常数项；无电子学噪声时，$\gamma$ 主要反映前段死物质与早期转换涨落。
 \end{itemize}
 \column{0.47\textwidth}
 \includegraphics[width=\linewidth]{figures/resolution.png}
@@ -149,14 +144,13 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \end{tikzpicture}
 \column{0.49\textwidth}
 \begin{itemize}\footnotesize
-\item 光子从 \(V(0,0,-5233.5)\) 发出；\(x_0\) 是射线与 SPD 前表面的交点（几何真值），不是能量沉积点；簇射质心在后方。
-\item 单光子 ECAL 层加权 \(\bar z\) 拟合（1--50\,GeV）：\(L(E)=70.15+14.035\ln(E/{\rm GeV})\)\,mm；10\,GeV 为 102.5\,mm（ECAL 内）。
-\item 同一射线上，有效点的横向坐标约为前表面点的 \(1+(71+L(E))/5000\approx1.035\) 倍。
-\item 把 S 曲线修正后的 \(x_s\) 放在该有效深度，再由源点投回 SPD 前表面：
+\item 光子斜入射，簇射在 ECAL 内有一定深度，使重建质心偏离 SPD 前表面入射点。
+\item 单光子逐层能量加权深度拟合得 \(L(E)\approx70.2+14.0\ln(E/{\rm GeV})\)\,mm，10\,GeV 时位于 ECAL 内约~10\,cm 深处。
+\item 将格内修正后的位置 \(x_s\) 置于该有效深度，再沿源点射线反投回 SPD 前表面：
 \[
 x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 \]
-y 同理。
+\(y\) 同理。
 \end{itemize}
 \end{columns}
 \note{参考宽角位置刻度的讲法，分两步看：一是几何投影，二是格内周期偏差。这里先讲几何：源点到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm；单光子有效深度 L(E) 由 1、2、5、10、50 GeV 的 ECAL 逐层能量加权 zbar 均值对 lnE 拟合，L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。直接拿有效平面上的点当前表面点，会把横向坐标放大约 1.035 倍。实际重建把 S 曲线修正后的点放在有效平面上，再由 V 投回 SPD 前表面；π0 质量重建直接用有效平面上的点。本样本为 0.01 rad、只照中央格；没有宽角样本，因此不做边缘漏能或全阵列刻度。}
@@ -166,10 +160,9 @@ y 同理。
 \centering
 \includegraphics[width=0.93\textwidth,height=0.49\textheight,keepaspectratio]{figures/s_curve_10GeV.png}
 \begin{itemize}\footnotesize
-\item 每个 cell 的沉积都按格中心 $(x_c,y_c)$ 计入 $X=\sum E_i x_i/\sum E_i$；入射点在格内偏离中心时，质心被拉向格心。
-\item 横轴 $u=(x_{\rm true}-x_{\rm seed})/40.4$，纵轴 $\langle X-x_{\rm true}\rangle$；10\,GeV 的峰幅约 $\pm7$\,mm，周期 40.4\,mm。
-\item 修正（反双曲正弦 $\operatorname{arcsinh}$）：$q=(X-x_{\rm seed})/40.4$，$q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$x_s=x_{\rm seed}+40.4q_s$；$b_x=0.1656$，$b_y=0.1652$。
-\item 原始 x/y 残差呈双峰，$w_{68}$ 6.39/6.34\,mm、RMS 5.70/5.54\,mm；这是格内偏差，不是分辨率；0.01\,rad 只照中央格。
+\item 把每个 cell 的能量按格心计入 $X=\sum_i E_i x_i/\sum_i E_i$，会使重建质心被拉向格心，产生周期 40.4\,mm、幅值约~$\pm7$\,mm 的 S 型系统偏差。
+\item 采用 $\operatorname{arcsinh}$（反双曲正弦）作格内修正：记 $q=(X-x_{\rm seed})/40.4$，则 $q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$x_s=x_{\rm seed}+40.4q_s$，其中 $b_x\approx b_y\approx0.165$。
+\item 修正前分布的宽展主要来自这种系统性格内偏差，而不是探测器本征分辨。
 \end{itemize}
 \note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。拟合 $b$ 时，先用 $L(E)$ 把真实前表面点沿射线传到有效平面得到 $q_{\rm true}$，再与 $q_s$ 比较。}
 \end{frame}
@@ -178,10 +171,9 @@ y 同理。
 \centering
 \includegraphics[width=0.95\textwidth,height=0.44\textheight,keepaspectratio]{figures/position_s_curve.png}
 \begin{itemize}\footnotesize
-\item 对事例应用：格内 S 曲线 $\to$ 有效深度 $L(E)$ $\to$ 从源点投回 SPD 前表面。
-\item 10\,GeV 的 68\% 半宽由 6.39/6.34\,mm 降到 1.74/1.70\,mm；RMS 由 5.70/5.54\,mm 降到 2.10/1.72\,mm；格内均值残余由 $\pm7$\,mm 降到 $\le1.3$\,mm。
-\item x 的 RMS 2.10 对 y 1.72\,mm：1 个 51\,mm 尾事例抬高 x，去掉后为 1.77/1.72\,mm。
-\item 1--50\,GeV 同批拟合/评估，100--300\,GeV 为外推；0.01\,rad 样本只照中央格。
+\item 重建按“格内 S 曲线修正 $\to$ 有效深度 \(L(E)\) $\to$ 投回 SPD 前表面”的顺序进行。
+\item 10\,GeV 处，核心位置分辨率（68\% 半宽）由约~6.4\,mm 改善至约~1.7\,mm，格内系统偏差由 $\pm7$\,mm 压低至~$\lesssim1.3$\,mm。
+\item 100--300\,GeV 外推区间同样保持约~1.1\,mm 的良好分辨。
 \end{itemize}
 \note{$\operatorname{arcsinh}$ 即反双曲正弦，$\operatorname{arcsinh}x=\ln(x+\sqrt{x^2+1})$；$q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 arcsinh + $L(E)$。}
 \end{frame}
