@@ -126,13 +126,50 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 
 \section{位置}
 
+\begin{frame}{位置刻度原理}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\centering
+\begin{tikzpicture}[x=0.82cm,y=0.82cm,>=stealth,font=\scriptsize]
+  \coordinate (V) at (0,0);
+  \coordinate (F) at (5.0,1.52);
+  \coordinate (E) at (6.4,1.95);
+  \draw[thick,keypurple] (V) -- (E);
+  \fill (V) circle (1.6pt); \node[below left] at (V) {$V$};
+  \draw[dashed,gray] (5.0,0.05) -- (5.0,2.25);
+  \draw[dashed,gray] (5.57,0.05) -- (5.57,2.25);
+  \fill[blue!70!black] (F) circle (1.8pt);
+  \fill[keypurple] (E) circle (1.8pt);
+  \node[above left] at (F) {$x_0$};
+  \node[above right] at (E) {$x_s$};
+  \draw[<->] (0,-0.45) -- (5.0,-0.45) node[midway,below]{5000\,mm};
+  \draw[<->] (5.0,-0.45) -- (6.4,-0.45) node[midway,below]{71+L(E)};
+  \node[right] at (6.6,-0.45) {$z$};
+  \node[align=center] at (3.3,2.45) {\tiny 示意，不按比例；虚线：左 SPD 前表面，右 ECAL 前表面};
+\end{tikzpicture}
+\column{0.49\textwidth}
+\begin{itemize}\footnotesize
+\item 光子从源点 \(V(0,0,-5233.5)\) 发出；能量加权质心在 z 方向有深度，不在前表面。
+\item \(L(E)=70.15+14.035\ln(E/{\rm GeV})\)\,mm；10\,GeV 为 102.5\,mm（ECAL 内），距 SPD 前表面 173.5\,mm。
+\item 同一射线上，有效点的横向坐标约为前表面点的 \(1+(71+L(E))/5000\approx1.035\) 倍。
+\item 把 S 曲线修正后的 \(x_s\) 放在该有效深度，再由源点投回 SPD 前表面：
+\[
+x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
+\]
+y 同理。
+\end{itemize}
+\end{columns}
+\note{参考宽角位置刻度的讲法，分两步看：一是几何投影，二是格内周期偏差。这里先讲几何：源点到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm；单光子有效深度 L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。直接拿有效平面上的点当前表面点，会把横向坐标放大约 1.035 倍。实际重建把 S 曲线修正后的点放在有效平面上，再由 V 投回 SPD 前表面。本样本为 0.01 rad、只照中央格；没有宽角样本，因此不做边缘漏能或全阵列刻度。}
+\end{frame}
+
 \begin{frame}{质心 S 曲线}
 \centering
 \includegraphics[width=0.93\textwidth,height=0.49\textheight,keepaspectratio]{figures/s_curve_10GeV.png}
 \begin{itemize}\footnotesize
-\item 横轴 $u=(x_{\rm true}-x_{\rm seed})/40.4$，纵轴平均残差；$x_{\rm true}$ 投影到 SPD 前表面 $z=-233.5$\,mm，10\,GeV。
-\item 原始 x/y 残差呈双峰：$w_{68}$ 6.39/6.34\,mm，RMS 5.70/5.54\,mm；S 形均值偏差峰幅约 $\pm7$\,mm。
-\item 这是格内质心偏差，不是分辨率；0.01\,rad 束流只照中央格。
+\item 每个 cell 的沉积都按格中心 $(x_c,y_c)$ 计入 $X=\sum E_i x_i/\sum E_i$；入射点在格内偏离中心时，质心被拉向格心。
+\item 横轴 $u=(x_{\rm true}-x_{\rm seed})/40.4$，纵轴 $\langle X-x_{\rm true}\rangle$；10\,GeV 的峰幅约 $\pm7$\,mm，周期 40.4\,mm。
+\item 修正：$q=(X-x_{\rm seed})/40.4$，$q_s=b\,{\rm asinh}[2q\sinh(1/2b)]$，$x_s=x_{\rm seed}+40.4q_s$；$b_x=0.1656$，$b_y=0.1652$。
+\item 原始 x/y 残差呈双峰，$w_{68}$ 6.39/6.34\,mm、RMS 5.70/5.54\,mm；这是格内偏差，不是分辨率；0.01\,rad 只照中央格。
 \end{itemize}
 \note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。}
 \end{frame}
@@ -141,10 +178,10 @@ $a=6.0391\pm0.0006$，\quad $b=20.07\pm1.74$\,MeV
 \centering
 \includegraphics[width=0.95\textwidth,height=0.44\textheight,keepaspectratio]{figures/position_s_curve.png}
 \begin{itemize}\footnotesize
-\item $q_s=b\,{\rm asinh}[2q\sinh(1/2b)]$，$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$\,mm，$L(10)=102.5$\,mm。
-\item 10\,GeV 的 68\% 半宽由 6.4\,mm 降到 1.7\,mm；格内均值残差由 $\pm7$\,mm 降到 $\le1.3$\,mm，尚未完全消除。
+\item 三步：格内 S 曲线 $\to$ 有效深度 $L(E)$ $\to$ 从源点投回 SPD 前表面。
+\item 10\,GeV 的 68\% 半宽由 6.39/6.34\,mm 降到 1.74/1.70\,mm；RMS 由 5.70/5.54\,mm 降到 2.10/1.72\,mm；格内均值残余由 $\pm7$\,mm 降到 $\le1.3$\,mm。
 \item x 的 RMS 2.10 对 y 1.72\,mm：1 个 51\,mm 尾事例抬高 x，去掉后为 1.77/1.72\,mm。
-\item 1--50\,GeV 同批拟合/评估，100--300\,GeV 为外推。
+\item 1--50\,GeV 同批拟合/评估，100--300\,GeV 为外推；0.01\,rad 样本只照中央格。
 \end{itemize}
 \note{$q_s=b\,\mathrm{asinh}[2q\sinh(1/2b)]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 asinh + $L(E)$。}
 \end{frame}

@@ -10,7 +10,7 @@ Geant4 模拟 + ROOT 分析课程项目：10×10 Shashlik 取样型电磁量能�
 **结果报告**：[docs/results.md](docs/results.md)
 
 **最终答辩 PPT**：[presentation/slides.pdf](presentation/slides.pdf)
-（14 页，16:9，thubeamer）
+（15 页，16:9，thubeamer）
 
 **几何/重建/刻度约定**：[docs/spec.md](docs/spec.md)
 
@@ -81,7 +81,7 @@ PS 反散射）、`spd_fake_breakdown.C`（SPD γ fake 来源分解）、`resolu
 ├── analysis/             # ROOT 分析宏
 ├── scripts/              # hepfarm40 同步/生产脚本
 ├── docs/                 # spec.md（约定）、results.md（结果报告）
-├── presentation/         # 最终 14 页 thubeamer 答辩 PDF 与源
+├── presentation/         # 最终 15 页 thubeamer 答辩 PDF 与源
 ├── geant4-setup/         # 环境搭建记录
 └── README.md
 ```
