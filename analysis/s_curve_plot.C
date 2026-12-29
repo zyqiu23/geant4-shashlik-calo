@@ -1,5 +1,8 @@
-// 10 GeV 光子的 S 曲线：局部坐标 u=(x_true-x_seed)/40.4 与 <X_reco - x_true> 的关系。
-// 说明能量加权质心被拉向 seed 格中心。输入 gamma_10GeV_reco.root (reco 树)。
+// 10 GeV 光子的 S 曲线示意：横轴 q_true=(x_true-x_seed)/40.4，
+// 纵轴 40.4<q-q_true> = <X_reco - x_true> [mm]，
+// 其中 q=(X_reco-x_seed)/40.4。说明能量加权质心被拉向 seed 格中心。
+// 图的真值取 SPD 前表面，仅作 S 形示意；正式 b 拟合用有效平面 q_true。
+// 输入 gamma_10GeV_reco.root (reco 树)。
 // 用法: root -l -b -q 's_curve_plot.C("~/g4work/data/geom467","~/g4work/data/geom467/plots")'
 
 #include "TFile.h"
@@ -22,8 +25,8 @@ void s_curve_plot(const char* dir = ".", const char* outDir = ".")
   t->SetBranchAddress("ximp", &ximp); t->SetBranchAddress("yimp", &yimp);
   t->SetBranchAddress("seed", &seed);
 
-  TProfile px("px", "x direction;u_{x}=(x_{true}-x_{seed})/40.4; <X_{reco}-x_{true}> [mm]", 30, -0.6, 0.6);
-  TProfile py("py", "y direction;u_{y}=(y_{true}-y_{seed})/40.4; <Y_{reco}-y_{true}> [mm]", 30, -0.6, 0.6);
+  TProfile px("px", "x direction;q_{true};#LTq-q_{true}#GT #times 40.4 [mm]", 30, -0.6, 0.6);
+  TProfile py("py", "y direction;q_{true};#LTq-q_{true}#GT #times 40.4 [mm]", 30, -0.6, 0.6);
   for (Long64_t i = 0; i < t->GetEntries(); ++i) {
     t->GetEntry(i);
     const int ix = seed % 10, iy = seed / 10;
