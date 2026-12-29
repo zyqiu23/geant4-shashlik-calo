@@ -92,19 +92,23 @@ $\chi^2/{\rm ndf}=39.75/6$：高能点 $\mu$ 误差很小，不到 1\% 的偏差
 \note{每个能点先用 Q50±2.5w68 取核心，再做高斯拟合得到 μ、σ；w68=(Q84−Q16)/2。线性拟合 Etrue=aμ+b 的 χ²/ndf=39.75/6；逐点 pull 最大绝对值 8.36（300 GeV），50 GeV 约 −8.2，并不是数据错误，而是 μ 的统计误差极小（300 GeV 约 0.017\%）。改用二次多项式 χ²/ndf 会降到约 5.0，但正式仍按作业用线性刻度。完整的 8 个峰位与残差表在 docs/results.md 与书面报告中。}
 \end{frame}
 
-\begin{frame}{10 GeV 能谱}
+\begin{frame}{单光子能谱}
+\centering
 \begin{columns}[T,onlytextwidth]
-\column{0.60\textwidth}
+\column{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/energy_1GeV.png}
+\column{0.48\textwidth}
 \centering
 \includegraphics[width=\linewidth]{figures/energy_10GeV.png}
-\column{0.37\textwidth}
+\end{columns}
+\vspace{1mm}
 \begin{itemize}\small
 \item 对能谱峰值核心区作高斯拟合，以避开低能泄漏长尾。
-\item 10\,GeV 处核心能量分辨率约~$2.7\%$。
+\item 刻度后，1\,GeV 处核心能量分辨率约~9.8\%，10\,GeV 处约~2.7\%。
 \item 峰位与线性能量刻度相符。
 \end{itemize}
-\end{columns}
-\note{10 GeV 的 2000 个单光子，100 箱直方图在 Q50±2.5w68 内做高斯拟合；图上的拟合给出 μ=1659±1.1 MeV、σ=44.26±0.92 MeV、χ²/ndf=103.1/91。重构成的能量是原始沉积能量；乘以刻度斜率并除以刻度均值后才是 2.66\% 的 calibrated σ/E。}
+\note{左图 1 GeV、右图 10 GeV，各 2000 个单光子；在 Q50±2.5w68 核心区作高斯拟合。1 GeV 的 μ=160.3±0.4 MeV、σ=15.95±0.30 MeV，刻度后分辨率为 9.75\%；10 GeV 的 μ=1659±1.1 MeV、σ=44.26±0.92 MeV，刻度后为 2.66\%。图中为原始沉积能量；乘以刻度斜率并除以刻度均值后才是刻度后的分辨率。}
 \end{frame}
 
 \begin{frame}{能量分辨率}
