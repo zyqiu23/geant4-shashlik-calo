@@ -155,14 +155,14 @@ $E_{\rm true}\approx6.04\,\mu+20\,\mathrm{MeV}$\\[1mm]
 \begin{itemize}\footnotesize
 \item 光子斜入射，簇射在 ECAL 内有一定深度，使重建质心偏离 SPD 前表面入射点。
 \item 单光子逐层能量加权深度拟合得 \(L(E)\approx70.2+14.0\ln(E/{\rm GeV})\)\,mm，10\,GeV 时位于 ECAL 内约~10\,cm 深处。
-\item 将格内修正后的位置 \(x_s\) 置于该有效深度，再沿源点射线反投回 SPD 前表面：
+\item 格内 S 曲线修正得到有效平面上的位置 \(x_s\)，再沿源点射线投回 SPD 前表面：
 \[
 x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 \]
 \(y\) 同理。
 \end{itemize}
 \end{columns}
-\note{参考宽角位置刻度的讲法，分两步看：一是几何投影，二是格内周期偏差。这里先讲几何：源点到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm；单光子有效深度 L(E) 由 1、2、5、10、50 GeV 的 ECAL 逐层能量加权 zbar 均值对 lnE 拟合，L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。直接拿有效平面上的点当前表面点，会把横向坐标放大约 1.035 倍。实际重建把 S 曲线修正后的点放在有效平面上，再由 V 投回 SPD 前表面；π0 质量重建直接用有效平面上的点。本样本为 0.01 rad、只照中央格；没有宽角样本，因此不做边缘漏能或全阵列刻度。}
+\note{参考宽角位置刻度的讲法，分两步看：一是几何投影，二是格内周期偏差。这里先讲几何：源点到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm；单光子有效深度 L(E) 由 1、2、5、10、50 GeV 的 ECAL 逐层能量加权 zbar 均值对 lnE 拟合，L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。直接拿有效平面上的点当前表面点，会把横向坐标放大约 1.035 倍。拟合 b 时已先用 L(E) 将真值移到该平面，因此 S 曲线修正直接给出有效平面上的位置，再由 V 投回 SPD 前表面；π0 质量重建直接用有效平面上的点。本样本为 0.01 rad、只照中央格；没有宽角样本，因此不做边缘漏能或全阵列刻度。}
 \end{frame}
 
 \begin{frame}{质心 S 曲线}
@@ -180,7 +180,7 @@ x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 \centering
 \includegraphics[width=0.95\textwidth,height=0.44\textheight,keepaspectratio]{figures/position_s_curve.png}
 \begin{itemize}\footnotesize
-\item 重建按“格内 S 曲线修正 $\to$ 有效深度 \(L(E)\) $\to$ 投回 SPD 前表面”的顺序进行。
+\item S 曲线把格内坐标修正到有效平面（深度 \(L(E)\)），再沿源点射线投回 SPD 前表面。
 \item 10\,GeV 处，核心位置分辨率（68\% 半宽）由约~6.4\,mm 改善至约~1.7\,mm，格内系统偏差由 $\pm7$\,mm 压低至~$\lesssim1.3$\,mm。
 \item 100--300\,GeV 外推区间同样保持约~1.1\,mm 的良好分辨。
 \end{itemize}
