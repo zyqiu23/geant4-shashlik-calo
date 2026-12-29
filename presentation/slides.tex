@@ -144,7 +144,7 @@ $E_{\rm true}\approx6.04\,\mu+20\,\mathrm{MeV}$\\[1mm]
   \draw[dashed,gray] (5.57,0.05) -- (5.57,2.25);
   \fill[blue!70!black] (F) circle (1.8pt);
   \fill[keypurple] (E) circle (1.8pt);
-  \node[above left] at (F) {$x_{\rm imp}$};
+  \node[above left] at (F) {$x_{\rm true}$};
   \node[right] at (E) {$x_{\rm eff}^{\rm true}$};
   \draw[<->] (0,-0.45) -- (5.0,-0.45) node[midway,below]{5000\,mm};
   \draw[<->] (5.0,-0.45) -- (6.4,-0.45) node[midway,below]{71+L(E)};
@@ -157,7 +157,7 @@ $E_{\rm true}\approx6.04\,\mu+20\,\mathrm{MeV}$\\[1mm]
 \item 单光子逐层能量加权深度拟合得 \(L(E)\approx70.2+14.0\ln(E/{\rm GeV})\)\,mm，10\,GeV 时位于 ECAL 内约~10\,cm 深处。
 \item 拟合 S 曲线前，把真实入射点沿源点射线移到有效平面：
 \[
-x_{\rm eff}^{\rm true}=v_x+(x_{\rm imp}-v_x)\frac{5000+71+L(E)}{5000},
+x_{\rm eff}^{\rm true}=v_x+(x_{\rm true}-v_x)\frac{5000+71+L(E)}{5000},
 \]
 \(y\) 同理。
 \end{itemize}
@@ -183,9 +183,9 @@ q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))],\qquad b_x\approx b_y\approx0.165
 \centering
 \includegraphics[width=0.95\textwidth,height=0.37\textheight,keepaspectratio]{figures/position_s_curve.png}
 \begin{itemize}\footnotesize
-\item 对事例应用已标定的 S 曲线：由 \(q_s\) 得有效平面上的 \(x_s=x_{\rm seed}+40.4q_s\)，再沿源点射线投回 SPD 前表面：
+\item 对事例应用已标定的 S 曲线：由 \(q_s\) 得有效平面上的 \(x_s=x_{\rm seed}+40.4q_s\)，再沿源点射线投回 SPD 前表面，得重建位置 \(x_{\rm reco}\)：
 \[
-x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
+x_{\rm reco}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 \]
 \(y\) 同理。
 \item 10\,GeV 处，核心位置分辨率（68\% 半宽）由约~6.4\,mm 改善至约~1.7\,mm，格内系统偏差由 $\pm7$\,mm 压低至~$\lesssim1.3$\,mm。
