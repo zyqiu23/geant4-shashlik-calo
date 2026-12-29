@@ -301,8 +301,8 @@ void position_s_curve(const char* dir, const char* outDir = "plots")
     ymaxH = std::max(ymaxH, std::max(std::max(r.rawX, r.rawY), std::max(r.corX, r.corY)));
     ymaxR = std::max(ymaxR, std::max(std::max(r.rawRmsX, r.rawRmsY), std::max(r.corRmsX, r.corRmsY)));
   }
-  drawPanel(1, "core resolution (68% half width);E [GeV]", gRawXh, gRawYh, gCorXh, gCorYh, ymaxH, "#sigma_{pos} [mm]");
-  drawPanel(2, "RMS resolution;E [GeV]", gRawXr, gRawYr, gCorXr, gCorYr, ymaxR, "#sigma_{pos} [mm]");
+  drawPanel(1, "core resolution (68% half width);E [GeV]", gRawXh, gRawYh, gCorXh, gCorYh, ymaxH, "w_{68} [mm]");
+  drawPanel(2, "RMS resolution;E [GeV]", gRawXr, gRawYr, gCorXr, gCorYr, ymaxR, "RMS [mm]");
   c.Print(TString::Format("%s/position_s_curve.png", outDir));
 
   printf("[position_s_curve] wrote %s/position_params.txt and position_s_curve.png\n", outDir);
