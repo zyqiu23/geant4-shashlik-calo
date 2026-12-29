@@ -144,8 +144,8 @@ $E_{\rm true}\approx6.04\,\mu+20\,\mathrm{MeV}$\\[1mm]
   \draw[dashed,gray] (5.57,0.05) -- (5.57,2.25);
   \fill[blue!70!black] (F) circle (1.8pt);
   \fill[keypurple] (E) circle (1.8pt);
-  \node[above left] at (F) {$x_0$};
-  \node[above right] at (E) {$x_s$};
+  \node[above left] at (F) {$x_{\rm imp}$};
+  \node[right] at (E) {$x_{\rm eff}^{\rm true}$};
   \draw[<->] (0,-0.45) -- (5.0,-0.45) node[midway,below]{5000\,mm};
   \draw[<->] (5.0,-0.45) -- (6.4,-0.45) node[midway,below]{71+L(E)};
   \node[right] at (6.6,-0.45) {$z$};
@@ -155,36 +155,43 @@ $E_{\rm true}\approx6.04\,\mu+20\,\mathrm{MeV}$\\[1mm]
 \begin{itemize}\footnotesize
 \item 光子斜入射，簇射在 ECAL 内有一定深度，使重建质心偏离 SPD 前表面入射点。
 \item 单光子逐层能量加权深度拟合得 \(L(E)\approx70.2+14.0\ln(E/{\rm GeV})\)\,mm，10\,GeV 时位于 ECAL 内约~10\,cm 深处。
-\item 格内 S 曲线修正得到有效平面上的位置 \(x_s\)，再沿源点射线投回 SPD 前表面：
+\item 拟合 S 曲线前，把真实入射点沿源点射线移到有效平面：
 \[
-x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
+x_{\rm eff}^{\rm true}=v_x+(x_{\rm imp}-v_x)\frac{5000+71+L(E)}{5000},
 \]
 \(y\) 同理。
 \end{itemize}
 \end{columns}
-\note{参考宽角位置刻度的讲法，分两步看：一是几何投影，二是格内周期偏差。这里先讲几何：源点到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm；单光子有效深度 L(E) 由 1、2、5、10、50 GeV 的 ECAL 逐层能量加权 zbar 均值对 lnE 拟合，L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。直接拿有效平面上的点当前表面点，会把横向坐标放大约 1.035 倍。拟合 b 时已先用 L(E) 将真值移到该平面，因此 S 曲线修正直接给出有效平面上的位置，再由 V 投回 SPD 前表面；π0 质量重建直接用有效平面上的点。本样本为 0.01 rad、只照中央格；没有宽角样本，因此不做边缘漏能或全阵列刻度。}
+\note{这里只交代拟合所需的几何：源点到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm。单光子有效深度 L(E) 由 1、2、5、10、50 GeV 的 ECAL 逐层能量加权 zbar 均值对 lnE 拟合，L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。拟合 S 曲线前，先把前表面真值沿源点射线移到有效平面，得到 x_eff^true；下一页用它定义 q_true 并拟合 b。事例的应用和投回前表面在第 9 页说明。}
 \end{frame}
 
 \begin{frame}{质心 S 曲线}
 \centering
-\includegraphics[width=0.93\textwidth,height=0.49\textheight,keepaspectratio]{figures/s_curve_10GeV.png}
+\includegraphics[width=0.93\textwidth,height=0.41\textheight,keepaspectratio]{figures/s_curve_10GeV.png}
 \begin{itemize}\footnotesize
 \item 把每个 cell 的能量按格心计入 $X=\sum_i E_i x_i/\sum_i E_i$，会使重建质心被拉向格心，产生周期 40.4\,mm、幅值约~$\pm7$\,mm 的 S 型系统偏差。
-\item 采用 $\operatorname{arcsinh}$（反双曲正弦）作格内修正：记 $q=(X-x_{\rm seed})/40.4$，则 $q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$x_s=x_{\rm seed}+40.4q_s$，其中 $b_x\approx b_y\approx0.165$。
+\item 令 $q=(X-x_{\rm seed})/40.4$，$q_{\rm true}=(x_{\rm eff}^{\rm true}-x_{\rm seed})/40.4$。x、y 各最小化 $\sum_i(q_{{\rm true},i}-q_{s,i})^2$ 求~$b$：
+\[
+q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))],\qquad b_x\approx b_y\approx0.165.
+\]
 \item 修正前分布的宽展主要来自这种系统性格内偏差，而不是探测器本征分辨。
 \end{itemize}
-\note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。拟合 $b$ 时，先用 $L(E)$ 把真实前表面点沿射线传到有效平面得到 $q_{\rm true}$，再与 $q_s$ 比较。}
+\note{10 GeV 原始 68\% 半宽 x/y 为 6.39/6.34 mm，RMS 5.70/5.54 mm；8 个能点的 w68 为 6.2--6.9 mm。束流在前表面的平均半径 33.22 mm、最大 50 mm，最外排 0/2000 事例。S 曲线来自 cell 尺度的“格心代表整格”，不是探测器边缘效应。本页图以 SPD 前表面真值作横轴，仅作 S 形示意；b 的拟合使用上一页的有效平面真值。用 1、2、5、10、50 GeV 单光子拟合：先按上一页把前表面真值移到有效平面，得到 q_true；再对每个能点最小化 sum_i (q_true - q_s)^2，分别求 b_x、b_y。}
 \end{frame}
 
 \begin{frame}{位置刻度}
 \centering
-\includegraphics[width=0.95\textwidth,height=0.44\textheight,keepaspectratio]{figures/position_s_curve.png}
+\includegraphics[width=0.95\textwidth,height=0.37\textheight,keepaspectratio]{figures/position_s_curve.png}
 \begin{itemize}\footnotesize
-\item S 曲线把格内坐标修正到有效平面（深度 \(L(E)\)），再沿源点射线投回 SPD 前表面。
+\item 对事例应用已标定的 S 曲线：由 \(q_s\) 得有效平面上的 \(x_s=x_{\rm seed}+40.4q_s\)，再沿源点射线投回 SPD 前表面：
+\[
+x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
+\]
+\(y\) 同理。
 \item 10\,GeV 处，核心位置分辨率（68\% 半宽）由约~6.4\,mm 改善至约~1.7\,mm，格内系统偏差由 $\pm7$\,mm 压低至~$\lesssim1.3$\,mm。
 \item 100--300\,GeV 外推区间同样保持约~1.1\,mm 的良好分辨。
 \end{itemize}
-\note{$\operatorname{arcsinh}$ 即反双曲正弦，$\operatorname{arcsinh}x=\ln(x+\sqrt{x^2+1})$；$q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))]$，$q=(X-x_{\rm seed})/40.4$ mm；$b_x=0.1656$、$b_y=0.1652$；$L(E)=70.15+14.035\ln(E/{\rm GeV})$ mm（ECAL 内），10 GeV 时为 102.5 mm。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 arcsinh + $L(E)$。}
+\note{应用时先由 q 算 q_s，得有效平面上的 x_s=x_seed+40.4q_s；把 (x_s,y_s,z_eff) 连同 z_eff=-162.5+L(E) 作为有效平面点，再按公式投回 SPD 前表面与真值比较。π0 质量重建则直接用有效平面点，不再投回。$\operatorname{arcsinh}$ 即反双曲正弦，$\operatorname{arcsinh}x=\ln(x+\sqrt{x^2+1})$；$b_x=0.1656$、$b_y=0.1652$。10 GeV 刻度后 w68 为 1.74/1.70 mm，RMS 为 2.10/1.72 mm；50 GeV 为 1.25 mm，300 GeV 为 1.14 mm。作为对照，对数加权 w68 约 2.1 mm，三次多项式 S 曲线约 3.3 mm，因此正式采用 arcsinh + $L(E)$。}
 \end{frame}
 
 \section{粒子鉴别}
