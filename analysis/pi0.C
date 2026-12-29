@@ -512,7 +512,8 @@ void pi0(const char* dir, const char* outDir = "plots",
 
   if (exFound) {
     TCanvas cEv("cPi0Event", "example pi0 event", 850, 750);
-    cEv.SetRightMargin(0.16);
+    cEv.SetLeftMargin(0.10); cEv.SetRightMargin(0.20);
+    cEv.SetBottomMargin(0.12); cEv.SetTopMargin(0.12);
     gStyle->SetOptStat(0);
     TH2D hMap("hMap",
               TString::Format("Example 10 GeV #pi^{0} event (m_{#gamma#gamma} = %.1f MeV);x [mm];y [mm]",
@@ -534,7 +535,7 @@ void pi0(const char* dir, const char* outDir = "plots",
       auto* box = new TBox(xc - 1.5 * kCell, yc - 1.5 * kCell,
                            xc + 1.5 * kCell, yc + 1.5 * kCell);
       box->SetLineColor(cols[k]);
-      box->SetLineWidth(2);
+      box->SetLineWidth(4);
       box->SetFillStyle(0);
       box->Draw("same");
       auto* mark = new TMarker(xc, yc, 29);
@@ -546,10 +547,10 @@ void pi0(const char* dir, const char* outDir = "plots",
     txt.SetNDC();
     txt.SetTextSize(0.032);
     txt.SetTextColor(kBlack);
-    txt.DrawLatex(0.16, 0.88,
+    txt.DrawLatex(0.14, 0.84,
                   TString::Format("#gamma_{1}: E = %.2f GeV, #gamma_{2}: E = %.2f GeV",
                                   exE1, exE2));
-    txt.DrawLatex(0.16, 0.83,
+    txt.DrawLatex(0.14, 0.79,
                   TString::Format("m_{#gamma#gamma} = %.1f MeV", exMass * 1000.0));
     cEv.Print(TString::Format("%s/pi0_event_display.png", outDir));
   }

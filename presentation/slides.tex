@@ -190,21 +190,23 @@ x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 \centering
-\includegraphics[width=\linewidth]{figures/pid_ecal_scan.png}
+\includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{figures/pid_ecal_scan.png}
 \column{0.49\textwidth}
 \centering
-\includegraphics[width=\linewidth]{figures/pid_spd_scan.png}
+\includegraphics[width=\linewidth,height=0.50\textheight,keepaspectratio]{figures/pid_spd_scan.png}
 \end{columns}
 \vspace{-1.5mm}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 \begin{itemize}\footnotesize
 \item 50 GeV 单能样本（训练/验证各 3$\times$2000）。
-\item $E_{\rm vis}=PS+ECAL$（未刻度）；$E_{\rm cut}=7.75$\,GeV 判 $\pi^+$：训练样本 $\pi^+$ 99.8\%，$\gamma/e^-$ 误选 0.35\%/0.1\%。
+\item 用 3$\times$3 簇内的 $E_{\rm vis}=PS+ECAL$ 区分 $\pi^+$ 和 $\gamma/e^-$。
+\item 用 seed cell 的 per-cell 1-bit SPD 区分 $\gamma$ 和 $e^-$。
 \end{itemize}
 \column{0.49\textwidth}
 \begin{itemize}\footnotesize
-\item 其余用 seed cell 的 per-cell 1-bit SPD 判 $\gamma/e^-$：阈值 $T=2.25$\,MeV，在 1\,MIP（约 2.6\,MeV）左侧。
+\item 联合扫描 $(E_{\rm cut},T)$，最大化三类粒子的平均效率。
+\item 阈值 $E_{\rm cut}=7.75$\,GeV $T=2.25$\,MeV。
 \end{itemize}
 \end{columns}
 \note{50 GeV 单能训练样本，每类 2000 例；独立验证样本每类 2000 例，只换随机种子。E_cut 切的是未刻度的 3×3 可见能量 E=PS+ECAL，不是刻度后的能量。单扫 E_cut（只用能量，不含 SPD）：7.5 GeV 时 π+ 99.6\%、γ/e 误选 0.2\%/0.1\%；7.75 GeV 时 π+ 99.8\%、0.35\%/0.1\%；8.25 GeV 时 γ/e 误选升到 32.4\%/34.2\%。联合 (Ecut,T) 扫描上界放宽到 9 GeV 后，最优为 Ecut=7750 MeV、T=2.25 MeV（训练 97.18\%）；7.5 GeV 时 97.17\%，8.25 GeV 时降到 76.20\%。SPD 阈值 2.25 MeV 位于作业给出的 1 MIP≈2.6 MeV 左侧；SPD 读数只用 seed cell 的 per-cell 1 bit。}
@@ -217,9 +219,9 @@ x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 \includegraphics[width=\linewidth]{figures/pid_confusion.png}
 \column{0.38\textwidth}
 \begin{itemize}\small
-\item 验证效率：$\gamma$ 95.5\%，$e^-$ 96.3\%，$\pi^+$ 99.8\%。
-\item 训练与验证一致（97.18\% / 97.20\%），阈值没有过拟合。
-\item $\gamma$ 的误判主要来自空气段和 SPD 内转换；$e^-$ 约 3.5\% 被误判为 $\gamma$，源于 SPD 沉积低于阈值或 seed cell 偏移。
+\item 用独立样本进行验证：$\epsilon_\gamma=95.5\%$，$\epsilon_{e^-}=96.3\%$，$\epsilon_{\pi^+}=99.8\%$。
+\item 训练与验证一致（平均效率 97.18\% / 97.20\%），阈值没有过拟合。
+\item $\gamma$ 的误判主要来自空气段和 SPD 内转换；$e^-$ 的误判源于 SPD 沉积低于阈值或 seed cell 偏移。
 \end{itemize}
 \end{columns}
 \note{训练样本平均正确率 97.18\%，独立验证 97.20\%；每类 2000 例。Ecut=7.75 GeV、T=2.25 MeV。验证的 γ→e 为 4.1\%、γ→π 为 0.35\%；e→γ 为 3.45\%，主要来自 SPD seed cell 的 Landau 涨落低于阈值或能量最大格偏离电子入射格。spd_fake_breakdown 在 T=2.25 MeV 下把 SPD 过阈 fake 4.15\% 分解为空气 1.30 + SPD 2.00 + Pb 反散射 0.85 + ECAL 0.05（0.05 个百分点的舍入差）；3×3 内取 SPD 最大值虽然 e 效率 99.8\%，但 γ fake 升到 8.95\%，seed cell 的验证值为 96.55\% 与 4.2\%，平衡准确率更高。}
@@ -227,47 +229,35 @@ x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 
 \section{$\pi^0\to\gamma\gamma$}
 
-\begin{frame}{双簇重建}
+\begin{frame}[t]{双簇重建}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 \centering
-\includegraphics[width=\linewidth,height=0.47\textheight,keepaspectratio]{figures/pi0_event_display.png}
+\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{figures/pi0_event_display.png}\\[-1.5mm]
+{\scriptsize\textcolor{keypurple}{无重叠示例}}
 \column{0.49\textwidth}
 \centering
-\includegraphics[width=\linewidth,height=0.47\textheight,keepaspectratio]{figures/pi0_event_shared.png}
+\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{figures/pi0_event_shared.png}\\[-1.5mm]
+{\scriptsize\textcolor{keypurple}{有重叠示例（共享 1 个 cell）}}
 \end{columns}
-\vspace{-1mm}
-\begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
-\begin{itemize}\scriptsize
-\item 两 seed 各取 3×3；共享格归距离更近的 seed，等距按峰高比例分配。
-\item 两簇 raw 能量均要求 $\ge100$\,MeV（阈值扫描见下页）。
+\vspace{0.5mm}
+\begin{itemize}\footnotesize
+\item 取最高两个局域极大值为 seed，各取 3×3；共享格按距离优先、等距按峰高分配。
+\item 筛选条件：两簇 raw 能量均 $\ge100$\,MeV。候选 8176/10000（81.8\%）。
+\item 2000 个 10 GeV 单光子中仅 3 个（0.15\%）被误判成双簇。
 \end{itemize}
-\column{0.49\textwidth}
-\begin{itemize}\scriptsize
-\item 候选 8176/10000（81.8\%）；2000 个单光子中仅 3 个（0.15\%）被误判成双簇。
-\item 未通过 1824 例：1814 例第二簇 raw $<100$\,MeV，仅 10 例找不到第二个局域极大值。
-\end{itemize}
-\end{columns}
-\note{左图是两簇分开的事例，右图是两窗口共享 1 个 cell 的事例（该共享格到两 seed 等距，按峰高比例分给两簇）。10000 个 10 GeV π0 中候选 8176（81.8\%），其中 8072 个末态确为两个 γ；严格真值匹配后重建效率 7047/10000=70.5\%；相同算法用于 2000 个单光子只得到 3 个假双簇（0.15\%）。未通过 1824 例：1814 例第二簇 raw<100 MeV，仅 10 例找不到第二个局域极大值。候选中有窗口重叠的仅 366/8176，绝大多数只共享 1 个 cell。}
+\note{在 10×10 的 PS+ECAL 能量图上找局域极大值（能量为正且不低于 8 邻域，同高平台取一个代表），取最高的两个作为 seed，每个 seed 取 3×3；共享格归距离更近的 seed，距离相同则按峰高比例分配，每格只计一次。两图都是通过双簇筛选的候选事例：左图是两簇分开的事例，右图是两窗口共享 1 个 cell 的事例（该共享格到两 seed 等距，按峰高比例分给两簇）。10000 个 10 GeV π0 中候选 8176（81.8\%），其中 8072 个末态确为两个 γ；能量真值匹配效率 7047/10000=70.5\%；相同算法用于 2000 个单光子只得到 3 个假双簇（0.15\%）。未通过 1824 例：1814 例第二簇 raw<100 MeV，仅 10 例找不到第二个局域极大值。候选中有窗口重叠的仅 366/8176，绝大多数只共享 1 个 cell。}
 \end{frame}
 
 \begin{frame}{双簇阈值与效率}
 \centering
 \includegraphics[width=0.80\textwidth]{figures/pi0_cut_scan.png}\\[-1mm]
-\begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
-\begin{itemize}\scriptsize
-\item 扫描两簇 raw 能量阈值：100\,MeV 时单光子 fake 0.15\%，真值匹配效率 70.5\%。
-\item 更低阈值 fake 暴增（cut=0 时 99.3\%）；更高阈值真值匹配下降。
+\begin{itemize}\footnotesize
+\item 扫描两簇 raw 阈值，在保留候选的同时压低单光子假双簇；选 100\,MeV，假双簇率 0.15\%。
+\item 能量真值匹配：两重建簇能量与两个真值 $\gamma$ 能量按大小配对，相对偏差均 $<10\%$。
+\item 候选重建效率 $\varepsilon_{\rm reco}=81.8\%$，能量真值匹配效率 $\varepsilon_{\rm truth}=70.5\%$。
 \end{itemize}
-\column{0.49\textwidth}
-\begin{itemize}\scriptsize
-\item 重建效率 = 真值匹配 $7047/10000=70.5\%$。
-\item 候选未匹配 1129 例：104 例非 $\gamma\gamma$，1025 例能量失配，仅 20 例窗口重叠。
-\end{itemize}
-\end{columns}
-\note{两簇 raw 能量阈值扫描（0--500 MeV）：cut=0 时 9990/10000 通过、真值匹配 7076、单光子 fake 1986/2000；cut=100 MeV 时通过 8176、真值匹配 7047、fake 3/2000；更高的 cut 虽然 fake 已接近 1/2000，但真值匹配效率继续下降。所以取 100 MeV。候选 8176/10000=81.8\%；严格真值匹配后重建效率 7047/10000=70.5\%。未过匹配的候选 1129 例：104 例 ngamma$\ne$2（Dalitz 等），1025 例为 $\gamma\gamma$ 但能量失配；这 1025 例中仅 20 例窗口重叠，1005 例没有共享格；能量失配主要是较软光子的相对能量偏差超过 10\%（未匹配样本 min(gE1,gE2) 中位约 1.6 GeV，匹配样本约 3.2 GeV）。}
+\note{两簇 raw 能量阈值扫描（0--500 MeV）：cut=0 时 9990/10000 通过、能量真值匹配 7076、单光子 fake 1986/2000；cut=100 MeV 时通过 8176、能量真值匹配 7047、fake 3/2000；更高的 cut 虽然 fake 已接近 1/2000，但能量真值匹配效率继续下降。所以取 100 MeV。候选重建效率 $\varepsilon_{\rm reco}=8176/10000=81.8\%$；能量真值匹配效率 $\varepsilon_{\rm truth}=7047/10000=70.5\%$。这里能量真值匹配只要求两个光子能量均在真值 $\pm10\%$ 内，不要求角度/位置；匹配数/候选数 $=7047/8176=86.2\%$，它是候选中的能量匹配比例，不是效率的另一种定义。未过匹配的候选 1129 例：104 例 ngamma$\ne$2（Dalitz 等），1025 例为 $\gamma\gamma$ 但能量失配；这 1025 例中仅 20 例窗口重叠，1005 例没有共享格；能量失配主要是较软光子的相对能量偏差超过 10\%（未匹配样本 min(gE1,gE2) 中位约 1.6 GeV，匹配样本约 3.2 GeV）。}
 \end{frame}
 
 \begin{frame}{$\pi^0$ 质量}
@@ -276,8 +266,13 @@ x_{\rm front}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
 \centering
 \includegraphics[width=\linewidth]{figures/pi0_mass.png}
 \par\vspace{1mm}
-{\footnotesize $m_{\gamma\gamma}=\sqrt{2E_1E_2(1-\cos\theta)}$；衰变顶点取源点 $(0,0,-5233.5)$\,mm。}
+{\footnotesize $N=8176$}
 \column{0.52\textwidth}
+\begin{itemize}\footnotesize
+\item $m_{\gamma\gamma}=\sqrt{2E_1E_2(1-\cos\theta)}$
+\item 衰变顶点取源点 $(0,0,-5233.5)$\,mm。
+\end{itemize}
+\vspace{0.5mm}
 {\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lrr@{}}
@@ -291,13 +286,12 @@ S 曲线 + $L(E)$ & \textbf{134.95} & \textbf{5.72} \\
 \bottomrule
 \end{tabular}\par\vspace{1mm}
 }
-{\footnotesize 同一批 8176 个候选；真实 $\pi^0$ 质量 134.98\,MeV；$\sigma/\mu\approx4.24\%$，$w_{68}\approx5.97$\,MeV。}
 \begin{itemize}\footnotesize
-\item 真值匹配：把两个重建簇能量与两个真值 $\gamma$ 能量按大小配对，要求两者相对偏差都 $<10\%$。
-\item 重建效率（真值匹配）$7047/10000=70.5\%$（候选的 86.2\%）。
+\item 采用 S 曲线 + $L(E)$ 的结果，$\sigma/\mu=4.24\%$，$w_{68}=5.97$\,MeV。
+\item 真实 $\pi^0$ 质量 134.98\,MeV。
 \end{itemize}
 \end{columns}
-\note{质量拟合区间 119.846--149.686 MeV，χ²/ndf=1.91；误差分别为 ±0.07 与 ±0.06 MeV。同一批 8176 个候选下，前表面假设给出 138.43±0.12 MeV / σ=9.41 MeV，几何中心 z=0 给出 132.28±0.11 / 9.01，raw 质心加事件 zbar 给出 134.02±0.11 / 9.16，S 曲线加 L(E) 给出 134.95±0.07 / 5.72 MeV；σ/μ≈4.24\%、w68≈5.97 MeV。若把簇心误放在 SPD 前表面，质量峰比真值高约 3.5 MeV。真值匹配用两光子能量同时落在真值 ±10\% 内（按大小配对）：7047/10000=70.5\% of all，占候选 86.2\%；<30\% 为 80.3\% of all。真值列 ngamma/gE1/gE2/gCos 是我们加在 Geant4 输出中的。}
+\note{质量拟合区间 119.846--149.686 MeV，χ²/ndf=1.91；误差分别为 ±0.07 与 ±0.06 MeV。同一批 8176 个候选下，前表面假设给出 138.43±0.12 MeV / σ=9.41 MeV，几何中心 z=0 给出 132.28±0.11 / 9.01，raw 质心加事件 zbar 给出 134.02±0.11 / 9.16，S 曲线加 L(E) 给出 134.95±0.07 / 5.72 MeV；σ/μ=4.24\%、w68=5.97 MeV。若把簇心误放在 SPD 前表面，质量峰比真值高约 3.5 MeV。能量真值匹配用两光子能量同时落在真值 ±10\% 内（按大小配对）：7047/10000=70.5\% of all，占候选 86.2\%；<30\% 为 80.3\% of all。真值列 ngamma/gE1/gE2/gCos 是我们加在 Geant4 输出中的。}
 \end{frame}
 
 \begin{frame}

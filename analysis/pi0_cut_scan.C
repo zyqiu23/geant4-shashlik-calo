@@ -3,7 +3,7 @@
 // Signal : pi0_10GeV.root in dir (10000 events, 10 GeV pi0)
 // Fake   : gamma_10GeV.root in dir (2000 events, 10 GeV gamma)
 // Truth columns ngamma/gE1/gE2 (optional) are used to compute the strict
-// truth-matched efficiency (energy ordering + <10% relative mismatch).
+// energy truth-matched efficiency (energy ordering + <10% relative mismatch).
 //
 // Usage:
 //   root -l -b -q 'pi0_cut_scan.C("/path/to/data","plots")'
@@ -161,7 +161,7 @@ void pi0_cut_scan(const char* dir = ".", const char* outDir = "plots")
     t->SetBranchAddress("gE2", &gE2);
     if (t->GetBranch("gCos")) t->SetBranchAddress("gCos", &gCos);
   } else {
-    printf("[pi0_cut_scan] no truth branches; truth-matched curves skipped\n");
+    printf("[pi0_cut_scan] no truth branches; energy truth-matched curves skipped\n");
   }
 
   double a = 1.0, b = 0.0;
@@ -334,7 +334,7 @@ void pi0_cut_scan(const char* dir = ".", const char* outDir = "plots")
   leg.SetBorderSize(0);
   leg.SetFillStyle(0);
   leg.AddEntry(gPass, "#pi^{0} candidates", "lp");
-  if (hasTruth) leg.AddEntry(gMatch, "#pi^{0} truth-matched", "lp");
+  if (hasTruth) leg.AddEntry(gMatch, "#pi^{0} energy truth-matched", "lp");
   leg.AddEntry(&line, "chosen cut = 100 MeV", "l");
   leg.SetTextSize(0.032);
   leg.Draw();

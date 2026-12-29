@@ -5,7 +5,7 @@
 - 版式：标题只给关键词，页面只留少量支撑点；详细数字在 `\note{}` 讲稿中。
 - 第 10 页并列 PS+ECAL 与 SPD 两个阈值扫描图，并标明 50 GeV 单能样本和 per-cell 1 bit。
 - 第 12 页并列两簇分开与共享格的两个示例事件；第 13 页用阈值扫描说明 100 MeV 的选取，
-  并给出候选数、真值匹配重建效率和失配来源。
+  并给出候选数、能量真值匹配效率和失配来源。
 - π0 质量页保留位置/深度假设对照表，并标出 σ/μ。
 - 最终 PDF：`slides.pdf`。
 - 图：`figures/`（来自 `docs/results/plots/` 与 `docs/results/` 的最终结果；`s_curve_10GeV.png` 由 `analysis/s_curve_plot.C` 生成）。

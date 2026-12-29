@@ -160,6 +160,19 @@ int sharedCells(int ix1, int iy1, int ix2, int iy2)
   const int oy = std::max(0, 3 - std::abs(iy1 - iy2));
   return ox * oy;
 }
+
+double sharedEnergy(const double e[kN][kN], int ix1, int iy1, int ix2, int iy2)
+{
+  const int xlo = std::max(0, std::max(ix1, ix2) - 1);
+  const int xhi = std::min(kN - 1, std::min(ix1, ix2) + 1);
+  const int ylo = std::max(0, std::max(iy1, iy2) - 1);
+  const int yhi = std::min(kN - 1, std::min(iy1, iy2) + 1);
+  double sum = 0.0;
+  for (int iy = ylo; iy <= yhi; ++iy)
+    for (int ix = xlo; ix <= xhi; ++ix)
+      sum += e[iy][ix];
+  return sum;
+}
 } // namespace
 
 void pi0_shared_event(const char* dir = ".", const char* outDir = "plots",
@@ -199,6 +212,7 @@ void pi0_shared_event(const char* dir = ".", const char* outDir = "plots",
   const Long64_t n = t->GetEntries();
   long long chosen = -1;
   double chosenMass = 0.0, chosenE1 = 0.0, chosenE2 = 0.0;
+  double chosenSharedE = -1.0;
   Cluster chosenC1, chosenC2;
   double chosenMap[kN][kN] = {{0}};
 
@@ -262,13 +276,17 @@ void pi0_shared_event(const char* dir = ".", const char* outDir = "plots",
       }
     }
     const double mass = eventMass(c1c, c2c, vx, vy, e, c1c, c2c);
+    const double sharedE = sharedEnergy(e, c1c.ix, c1c.iy, c2c.ix, c2c.iy);
     if (forceEvent >= 0 && i != forceEvent) continue;
     if (forceEvent >= 0 || chosen < 0 ||
-        std::fabs(mass * 1000.0 - 134.9768) < std::fabs(chosenMass * 1000.0 - 134.9768)) {
+        sharedE > chosenSharedE ||
+        (sharedE == chosenSharedE &&
+         std::fabs(mass * 1000.0 - 134.9768) < std::fabs(chosenMass * 1000.0 - 134.9768))) {
       chosen = i;
       chosenMass = mass;
       chosenE1 = (a * c1c.raw + b) / 1000.0;
       chosenE2 = (a * c2c.raw + b) / 1000.0;
+      chosenSharedE = sharedE;
       chosenC1 = c1c;
       chosenC2 = c2c;
       for (int iy = 0; iy < kN; ++iy)
@@ -312,7 +330,7 @@ void pi0_shared_event(const char* dir = ".", const char* outDir = "plots",
     auto* box = new TBox(xc - 1.5 * kCell, yc - 1.5 * kCell,
                          xc + 1.5 * kCell, yc + 1.5 * kCell);
     box->SetLineColor(cols[k]);
-    box->SetLineWidth(2);
+    box->SetLineWidth(4);
     box->SetFillStyle(0);
     box->Draw("same");
     auto* mark = new TMarker(xc, yc, 29);
@@ -331,7 +349,7 @@ void pi0_shared_event(const char* dir = ".", const char* outDir = "plots",
     shared->SetLineColor(kMagenta + 2);
     shared->SetLineWidth(3);
     shared->SetLineStyle(2);
-    shared->SetFillColorAlpha(kOrange + 7, 0.35);
+    shared->SetFillStyle(0);
     shared->Draw("same");
   }
 
