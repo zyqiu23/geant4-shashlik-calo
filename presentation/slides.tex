@@ -157,12 +157,12 @@ $E_{\rm true}\approx6.04\,\mu+20\,\mathrm{MeV}$\\[1mm]
 \item 单光子逐层能量加权深度拟合得 \(L(E)\approx70.2+14.0\ln(E/{\rm GeV})\)\,mm，10\,GeV 时位于 ECAL 内约~10\,cm 深处。
 \item 拟合 S 曲线前，把真实入射点沿源点射线移到有效平面：
 \[
-x_{\rm eff}^{\rm true}=v_x+(x_{\rm true}-v_x)\frac{5000+71+L(E)}{5000},
+x_{\rm eff}^{\rm true}=x_{\rm true}\frac{5000+71+L(E)}{5000},
 \]
 \(y\) 同理。
 \end{itemize}
 \end{columns}
-\note{这里只交代拟合所需的几何：源点到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm。单光子有效深度 L(E) 由 1、2、5、10、50 GeV 的 ECAL 逐层能量加权 zbar 均值对 lnE 拟合，L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。拟合 S 曲线前，先把前表面真值沿源点射线移到有效平面，得到 x_eff^true；下一页用它定义 q_true 并拟合 b。事例的应用和投回前表面在第 9 页说明。}
+\note{这里只交代拟合所需的几何：源点在轴上 (0,0,-5233.5) mm，到 SPD 前表面 5000 mm；ECAL 前表面距 SPD 前表面 71 mm。单光子有效深度 L(E) 由 1、2、5、10、50 GeV 的 ECAL 逐层能量加权 zbar 均值对 lnE 拟合，L(E) 在 ECAL 内，10 GeV 为 102.5 mm，因此有效平面距 SPD 前表面 173.5 mm。拟合 S 曲线前，先把前表面真值沿源点射线移到有效平面，得到 x_eff^true；下一页用它定义 q_true 并拟合 b。事例的应用和投回前表面在第 9 页说明。}
 \end{frame}
 
 \begin{frame}{质心 S 曲线}
@@ -185,7 +185,7 @@ q_s=b\,\operatorname{arcsinh}[2q\sinh(1/(2b))],\qquad b_x\approx b_y\approx0.165
 \begin{itemize}\footnotesize
 \item 对事例应用已标定的 S 曲线：由 \(q_s\) 得有效平面上的 \(x_s=x_{\rm seed}+40.4q_s\)，再沿源点射线投回 SPD 前表面，得重建位置 \(x_{\rm reco}\)：
 \[
-x_{\rm reco}=v_x+\frac{5000}{5000+71+L(E)}(x_s-v_x),
+x_{\rm reco}=x_s\frac{5000}{5000+71+L(E)},
 \]
 \(y\) 同理。
 \item 10\,GeV 处，核心位置分辨率（68\% 半宽）由约~6.4\,mm 改善至约~1.7\,mm，格内系统偏差由 $\pm7$\,mm 压低至~$\lesssim1.3$\,mm。
